@@ -62,7 +62,7 @@
     <string name="cat_photos" formatted="false">📷 Photos</string>
     <string name="cat_videos" formatted="false">🎬 Videos</string>
     <string name="cat_music" formatted="false">🎵 Music</string>
-    <string name="cat_apps" formatted="false">📦 Apps (APK)</string>
+    <string name="cat_apps" formatted="false">📦 APKs</string>
     <string name="cat_docs" formatted="false">📄 Docs</string>
     <string name="cat_all" formatted="false">📂 All Files</string>
     <string name="transfer_sending_placeholder" formatted="false">↑ Sending file...</string>

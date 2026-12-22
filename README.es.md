@@ -19,7 +19,7 @@ Conéctate por **USB**, **Wi-Fi ADB** o **Wi-Fi directo sin Opciones de Desarrol
   <img src="https://img.shields.io/badge/Windows-Escritorio_Rust-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Desktop-Beta_0.7.0-2563EB?style=flat-square&logo=rust&logoColor=white" alt="Desktop Beta 0.7.0" />
-  <img src="https://img.shields.io/badge/Companion-Beta_0.4.0-10B981?style=flat-square" alt="Companion Beta 0.4.0" />
+  <img src="https://img.shields.io/badge/Companion-Beta_0.5.0-10B981?style=flat-square" alt="Companion Beta 0.5.0" />
   <img src="https://img.shields.io/badge/Idiomas-ES%20%7C%20EN-475569?style=flat-square" alt="Idiomas ES | EN" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-Apache_2.0-F59E0B?style=flat-square" alt="Licencia Apache 2.0" /></a>
 </p>
@@ -120,7 +120,7 @@ Phone-task-manager/
 ├── version_nativa_rust/      # App de escritorio nativa (Rust + egui/eframe · Beta 0.7.0)
 │   ├── src/                  # UI, motor ADB, parsers, transferencia LAN, i18n y guía
 │   └── compilar_rust.bat     # Script de compilación para Windows
-├── android-companion/        # App compañera Android (Java + Rust JNI · Beta 0.4.0)
+├── android-companion/        # App compañera Android (Java + Rust JNI · Beta 0.5.0)
 │   ├── src/                  # Actividades, servicio en primer plano, tile y widget
 │   ├── rust/                 # Núcleo nativo en Rust compilado por JNI
 │   ├── res/                  # Layouts, drawables, íconos y recursos

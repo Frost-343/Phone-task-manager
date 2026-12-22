@@ -143,12 +143,15 @@ jobs:
 
           "$BUILD_TOOLS/zipalign" -f -p 4 "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/aligned.apk"
 
-          FINAL_APK="$DIST_DIR/MonitorCompanero_Beta_0.4.0.apk"
+          FINAL_APK="$DIST_DIR/MonitorCompanero_Beta_0.5.0.apk"
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "Signing APK with fixed release keystore from GitHub Secrets..."
             KEYSTORE="$PROJECT_DIR/release.keystore"
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
             "$BUILD_TOOLS/apksigner" sign \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
               --ks "$KEYSTORE" \
               --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \
               --ks-key-alias "$ANDROID_KEY_ALIAS" \
@@ -159,7 +162,7 @@ jobs:
             echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set; falling back to ephemeral debug.keystore."
             KEYSTORE="$PROJECT_DIR/debug.keystore"
             keytool -genkeypair -v -keystore "$KEYSTORE" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=MonitorCompanero,O=MonitorTelefono,C=ES"
-            "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android --out "$FINAL_APK" "$BUILD_DIR/aligned.apk"
+            "$BUILD_TOOLS/apksigner" sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android --out "$FINAL_APK" "$BUILD_DIR/aligned.apk"
           fi
           "$BUILD_TOOLS/apksigner" verify "$FINAL_APK"
 
@@ -167,7 +170,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: android-companion/dist/MonitorCompanero_Beta_0.4.0.apk
+          path: android-companion/dist/MonitorCompanero_Beta_0.5.0.apk
 
   publish-release:
     name: Publish GitHub Release
@@ -190,7 +193,7 @@ jobs:
       - name: Generate SHA-256 checksums
         working-directory: release-assets
         run: |
-          sha256sum "Phone task manager.exe" "MonitorCompanero_Beta_0.4.0.apk" > SHA256SUMS.txt
+          sha256sum "Phone task manager.exe" "MonitorCompanero_Beta_0.5.0.apk" > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create GitHub Release
@@ -202,5 +205,5 @@ jobs:
           generate_release_notes: true
           files: |
             release-assets/Phone task manager.exe
-            release-assets/MonitorCompanero_Beta_0.4.0.apk
+            release-assets/MonitorCompanero_Beta_0.5.0.apk
             release-assets/SHA256SUMS.txt

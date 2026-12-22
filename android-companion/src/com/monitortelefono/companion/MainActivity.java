@@ -1505,8 +1505,12 @@ public class MainActivity extends Activity {
 
         String info = String.format(
                 Locale.getDefault(),
-                "Sensores detectados en el equipo: %d\n"
-                        + "%s Huella  ·  %s NFC  ·  %s Bluetooth LE  ·  %s USB OTG  ·  %s Infrarrojos IR\n"
+                I18n.tr(
+                        "Sensors detected on device: %d\n"
+                                + "%s Fingerprint  ·  %s NFC  ·  %s Bluetooth LE  ·  %s USB OTG  ·  %s Infrared IR\n",
+                        "Sensores detectados en el equipo: %d\n"
+                                + "%s Huella  ·  %s NFC  ·  %s Bluetooth LE  ·  %s USB OTG  ·  %s Infrarrojos IR\n"
+                )
                         + I18n.tr("%s Accelerometer  ·  %s Gyroscope  ·  %s Compass  ·  %s Light  ·  %s Proximity  ·  %s Pedometer", "%s Acelerómetro  ·  %s Giroscopio  ·  %s Brújula  ·  %s Luz  ·  %s Proximidad  ·  %s Podómetro"),
                 totalSensors,
                 hasFp ? "✓" : "✕",

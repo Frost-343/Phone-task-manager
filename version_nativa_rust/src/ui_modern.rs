@@ -2862,11 +2862,12 @@ impl MonitorApp {
                     studio_chip(ui, &sp.custom_ui, pal().win_purple);
                 }
                 if !sp.android_release.is_empty() && sp.android_release != "--" {
-                    studio_chip(
-                        ui,
-                        &format!("Android {}", sp.android_release),
-                        pal().win_green,
-                    );
+                    let android_label = if sp.android_release.starts_with("Android ") {
+                        sp.android_release.clone()
+                    } else {
+                        format!("Android {}", sp.android_release)
+                    };
+                    studio_chip(ui, &android_label, pal().win_green);
                 }
                 if !sp.soc_name.is_empty() && sp.soc_name != "--" {
                     studio_chip(ui, &sp.soc_name, pal().win_blue);

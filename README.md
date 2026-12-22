@@ -19,7 +19,7 @@ Connect via **USB**, **Wi-Fi ADB**, or **direct Wi-Fi without Developer Options*
   <img src="https://img.shields.io/badge/Windows-Rust_Desktop-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Desktop-Beta_0.7.0-2563EB?style=flat-square&logo=rust&logoColor=white" alt="Desktop Beta 0.7.0" />
-  <img src="https://img.shields.io/badge/Companion-Beta_0.4.0-10B981?style=flat-square" alt="Companion Beta 0.4.0" />
+  <img src="https://img.shields.io/badge/Companion-Beta_0.5.0-10B981?style=flat-square" alt="Companion Beta 0.5.0" />
   <img src="https://img.shields.io/badge/Languages-EN%20%7C%20ES-475569?style=flat-square" alt="Languages EN | ES" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-F59E0B?style=flat-square" alt="Apache 2.0 License" /></a>
 </p>
@@ -120,7 +120,7 @@ Phone-task-manager/
 ├── version_nativa_rust/      # Native desktop app (Rust + egui/eframe · Beta 0.7.0)
 │   ├── src/                  # UI, ADB engine, parsers, LAN transfer, i18n, and guide
 │   └── compilar_rust.bat     # Windows build script
-├── android-companion/        # Android companion app (Java + Rust JNI · Beta 0.4.0)
+├── android-companion/        # Android companion app (Java + Rust JNI · Beta 0.5.0)
 │   ├── src/                  # Activities, foreground service, tile, and widget
 │   ├── rust/                 # Native Rust core compiled via JNI
 │   ├── res/                  # Layouts, drawables, icons, and resources

@@ -135,7 +135,7 @@ pub(super) fn compute_health(
         } else if t >= 39.0 {
             score -= 12;
             tips.push(if is_en() {
-                format!("Tibia Temperature ({t:.1} °C): Monitorize background apps.")
+                format!("Warm temperature ({t:.1} °C): monitor background apps.")
             } else {
                 format!("Temperatura tibia ({t:.1} °C): vigila aplicaciones en segundo plano.")
             });
