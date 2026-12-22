@@ -24,6 +24,7 @@ Connect via **USB**, **Wi-Fi ADB**, or **direct Wi-Fi without Developer Options*
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-F59E0B?style=flat-square" alt="Apache 2.0 License" /></a>
 </p>
 
+[Screenshots](#-screenshots) ·
 [Features](#-key-features) ·
 [Connection modes](#-connection-modes) ·
 [Architecture](#-architecture) ·
@@ -45,6 +46,28 @@ You don't need to install **ADB** or **scrcpy** separately: the app bundles and 
 
 > [!NOTE]
 > No feature deletes your photos, chats, or personal files. An **interactive guide** is also available inside the app at any time.
+
+---
+
+## 📸 Screenshots
+
+### Desktop App (Windows · Rust)
+
+<p align="center">
+  <img src="docs/screenshots/desktop-performance.png" alt="Desktop Performance Dashboard" width="100%" />
+  <br />
+  <em>Live Performance Bento Dashboard (CPU, GPU/FPS, RAM/ZRAM, Battery, Storage & Network)</em>
+</p>
+
+| Processes Manager | Device Identity & Specs |
+| :---: | :---: |
+| <img src="docs/screenshots/desktop-processes.png" alt="Desktop Processes Manager" width="100%" /> | <img src="docs/screenshots/desktop-device.png" alt="Desktop Device Identity" width="100%" /> |
+
+### Android Companion App
+
+| Home | Wi-Fi Transfer | Device Specs | Tools & Diagnostics |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/companion-home.jpg" alt="Companion Home" width="210" /> | <img src="docs/screenshots/companion-transfer.jpg" alt="Companion Transfer" width="210" /> | <img src="docs/screenshots/companion-device.jpg" alt="Companion Device" width="210" /> | <img src="docs/screenshots/companion-tools.jpg" alt="Companion Tools" width="210" /> |
 
 ---
 
@@ -103,11 +126,12 @@ Phone-task-manager/
 │   ├── res/                  # Layouts, drawables, icons, and resources
 │   └── build_apk.ps1         # APK build and signing script
 ├── version_nativa_csharp/    # Legacy C#/WPF version + shared embedded resources
-├── docs/                     # User guides and architecture diagrams (EN & ES)
+├── docs/                     # User guides, architecture diagrams, and screenshots (EN & ES)
 │   ├── CONNECT_PHONE_GUIDE.md
 │   ├── GUIA_CONECTAR_TELEFONO.md
 │   ├── architecture.en.svg
-│   └── architecture.svg
+│   ├── architecture.svg
+│   └── screenshots/          # Desktop and Android Companion app screenshots
 ├── releases/                 # (Local · ignored by Git) .exe and .apk binaries
 ├── _backups/                 # (Local · ignored by Git) Compressed backups (.rar)
 ├── adb/                      # (Local · ignored by Git) Runtime ADB binaries

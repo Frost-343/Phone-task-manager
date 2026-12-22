@@ -24,6 +24,7 @@ Conéctate por **USB**, **Wi-Fi ADB** o **Wi-Fi directo sin Opciones de Desarrol
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-Apache_2.0-F59E0B?style=flat-square" alt="Licencia Apache 2.0" /></a>
 </p>
 
+[Capturas](#-capturas-de-pantalla) ·
 [Características](#-características-principales) ·
 [Modos de conexión](#-modos-de-conexión) ·
 [Arquitectura](#-arquitectura) ·
@@ -45,6 +46,28 @@ No necesitas instalar **ADB** ni **scrcpy** por separado: la aplicación incluye
 
 > [!NOTE]
 > Ninguna función borra tus fotos, chats ni archivos personales. Dentro de la aplicación también tienes una **guía interactiva** accesible en cualquier momento.
+
+---
+
+## 📸 Capturas de pantalla
+
+### App de Escritorio (Windows · Rust)
+
+<p align="center">
+  <img src="docs/screenshots/desktop-performance.png" alt="Panel de rendimiento en escritorio" width="100%" />
+  <br />
+  <em>Panel Bento de rendimiento en vivo (CPU, GPU/FPS, RAM/ZRAM, batería, almacenamiento y red)</em>
+</p>
+
+| Gestor de procesos | Ficha del dispositivo |
+| :---: | :---: |
+| <img src="docs/screenshots/desktop-processes.png" alt="Gestor de procesos en escritorio" width="100%" /> | <img src="docs/screenshots/desktop-device.png" alt="Ficha del dispositivo en escritorio" width="100%" /> |
+
+### App Compañera Android
+
+| Inicio | Transferencia Wi-Fi | Dispositivo | Herramientas |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/companion-home.jpg" alt="Inicio de Monitor Companion" width="210" /> | <img src="docs/screenshots/companion-transfer.jpg" alt="Transferencia Wi-Fi en Monitor Companion" width="210" /> | <img src="docs/screenshots/companion-device.jpg" alt="Ficha del dispositivo en Monitor Companion" width="210" /> | <img src="docs/screenshots/companion-tools.jpg" alt="Herramientas en Monitor Companion" width="210" /> |
 
 ---
 
@@ -103,11 +126,12 @@ Phone-task-manager/
 │   ├── res/                  # Layouts, drawables, íconos y recursos
 │   └── build_apk.ps1         # Script de compilación y firma del APK
 ├── version_nativa_csharp/    # Versión C#/WPF anterior + recursos embebidos compartidos
-├── docs/                     # Guías y diagramas de arquitectura (EN y ES)
+├── docs/                     # Guías, diagramas de arquitectura y capturas (EN y ES)
 │   ├── CONNECT_PHONE_GUIDE.md
 │   ├── GUIA_CONECTAR_TELEFONO.md
 │   ├── architecture.en.svg
-│   └── architecture.svg
+│   ├── architecture.svg
+│   └── screenshots/          # Capturas de pantalla de la app de escritorio y Android Companion
 ├── releases/                 # (Local · ignorada en Git) Binarios .exe y .apk
 ├── _backups/                 # (Local · ignorada en Git) Respaldos comprimidos (.rar)
 ├── adb/                      # (Local · ignorada en Git) Binarios ADB en ejecución
