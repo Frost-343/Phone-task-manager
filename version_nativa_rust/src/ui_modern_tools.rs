@@ -20,12 +20,24 @@ impl MonitorApp {
                 for (sub, lbl, acc) in [
                     (
                         ToolsSubTab::Transfer,
-                        "⇄ Transferir (Wi-Fi)",
+                        tr("⇄ Transfer (Wi-Fi)", "⇄ Transferir (Wi-Fi)"),
                         pal().win_green,
                     ),
-                    (ToolsSubTab::Screen, "🖥 Pantalla & Puente", pal().win_teal),
-                    (ToolsSubTab::Files, "📁 Archivos & APK", pal().win_blue),
-                    (ToolsSubTab::Apps, "📦 Aplicaciones", pal().win_purple),
+                    (
+                        ToolsSubTab::Screen,
+                        tr("🖥 Screen & Bridge", "🖥 Pantalla & Puente"),
+                        pal().win_teal,
+                    ),
+                    (
+                        ToolsSubTab::Files,
+                        tr("📁 Files & APK", "📁 Archivos & APK"),
+                        pal().win_blue,
+                    ),
+                    (
+                        ToolsSubTab::Apps,
+                        tr("📦 Apps", "📦 Aplicaciones"),
+                        pal().win_purple,
+                    ),
                     (
                         ToolsSubTab::Logcat,
                         crash_lbl.as_str(),
@@ -35,7 +47,11 @@ impl MonitorApp {
                             pal().win_amber
                         },
                     ),
-                    (ToolsSubTab::Optimize, "🚀 Optimización", pal().win_green),
+                    (
+                        ToolsSubTab::Optimize,
+                        tr("🚀 Optimization", "🚀 Optimización"),
+                        pal().win_green,
+                    ),
                 ] {
                     if ui
                         .add(studio_pill_toggle(lbl, self.tools_subtab == sub, acc))
@@ -49,10 +65,13 @@ impl MonitorApp {
                     if ui
                         .add_enabled(
                             !self.busy_action,
-                            studio_btn("🌐 URL a Móvil", pal().win_purple)
+                            studio_btn(tr("🌐 URL to Phone", "🌐 URL a Móvil"), pal().win_purple)
                                 .min_size(Vec2::new(0.0, 24.0)),
                         )
-                        .on_hover_text("Abre en el móvil el enlace copiado en Windows")
+                        .on_hover_text(tr(
+                            "Open the link copied on Windows on your phone",
+                            "Abre en el móvil el enlace copiado en Windows",
+                        ))
                         .clicked()
                     {
                         self.trigger_open_url_from_clipboard_or_input(ctx.clone(), true);
@@ -60,10 +79,13 @@ impl MonitorApp {
                     if ui
                         .add_enabled(
                             !self.busy_action,
-                            studio_btn("📥 Móvil➔PC", pal().neutral_btn_bg)
+                            studio_btn(tr("📥 Phone➔PC", "📥 Móvil➔PC"), pal().neutral_btn_bg)
                                 .min_size(Vec2::new(0.0, 24.0)),
                         )
-                        .on_hover_text("Traer texto del portapapeles del teléfono a Windows")
+                        .on_hover_text(tr(
+                            "Pull clipboard text from phone to Windows",
+                            "Traer texto del portapapeles del teléfono a Windows",
+                        ))
                         .clicked()
                     {
                         self.trigger_phone_clipboard_to_pc(ctx.clone());
@@ -71,19 +93,23 @@ impl MonitorApp {
                     if ui
                         .add_enabled(
                             !self.busy_action,
-                            studio_btn("📤 PC➔Móvil", pal().win_blue)
+                            studio_btn(tr("📤 PC➔Phone", "📤 PC➔Móvil"), pal().win_blue)
                                 .min_size(Vec2::new(0.0, 24.0)),
                         )
-                        .on_hover_text(
+                        .on_hover_text(tr(
+                            "Send Windows clipboard to phone (Unicode / emojis)",
                             "Enviar portapapeles de Windows al teléfono (Unicode / emojis)",
-                        )
+                        ))
                         .clicked()
                     {
                         self.trigger_pc_clipboard_to_phone(ctx.clone(), false);
                     }
                     if ui
                         .add(studio_btn("📂", pal().neutral_btn_bg).min_size(Vec2::new(0.0, 24.0)))
-                        .on_hover_text("Abrir carpeta local de capturas")
+                        .on_hover_text(tr(
+                            "Open local screenshots folder",
+                            "Abrir carpeta local de capturas",
+                        ))
                         .clicked()
                     {
                         let folder = dirs_captures();
@@ -93,9 +119,13 @@ impl MonitorApp {
                     if ui
                         .add_enabled(
                             !self.busy_action && stats.connected,
-                            studio_btn("📸 Captura", pal().win_teal).min_size(Vec2::new(0.0, 24.0)),
+                            studio_btn(tr("📸 Screenshot", "📸 Captura"), pal().win_teal)
+                                .min_size(Vec2::new(0.0, 24.0)),
                         )
-                        .on_hover_text("Guardar captura PNG del móvil en Pictures\\MonitorTelefono")
+                        .on_hover_text(tr(
+                            "Save PNG screenshot from phone to Pictures\\MonitorTelefono",
+                            "Guardar captura PNG del móvil en Pictures\\MonitorTelefono",
+                        ))
                         .clicked()
                     {
                         self.action_save_screenshot(ctx);
@@ -149,17 +179,23 @@ impl MonitorApp {
                         ui.set_width(ui.available_width());
                         studio_section_title(
                             ui,
-                            "📱 Espejo Scrcpy 60 FPS Ultra-Baja Latencia",
-                            "Control total con teclado y ratón en ventana dedicada acelerada",
+                            tr(
+                                "📱 Scrcpy 60 FPS Ultra-Low Latency Mirror",
+                                "📱 Espejo Scrcpy 60 FPS Ultra-Baja Latencia",
+                            ),
+                            tr(
+                                "Full keyboard & mouse control in a dedicated accelerated window",
+                                "Control total con teclado y ratón en ventana dedicada acelerada",
+                            ),
                             pal().win_teal,
                         );
                         ui.add_space(8.0);
 
                         ui.horizontal_wrapped(|ui| {
                             for (id, lbl) in [
-                                ("high", "🔥 Alta 60 FPS"),
-                                ("wifi", "📶 Wi-Fi Fluido"),
-                                ("eco", "🌱 Económico"),
+                                ("high", tr("🔥 High 60 FPS", "🔥 Alta 60 FPS")),
+                                ("wifi", tr("📶 Smooth Wi-Fi", "📶 Wi-Fi Fluido")),
+                                ("eco", tr("🌱 Eco", "🌱 Económico")),
                             ] {
                                 if ui
                                     .add(studio_pill_toggle(
@@ -175,16 +211,25 @@ impl MonitorApp {
                         });
                         ui.add_space(6.0);
                         ui.horizontal_wrapped(|ui| {
-                            ui.checkbox(&mut self.scrcpy_turn_off, "Apagar pantalla física");
-                            ui.checkbox(&mut self.scrcpy_on_top, "Siempre encima");
-                            ui.checkbox(&mut self.scrcpy_view_only, "Solo lectura");
-                            ui.checkbox(&mut self.scrcpy_mute, "Silenciar audio");
+                            ui.checkbox(
+                                &mut self.scrcpy_turn_off,
+                                tr("Turn off physical screen", "Apagar pantalla física"),
+                            );
+                            ui.checkbox(&mut self.scrcpy_on_top, tr("Always on top", "Siempre encima"));
+                            ui.checkbox(&mut self.scrcpy_view_only, tr("View only", "Solo lectura"));
+                            ui.checkbox(&mut self.scrcpy_mute, tr("Mute audio", "Silenciar audio"));
                         });
                         ui.add_space(8.0);
                         if ui
                             .add(
-                                studio_btn("🚀 Lanzar Ventana Scrcpy 60 FPS", pal().win_teal)
-                                    .min_size(Vec2::new(ui.available_width(), 32.0)),
+                                studio_btn(
+                                    tr(
+                                        "🚀 Launch Scrcpy 60 FPS Window",
+                                        "🚀 Lanzar Ventana Scrcpy 60 FPS",
+                                    ),
+                                    pal().win_teal,
+                                )
+                                .min_size(Vec2::new(ui.available_width(), 32.0)),
                             )
                             .clicked()
                         {
@@ -199,16 +244,22 @@ impl MonitorApp {
                         ui.set_width(ui.available_width());
                         studio_section_title(
                             ui,
-                            "🎮 Botonera Física & Teclado Remoto",
-                            "Envía pulsaciones nativas de navegación, volumen y encendido",
+                            tr(
+                                "🎮 Hardware Keys & Remote Keyboard",
+                                "🎮 Botonera Física & Teclado Remoto",
+                            ),
+                            tr(
+                                "Send native navigation, volume, and power key events",
+                                "Envía pulsaciones nativas de navegación, volumen y encendido",
+                            ),
                             pal().win_blue,
                         );
                         ui.add_space(8.0);
                         ui.horizontal_wrapped(|ui| {
                             for (lbl, key) in [
-                                ("◀ Atrás", 4),
-                                ("⌂ Inicio", 3),
-                                ("▢ Recientes", 187),
+                                (tr("◀ Back", "◀ Atrás"), 4),
+                                (tr("⌂ Home", "⌂ Inicio"), 3),
+                                (tr("▢ Recents", "▢ Recientes"), 187),
                                 ("🔉 Vol -", 25),
                                 ("🔊 Vol +", 24),
                                 ("⏻ Power", 26),
@@ -225,14 +276,22 @@ impl MonitorApp {
                             ui.add(
                                 egui::TextEdit::singleline(&mut self.screen_text_input)
                                     .desired_width(iw)
-                                    .hint_text("Escribir texto rápido ASCII en el foco actual..."),
+                                    .hint_text(tr(
+                                        "Type quick ASCII text into focused field...",
+                                        "Escribir texto rápido ASCII en el foco actual...",
+                                    )),
                             );
-                            if ui.add(studio_btn("⌨ Enviar", pal().win_blue)).clicked() {
+                            if ui
+                                .add(studio_btn(tr("⌨ Send", "⌨ Enviar"), pal().win_blue))
+                                .clicked()
+                            {
                                 let txt = self.screen_text_input.clone();
                                 self.screen_text_input.clear();
-                                self.spawn_action(ctx.clone(), "Enviando texto...", move |e| {
-                                    e.send_text(&txt)
-                                });
+                                self.spawn_action(
+                                    ctx.clone(),
+                                    tr("Sending text...", "Enviando texto..."),
+                                    move |e| e.send_text(&txt),
+                                );
                             }
                         });
                     });
@@ -244,8 +303,14 @@ impl MonitorApp {
                         ui.set_width(ui.available_width());
                         studio_section_title(
                             ui,
-                            "📋 Puente Portapapeles Unicode & Enlaces URL",
-                            "Soporte completo de tildes, ñ, emojis y apertura directa de deep-links",
+                            tr(
+                                "📋 Unicode Clipboard Bridge & URL Launcher",
+                                "📋 Puente Portapapeles Unicode & Enlaces URL",
+                            ),
+                            tr(
+                                "Full support for accents, emojis, and direct deep-link opening",
+                                "Soporte completo de tildes, ñ, emojis y apertura directa de deep-links",
+                            ),
                             pal().win_purple,
                         );
                         ui.add_space(8.0);
@@ -254,7 +319,7 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("📤 PC ➔ Móvil", pal().win_blue),
+                                    studio_btn(tr("📤 PC ➔ Phone", "📤 PC ➔ Móvil"), pal().win_blue),
                                 )
                                 .clicked()
                             {
@@ -263,7 +328,10 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("📲 Pegar en Móvil", pal().win_teal),
+                                    studio_btn(
+                                        tr("📲 Paste on Phone", "📲 Pegar en Móvil"),
+                                        pal().win_teal,
+                                    ),
                                 )
                                 .clicked()
                             {
@@ -272,7 +340,10 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("📥 Móvil ➔ PC", pal().neutral_btn_bg),
+                                    studio_btn(
+                                        tr("📥 Phone ➔ PC", "📥 Móvil ➔ PC"),
+                                        pal().neutral_btn_bg,
+                                    ),
                                 )
                                 .clicked()
                             {
@@ -285,34 +356,49 @@ impl MonitorApp {
                             egui::TextEdit::multiline(&mut self.clipboard_sync_text)
                                 .desired_rows(2)
                                 .desired_width(ui.available_width())
-                                .hint_text("Escribe o edita texto Unicode / emojis para transferir..."),
+                                .hint_text(tr(
+                                    "Type or edit Unicode text / emojis to transfer...",
+                                    "Escribe o edita texto Unicode / emojis para transferir...",
+                                )),
                         );
                         ui.horizontal_wrapped(|ui| {
                             if ui
                                 .add_enabled(
                                     !self.busy_action && !self.clipboard_sync_text.trim().is_empty(),
-                                    studio_btn("📤 Copiar texto al móvil", pal().neutral_btn_bg),
+                                    studio_btn(
+                                        tr("📤 Copy text to phone", "📤 Copiar texto al móvil"),
+                                        pal().neutral_btn_bg,
+                                    ),
                                 )
                                 .clicked()
                             {
                                 let txt = self.clipboard_sync_text.clone();
                                 self.spawn_action(
                                     ctx.clone(),
-                                    "📤 Copiando texto al móvil...",
+                                    tr(
+                                        "📤 Copying text to phone...",
+                                        "📤 Copiando texto al móvil...",
+                                    ),
                                     move |e| e.set_phone_clipboard(&txt, false),
                                 );
                             }
                             if ui
                                 .add_enabled(
                                     !self.busy_action && !self.clipboard_sync_text.trim().is_empty(),
-                                    studio_btn("📲 Copiar y pegar directo", pal().win_purple),
+                                    studio_btn(
+                                        tr("📲 Copy & paste directly", "📲 Copiar y pegar directo"),
+                                        pal().win_purple,
+                                    ),
                                 )
                                 .clicked()
                             {
                                 let txt = self.clipboard_sync_text.clone();
                                 self.spawn_action(
                                     ctx.clone(),
-                                    "📲 Pegando texto en el móvil...",
+                                    tr(
+                                        "📲 Pasting text on phone...",
+                                        "📲 Pegando texto en el móvil...",
+                                    ),
                                     move |e| e.set_phone_clipboard(&txt, true),
                                 );
                             }
@@ -326,12 +412,15 @@ impl MonitorApp {
                             ui.add(
                                 egui::TextEdit::singleline(&mut self.url_launch_input)
                                     .desired_width(uw)
-                                    .hint_text("https://... o enlace YouTube / WhatsApp / Maps"),
+                                    .hint_text(tr(
+                                        "https://... or YouTube / WhatsApp / Maps link",
+                                        "https://... o enlace YouTube / WhatsApp / Maps",
+                                    )),
                             );
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("🌐 Abrir URL", pal().win_purple),
+                                    studio_btn(tr("🌐 Open URL", "🌐 Abrir URL"), pal().win_purple),
                                 )
                                 .clicked()
                             {
@@ -350,8 +439,8 @@ impl MonitorApp {
                 ui.horizontal(|ui| {
                     studio_section_title(
                         ui,
-                        "🖼 Lienzo Táctil Integrado",
-                        "Clic = Toque · Arrastrar = Deslizar",
+                        tr("🖼 Integrated Touch Canvas", "🖼 Lienzo Táctil Integrado"),
+                        tr("Click = Tap · Drag = Swipe", "Clic = Toque · Arrastrar = Deslizar"),
                         if self.preview_live {
                             pal().win_green
                         } else {
@@ -369,9 +458,9 @@ impl MonitorApp {
                             self.request_preview_frame(ctx.clone());
                         }
                         let (lbl, col) = if self.preview_live {
-                            ("⏸ Pausar Vivo", pal().danger_btn)
+                            (tr("⏸ Pause Live", "⏸ Pausar Vivo"), pal().danger_btn)
                         } else {
-                            ("▶ Vista en Vivo", pal().win_blue)
+                            (tr("▶ Live View", "▶ Vista en Vivo"), pal().win_blue)
                         };
                         if ui.add(studio_btn(lbl, col)).clicked() {
                             self.preview_live = !self.preview_live;
@@ -450,9 +539,12 @@ impl MonitorApp {
                         } else {
                             ui.centered_and_justified(|ui| {
                                 ui.label(
-                                    RichText::new("📱 Pulsa «▶ Vista en Vivo» para interactuar con la pantalla aquí mismo")
-                                        .size(12.0)
-                                        .color(pal().muted),
+                                    RichText::new(tr(
+                                        "📱 Click \"▶ Live View\" to interact with the screen right here",
+                                        "📱 Pulsa «▶ Vista en Vivo» para interactuar con la pantalla aquí mismo",
+                                    ))
+                                    .size(12.0)
+                                    .color(pal().muted),
                                 );
                             });
                         }
@@ -479,7 +571,7 @@ impl MonitorApp {
                         ui.set_min_height((avail_h - 28.0).max(200.0));
 
                         ui.label(
-                            RichText::new("UBICACIONES RÁPIDAS")
+                            RichText::new(tr("QUICK LOCATIONS", "UBICACIONES RÁPIDAS"))
                                 .size(10.3)
                                 .strong()
                                 .color(pal().muted),
@@ -487,12 +579,12 @@ impl MonitorApp {
                         ui.add_space(5.0);
                         let norm_cur = normalize_remote_path(&self.remote_path);
                         for (lbl, path) in [
-                            ("⬇  Descargas", "/sdcard/Download"),
-                            ("📷  Cámara (DCIM)", "/sdcard/DCIM"),
-                            ("🖼  Imágenes", "/sdcard/Pictures"),
-                            ("📄  Documentos", "/sdcard/Documents"),
-                            ("🎵  Música", "/sdcard/Music"),
-                            ("💾  Raíz /sdcard", "/sdcard"),
+                            (tr("⬇  Downloads", "⬇  Descargas"), "/sdcard/Download"),
+                            (tr("📷  Camera (DCIM)", "📷  Cámara (DCIM)"), "/sdcard/DCIM"),
+                            (tr("🖼  Pictures", "🖼  Imágenes"), "/sdcard/Pictures"),
+                            (tr("📄  Documents", "📄  Documentos"), "/sdcard/Documents"),
+                            (tr("🎵  Music", "🎵  Música"), "/sdcard/Music"),
+                            (tr("💾  Root /sdcard", "💾  Raíz /sdcard"), "/sdcard"),
                         ] {
                             let active = norm_cur == path;
                             if ui
@@ -512,7 +604,7 @@ impl MonitorApp {
                         ui.add_space(8.0);
 
                         ui.label(
-                            RichText::new("INSTALADOR PAQUETES")
+                            RichText::new(tr("PACKAGE INSTALLER", "INSTALADOR PAQUETES"))
                                 .size(10.3)
                                 .strong()
                                 .color(pal().muted),
@@ -521,15 +613,21 @@ impl MonitorApp {
                         if ui
                             .add_enabled(
                                 !self.busy_action,
-                                studio_btn("📦 Instalar APK / Split", pal().win_purple)
-                                    .min_size(Vec2::new(ui.available_width(), 30.0)),
+                                studio_btn(
+                                    tr("📦 Install APK / Split", "📦 Instalar APK / Split"),
+                                    pal().win_purple,
+                                )
+                                .min_size(Vec2::new(ui.available_width(), 30.0)),
                             )
-                            .on_hover_text("Instala .apk, .xapk, .apks, .apkm o múltiples splits")
+                            .on_hover_text(tr(
+                                "Install .apk, .xapk, .apks, .apkm or multiple splits",
+                                "Instala .apk, .xapk, .apks, .apkm o múltiples splits",
+                            ))
                             .clicked()
                         {
                             if let Some(apks) = rfd::FileDialog::new()
                                 .add_filter(
-                                    "Paquetes Android",
+                                    tr("Android Packages", "Paquetes Android"),
                                     &["apk", "xapk", "apks", "apkm"],
                                 )
                                 .pick_files()
@@ -537,7 +635,10 @@ impl MonitorApp {
                                 let smart = self.smart_apk_install;
                                 self.spawn_action(
                                     ctx.clone(),
-                                    "📦 Instalando paquete(s) APK / Split...",
+                                    tr(
+                                        "📦 Installing APK / Split package(s)...",
+                                        "📦 Instalando paquete(s) APK / Split...",
+                                    ),
                                     move |e| e.install_packages_batch(&apks, smart),
                                 );
                             }
@@ -545,7 +646,10 @@ impl MonitorApp {
 
                         ui.add_space(6.0);
                         if ui
-                            .checkbox(&mut self.smart_apk_install, "Auto-permisos (-r -d -g)")
+                            .checkbox(
+                                &mut self.smart_apk_install,
+                                tr("Auto-permissions (-r -d -g)", "Auto-permisos (-r -d -g)"),
+                            )
                             .changed()
                         {
                             save_smart_apk_pref(self.smart_apk_install);
@@ -554,9 +658,12 @@ impl MonitorApp {
                         ui.add_space(8.0);
                         studio_subcard().show(ui, |ui| {
                             ui.label(
-                                RichText::new("💡 También puedes arrastrar archivos o APKs desde Windows sobre cualquier pestaña.")
-                                    .size(10.4)
-                                    .color(pal().muted),
+                                RichText::new(tr(
+                                    "💡 You can also drag files or APKs from Windows onto any tab.",
+                                    "💡 También puedes arrastrar archivos o APKs desde Windows sobre cualquier pestaña.",
+                                ))
+                                .size(10.4)
+                                .color(pal().muted),
                             );
                         });
                     });
@@ -578,7 +685,7 @@ impl MonitorApp {
                         ui.horizontal_wrapped(|ui| {
                             if ui
                                 .add(studio_btn("⬆", pal().neutral_btn_bg))
-                                .on_hover_text("Subir a carpeta superior")
+                                .on_hover_text(tr("Go up one folder", "Subir a carpeta superior"))
                                 .clicked()
                             {
                                 let parent = norm
@@ -589,7 +696,7 @@ impl MonitorApp {
                             }
                             if ui
                                 .add(studio_btn("↻", pal().neutral_btn_bg))
-                                .on_hover_text("Recargar directorio")
+                                .on_hover_text(tr("Reload directory", "Recargar directorio"))
                                 .clicked()
                             {
                                 jump_to = Some(self.remote_path.clone());
@@ -613,7 +720,7 @@ impl MonitorApp {
                             }
 
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                if ui.add(studio_btn("Ir", pal().win_blue)).clicked() {
+                                if ui.add(studio_btn(tr("Go", "Ir"), pal().win_blue)).clicked() {
                                     jump_to = Some(self.remote_path.clone());
                                 }
                                 ui.add(
@@ -633,18 +740,19 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("📤 Subir archivos", pal().win_blue),
+                                    studio_btn(tr("📤 Upload files", "📤 Subir archivos"), pal().win_blue),
                                 )
                                 .clicked()
                             {
                                 if let Some(files) = rfd::FileDialog::new().pick_files() {
                                     let dest_remote = self.remote_path.clone();
                                     self.busy_action = true;
-                                    self.show_toast(
-                                        format!("Enviando {} archivo(s)...", files.len()),
-                                        pal().win_amber,
-                                        0,
-                                    );
+                                    let msg = if current_lang() == AppLang::En {
+                                        format!("Uploading {} file(s)...", files.len())
+                                    } else {
+                                        format!("Enviando {} archivo(s)...", files.len())
+                                    };
+                                    self.show_toast(msg, pal().win_amber, 0);
                                     let eng = Arc::clone(&self.engine);
                                     let tx = self.tx.clone();
                                     let ctx2 = ctx.clone();
@@ -659,14 +767,21 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("📁 Subir carpeta", pal().neutral_btn_bg),
+                                    studio_btn(
+                                        tr("📁 Upload folder", "📁 Subir carpeta"),
+                                        pal().neutral_btn_bg,
+                                    ),
                                 )
                                 .clicked()
                             {
                                 if let Some(folder) = rfd::FileDialog::new().pick_folder() {
                                     let dest_remote = self.remote_path.clone();
                                     self.busy_action = true;
-                                    self.show_toast("Enviando carpeta...", pal().win_amber, 0);
+                                    self.show_toast(
+                                        tr("Uploading folder...", "Enviando carpeta..."),
+                                        pal().win_amber,
+                                        0,
+                                    );
                                     let eng = Arc::clone(&self.engine);
                                     let tx = self.tx.clone();
                                     let ctx2 = ctx.clone();
@@ -680,9 +795,9 @@ impl MonitorApp {
 
                             let sel_cnt = self.checked_remote_paths.len();
                             let dl_lbl = if sel_cnt > 0 {
-                                format!("📥 Descargar ({sel_cnt})")
+                                format!("📥 {} ({sel_cnt})", tr("Download", "Descargar"))
                             } else {
-                                "📥 Descargar".to_string()
+                                tr("📥 Download", "📥 Descargar").to_string()
                             };
                             if ui
                                 .add_enabled(
@@ -695,11 +810,12 @@ impl MonitorApp {
                                     let remote_list: Vec<String> =
                                         self.checked_remote_paths.iter().cloned().collect();
                                     self.busy_action = true;
-                                    self.show_toast(
-                                        format!("Descargando {} elemento(s)...", remote_list.len()),
-                                        pal().win_amber,
-                                        0,
-                                    );
+                                    let msg = if current_lang() == AppLang::En {
+                                        format!("Downloading {} item(s)...", remote_list.len())
+                                    } else {
+                                        format!("Descargando {} elemento(s)...", remote_list.len())
+                                    };
+                                    self.show_toast(msg, pal().win_amber, 0);
                                     let eng = Arc::clone(&self.engine);
                                     let tx = self.tx.clone();
                                     let ctx2 = ctx.clone();
@@ -712,7 +828,12 @@ impl MonitorApp {
                             }
 
                             if sel_cnt > 0
-                                && ui.add(studio_btn("☐ Desmarcar", pal().neutral_btn_bg)).clicked()
+                                && ui
+                                    .add(studio_btn(
+                                        tr("☐ Uncheck", "☐ Desmarcar"),
+                                        pal().neutral_btn_bg,
+                                    ))
+                                    .clicked()
                             {
                                 self.checked_remote_paths.clear();
                             }
@@ -722,7 +843,7 @@ impl MonitorApp {
                                     .add_enabled(
                                         !self.busy_action
                                             && !self.new_folder_name.trim().is_empty(),
-                                        studio_btn("+ Crear", pal().neutral_btn_bg),
+                                        studio_btn(tr("+ Create", "+ Crear"), pal().neutral_btn_bg),
                                     )
                                     .clicked()
                                 {
@@ -742,7 +863,7 @@ impl MonitorApp {
                                 ui.add(
                                     egui::TextEdit::singleline(&mut self.new_folder_name)
                                         .desired_width(128.0)
-                                        .hint_text("Nueva carpeta..."),
+                                        .hint_text(tr("New folder...", "Nueva carpeta...")),
                                 );
                             });
                         });
@@ -766,7 +887,13 @@ impl MonitorApp {
                             .column(Column::exact(90.0))
                             .column(Column::exact(130.0))
                             .header(24.0, |mut hdr| {
-                                for h in ["✓", "Nombre", "Tipo", "Tamaño", "Modificado"] {
+                                for h in [
+                                    "✓",
+                                    tr("Name", "Nombre"),
+                                    tr("Type", "Tipo"),
+                                    tr("Size", "Tamaño"),
+                                    tr("Modified", "Modificado"),
+                                ] {
                                     hdr.col(|ui| {
                                         ui.label(RichText::new(h).size(11.0).strong().color(pal().muted));
                                     });
@@ -856,7 +983,10 @@ impl MonitorApp {
                 ui.add(
                     egui::TextEdit::singleline(&mut self.apps_filter)
                         .desired_width(230.0)
-                        .hint_text("🔍 Buscar aplicación o id de paquete..."),
+                        .hint_text(tr(
+                            "🔍 Search app or package ID...",
+                            "🔍 Buscar aplicación o id de paquete...",
+                        )),
                 );
                 if !self.apps_filter.is_empty()
                     && ui.add(studio_btn("✕", pal().neutral_btn_bg)).clicked()
@@ -865,16 +995,16 @@ impl MonitorApp {
                 }
 
                 for (code, lbl, acc) in [
-                    (0u8, format!("👤 Usuario ({user_cnt})"), pal().win_green),
-                    (1u8, format!("⚙ Sistema ({sys_cnt})"), pal().win_blue),
+                    (0u8, format!("👤 {} ({user_cnt})", tr("User", "Usuario")), pal().win_green),
+                    (1u8, format!("⚙ {} ({sys_cnt})", tr("System", "Sistema")), pal().win_blue),
                     (
                         2u8,
-                        format!("🚫 Inhabilitadas ({dis_cnt})"),
+                        format!("🚫 {} ({dis_cnt})", tr("Disabled", "Inhabilitadas")),
                         pal().win_amber,
                     ),
                     (
                         3u8,
-                        format!("🌐 Todas ({})", self.installed_apps.len()),
+                        format!("🌐 {} ({})", tr("All", "Todas"), self.installed_apps.len()),
                         pal().win_purple,
                     ),
                 ] {
@@ -894,7 +1024,7 @@ impl MonitorApp {
                     let r_lbl = if self.apps_busy {
                         "⏳..."
                     } else {
-                        "↻ Recargar"
+                        tr("↻ Reload", "↻ Recargar")
                     };
                     if ui
                         .add_enabled(!self.apps_busy, studio_btn(r_lbl, pal().neutral_btn_bg))
@@ -906,12 +1036,18 @@ impl MonitorApp {
                     if ui
                         .add_enabled(
                             !self.busy_action,
-                            studio_btn("📦 Instalar APK / XAPK / Split", pal().win_purple),
+                            studio_btn(
+                                tr("📦 Install APK / XAPK / Split", "📦 Instalar APK / XAPK / Split"),
+                                pal().win_purple,
+                            ),
                         )
                         .clicked()
                     {
                         if let Some(paths) = rfd::FileDialog::new()
-                            .add_filter("Paquetes Android", &["apk", "xapk", "apks", "apkm"])
+                            .add_filter(
+                                tr("Android Packages", "Paquetes Android"),
+                                &["apk", "xapk", "apks", "apkm"],
+                            )
                             .pick_files()
                         {
                             let tx2 = self.tx.clone();
@@ -919,7 +1055,10 @@ impl MonitorApp {
                             let smart = self.smart_apk_install;
                             self.spawn_action(
                                 ctx.clone(),
-                                "📦 Instalando paquete(s) APK / Split...",
+                                tr(
+                                    "📦 Installing APK / Split package(s)...",
+                                    "📦 Instalando paquete(s) APK / Split...",
+                                ),
                                 move |e| {
                                     let res = e.install_packages_batch(&paths, smart);
                                     if res.ok {
@@ -936,9 +1075,10 @@ impl MonitorApp {
 
                     if ui
                         .checkbox(&mut self.smart_apk_install, "Smart APK")
-                        .on_hover_text(
+                        .on_hover_text(tr(
+                            "Grants automatic permissions (-r -d -g) and auto-installs on Drag & Drop",
                             "Concede permisos automáticos (-r -d -g) y auto-instala en Drag & Drop",
-                        )
+                        ))
                         .changed()
                     {
                         save_smart_apk_pref(self.smart_apk_install);
@@ -971,8 +1111,13 @@ impl MonitorApp {
         if let Some(pkg_confirm) = self.apps_confirm_uninstall.clone() {
             studio_card_accent(pal().win_red).show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
+                    let confirm_txt = if current_lang() == AppLang::En {
+                        format!("⚠ Uninstall '{pkg_confirm}' from device?")
+                    } else {
+                        format!("⚠ ¿Desinstalar '{pkg_confirm}' del dispositivo?")
+                    };
                     ui.label(
-                        RichText::new(format!("⚠ ¿Desinstalar '{pkg_confirm}' del dispositivo?"))
+                        RichText::new(confirm_txt)
                             .size(12.2)
                             .strong()
                             .color(pal().win_red),
@@ -980,16 +1125,21 @@ impl MonitorApp {
                     if ui
                         .add_enabled(
                             !self.busy_action,
-                            studio_btn("🗑 Sí, desinstalar", pal().danger_btn),
+                            studio_btn(tr("🗑 Yes, uninstall", "🗑 Sí, desinstalar"), pal().danger_btn),
                         )
                         .clicked()
                     {
                         self.apps_confirm_uninstall = None;
                         let tx2 = self.tx.clone();
                         let ctx2 = ctx.clone();
+                        let msg = if current_lang() == AppLang::En {
+                            format!("🗑 Uninstalling {pkg_confirm}...")
+                        } else {
+                            format!("🗑 Desinstalando {pkg_confirm}...")
+                        };
                         self.spawn_action(
                             ctx.clone(),
-                            &format!("🗑 Desinstalando {pkg_confirm}..."),
+                            &msg,
                             move |e| {
                                 let res = e.uninstall_package_user0(&pkg_confirm);
                                 let (ok, list, msg) = e.list_installed_apps();
@@ -1000,7 +1150,7 @@ impl MonitorApp {
                         );
                     }
                     if ui
-                        .add(studio_btn("Cancelar", pal().neutral_btn_bg))
+                        .add(studio_btn(tr("Cancel", "Cancelar"), pal().neutral_btn_bg))
                         .clicked()
                     {
                         self.apps_confirm_uninstall = None;
@@ -1027,7 +1177,20 @@ impl MonitorApp {
                 .header(24.0, |mut hdr| {
                     hdr.col(|ui| {
                         ui.label(
-                            RichText::new(format!("Aplicación ({} mostradas)", filtered.len()))
+                            RichText::new(format!(
+                                "{} ({} {})",
+                                tr("Application", "Aplicación"),
+                                filtered.len(),
+                                tr("shown", "mostradas")
+                            ))
+                            .size(11.0)
+                            .strong()
+                            .color(pal().muted),
+                        );
+                    });
+                    hdr.col(|ui| {
+                        ui.label(
+                            RichText::new(tr("Status", "Estado"))
                                 .size(11.0)
                                 .strong()
                                 .color(pal().muted),
@@ -1035,15 +1198,7 @@ impl MonitorApp {
                     });
                     hdr.col(|ui| {
                         ui.label(
-                            RichText::new("Estado")
-                                .size(11.0)
-                                .strong()
-                                .color(pal().muted),
-                        );
-                    });
-                    hdr.col(|ui| {
-                        ui.label(
-                            RichText::new("Acciones rápidas")
+                            RichText::new(tr("Quick actions", "Acciones rápidas"))
                                 .size(11.0)
                                 .strong()
                                 .color(pal().muted),
@@ -1079,13 +1234,13 @@ impl MonitorApp {
 
                         row.col(|ui| {
                             if !item.enabled {
-                                studio_chip(ui, "Inhabilitada", pal().win_amber);
+                                studio_chip(ui, tr("Disabled", "Inhabilitada"), pal().win_amber);
                             } else if item.protected {
-                                studio_chip(ui, "🔒 Crítica", pal().muted);
+                                studio_chip(ui, tr("🔒 Critical", "🔒 Crítica"), pal().muted);
                             } else if item.is_system {
-                                studio_chip(ui, "Sistema", pal().win_blue);
+                                studio_chip(ui, tr("System", "Sistema"), pal().win_blue);
                             } else {
-                                studio_chip(ui, "Usuario", pal().win_green);
+                                studio_chip(ui, tr("User", "Usuario"), pal().win_green);
                             }
                         });
 
@@ -1094,15 +1249,20 @@ impl MonitorApp {
                                 if ui
                                     .add_enabled(
                                         !self.busy_action && item.enabled,
-                                        studio_btn("▶ Abrir", pal().win_blue)
+                                        studio_btn(tr("▶ Open", "▶ Abrir"), pal().win_blue)
                                             .min_size(Vec2::new(0.0, 24.0)),
                                     )
                                     .clicked()
                                 {
                                     let pkg = item.package.clone();
+                                    let msg = if current_lang() == AppLang::En {
+                                        format!("▶ Opening {pkg}...")
+                                    } else {
+                                        format!("▶ Abriendo {pkg}...")
+                                    };
                                     self.spawn_action(
                                         ctx.clone(),
-                                        &format!("▶ Abriendo {pkg}..."),
+                                        &msg,
                                         move |e| e.launch_app_package(&pkg),
                                     );
                                 }
@@ -1113,22 +1273,32 @@ impl MonitorApp {
                                         studio_btn("💾 Backup", pal().win_teal)
                                             .min_size(Vec2::new(0.0, 24.0)),
                                     )
-                                    .on_hover_text(
+                                    .on_hover_text(tr(
+                                        "Extract APK or full multi-split package (.apks) to PC",
                                         "Extraer APK o paquete completo multi-split (.apks) al PC",
-                                    )
+                                    ))
                                     .clicked()
                                 {
                                     if let Some(folder) = rfd::FileDialog::new().pick_folder() {
                                         let pkg = item.package.clone();
+                                        let msg = if current_lang() == AppLang::En {
+                                            format!("💾 Extracting APK / Splits for {pkg}...")
+                                        } else {
+                                            format!("💾 Extrayendo APK / Splits de {pkg}...")
+                                        };
                                         self.spawn_action(
                                             ctx.clone(),
-                                            &format!("💾 Extrayendo APK / Splits de {pkg}..."),
+                                            &msg,
                                             move |e| e.backup_apk_to_pc(&pkg, &folder),
                                         );
                                     }
                                 }
 
-                                let toggle_lbl = if item.enabled { "⏸" } else { "▶ Hab." };
+                                let toggle_lbl = if item.enabled {
+                                    "⏸"
+                                } else {
+                                    tr("▶ Enable", "▶ Hab.")
+                                };
                                 if ui
                                     .add_enabled(
                                         !self.busy_action && !item.protected,
@@ -1136,9 +1306,9 @@ impl MonitorApp {
                                             .min_size(Vec2::new(0.0, 24.0)),
                                     )
                                     .on_hover_text(if item.enabled {
-                                        "Inhabilitar paquete"
+                                        tr("Disable package", "Inhabilitar paquete")
                                     } else {
-                                        "Volver a habilitar paquete"
+                                        tr("Re-enable package", "Volver a habilitar paquete")
                                     })
                                     .clicked()
                                 {
@@ -1146,9 +1316,14 @@ impl MonitorApp {
                                     let next_en = !item.enabled;
                                     let tx2 = self.tx.clone();
                                     let ctx2 = ctx.clone();
+                                    let msg = if current_lang() == AppLang::En {
+                                        format!("Updating status of {pkg}...")
+                                    } else {
+                                        format!("Actualizando estado de {pkg}...")
+                                    };
                                     self.spawn_action(
                                         ctx.clone(),
-                                        &format!("Actualizando estado de {pkg}..."),
+                                        &msg,
                                         move |e| {
                                             let res = e.set_package_enabled(&pkg, next_en);
                                             let (ok, list, msg) = e.list_installed_apps();
@@ -1166,7 +1341,10 @@ impl MonitorApp {
                                         studio_btn("🗑", pal().danger_btn)
                                             .min_size(Vec2::new(0.0, 24.0)),
                                     )
-                                    .on_hover_text("Desinstalar paquete (user 0)")
+                                    .on_hover_text(tr(
+                                        "Uninstall package (user 0)",
+                                        "Desinstalar paquete (user 0)",
+                                    ))
                                     .clicked()
                                 {
                                     self.apps_confirm_uninstall = Some(item.package.clone());
@@ -1200,11 +1378,14 @@ impl MonitorApp {
                 ui.add(
                     egui::TextEdit::singleline(&mut self.logcat_filter)
                         .desired_width(205.0)
-                        .hint_text("🔍 Tag, PID, paquete o excepción..."),
+                        .hint_text(tr(
+                            "🔍 Tag, PID, package or exception...",
+                            "🔍 Tag, PID, paquete o excepción...",
+                        )),
                 );
 
                 for (code, lbl, acc) in [
-                    (0u8, "Todos", pal().win_blue),
+                    (0u8, tr("All", "Todos"), pal().win_blue),
                     (
                         1u8,
                         &format!("💥 Crashes ({})", self.logcat_crash_count),
@@ -1226,7 +1407,10 @@ impl MonitorApp {
                 }
 
                 if ui
-                    .checkbox(&mut self.logcat_crashes_only, "Solo buffer Crash")
+                    .checkbox(
+                        &mut self.logcat_crashes_only,
+                        tr("Crash buffer only", "Solo buffer Crash"),
+                    )
                     .changed()
                 {
                     self.load_logcat_snapshot(ctx.clone());
@@ -1237,23 +1421,30 @@ impl MonitorApp {
                     if ui
                         .add_enabled(
                             !self.busy_action,
-                            studio_btn("🧹 Vaciar", pal().neutral_btn_bg),
+                            studio_btn(tr("🧹 Clear", "🧹 Vaciar"), pal().neutral_btn_bg),
                         )
                         .clicked()
                     {
                         let tx2 = self.tx.clone();
                         let ctx2 = ctx.clone();
                         let crashes_only = self.logcat_crashes_only;
-                        self.spawn_action(ctx.clone(), "🧹 Limpiando logcat...", move |e| {
-                            let res = e.clear_logcat_buffer();
-                            let (ok, entries, crashes, msg) =
-                                e.fetch_logcat_snapshot(450, crashes_only);
-                            let _ = tx2.send(UiEvent::LogcatLoaded(ok, entries, crashes, msg));
-                            ctx2.request_repaint();
-                            res
-                        });
+                        self.spawn_action(
+                            ctx.clone(),
+                            tr("🧹 Clearing logcat...", "🧹 Limpiando logcat..."),
+                            move |e| {
+                                let res = e.clear_logcat_buffer();
+                                let (ok, entries, crashes, msg) =
+                                    e.fetch_logcat_snapshot(450, crashes_only);
+                                let _ = tx2.send(UiEvent::LogcatLoaded(ok, entries, crashes, msg));
+                                ctx2.request_repaint();
+                                res
+                            },
+                        );
                     }
-                    if ui.add(studio_btn("💾 Exportar", pal().win_teal)).clicked() {
+                    if ui
+                        .add(studio_btn(tr("💾 Export", "💾 Exportar"), pal().win_teal))
+                        .clicked()
+                    {
                         let dump: String = self
                             .logcat_entries
                             .iter()
@@ -1271,14 +1462,17 @@ impl MonitorApp {
                         {
                             let _ = std::fs::write(&path, dump);
                             self.show_toast(
-                                format!("💾 Log guardado en {}", path.display()),
+                                format!("💾 {} {}", tr("Log saved to", "Log guardado en"), path.display()),
                                 pal().win_green,
                                 4000,
                             );
                         }
                     }
                     if ui
-                        .add_enabled(!self.logcat_busy, studio_btn("↻ Capturar", pal().win_blue))
+                        .add_enabled(
+                            !self.logcat_busy,
+                            studio_btn(tr("↻ Capture", "↻ Capturar"), pal().win_blue),
+                        )
                         .clicked()
                     {
                         self.load_logcat_snapshot(ctx.clone());
@@ -1329,7 +1523,12 @@ impl MonitorApp {
                     .column(Column::exact(150.0))
                     .column(Column::remainder().at_least(260.0))
                     .header(22.0, |mut hdr| {
-                        for h in ["Hora / PID", "Niv", "Tag", "Mensaje (clic para copiar)"] {
+                        for h in [
+                            tr("Time / PID", "Hora / PID"),
+                            tr("Lvl", "Niv"),
+                            "Tag",
+                            tr("Message (click to copy)", "Mensaje (clic para copiar)"),
+                        ] {
                             hdr.col(|ui| {
                                 ui.label(RichText::new(h).size(10.8).strong().color(pal().muted));
                             });
@@ -1389,7 +1588,11 @@ impl MonitorApp {
                                         "{} [{}] {}: {}",
                                         e.timestamp, e.level, e.tag, e.message
                                     ));
-                                    self.show_toast("Línea logcat copiada.", pal().win_green, 2200);
+                                    self.show_toast(
+                                        tr("Logcat line copied.", "Línea logcat copiada."),
+                                        pal().win_green,
+                                        2200,
+                                    );
                                 }
                             });
                         });
@@ -1414,16 +1617,25 @@ impl MonitorApp {
                     ui.horizontal_wrapped(|ui| {
                         studio_section_title(
                             ui,
-                            "🚀 Centro Maestro de Rendimiento y Energía",
-                            "Perfiles seguros sin Root: procesos, animaciones, tasa de refresco, ART/DEX y red",
+                            tr(
+                                "🚀 Master Performance & Power Center",
+                                "🚀 Centro Maestro de Rendimiento y Energía",
+                            ),
+                            tr(
+                                "Safe rootless profiles: processes, animations, refresh rate, ART/DEX & network",
+                                "Perfiles seguros sin Root: procesos, animaciones, tasa de refresco, ART/DEX y red",
+                            ),
                             pal().win_green,
                         );
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if ui
                                 .add_enabled(
                                     !self.busy_action && stats.connected,
-                                    studio_btn("🚀 Optimización Turbo 1-Clic", pal().win_green)
-                                        .min_size(Vec2::new(190.0, 32.0)),
+                                    studio_btn(
+                                        tr("🚀 1-Click Turbo Optimize", "🚀 Optimización Turbo 1-Clic"),
+                                        pal().win_green,
+                                    )
+                                    .min_size(Vec2::new(190.0, 32.0)),
                                 )
                                 .clicked()
                             {
@@ -1437,22 +1649,31 @@ impl MonitorApp {
                         for (idx, title, desc, prof, col) in [
                             (
                                 0usize,
-                                "🎮 Modo Gaming Pro",
-                                "Cierra procesos pesados, animaciones 0x y fija el máximo de Hz",
+                                tr("🎮 Gaming Pro Mode", "🎮 Modo Gaming Pro"),
+                                tr(
+                                    "Closes heavy processes, sets 0x animations and max refresh Hz",
+                                    "Cierra procesos pesados, animaciones 0x y fija el máximo de Hz",
+                                ),
                                 "gaming",
                                 pal().rust_orange,
                             ),
                             (
                                 1usize,
-                                "✨ Fluido Diario",
-                                "Transiciones ágiles a 0.5x y tasa de refresco adaptativa equilibrada",
+                                tr("✨ Smooth Daily", "✨ Fluido Diario"),
+                                tr(
+                                    "Snappy 0.5x transitions and balanced adaptive refresh rate",
+                                    "Transiciones ágiles a 0.5x y tasa de refresco adaptativa equilibrada",
+                                ),
                                 "balanced",
                                 pal().win_blue,
                             ),
                             (
                                 2usize,
-                                "🔋 Ahorro Extremo",
-                                "Activa ahorro Android, fija 60 Hz y limita drenaje en segundo plano",
+                                tr("🔋 Extreme Battery Saver", "🔋 Ahorro Extremo"),
+                                tr(
+                                    "Enables Android battery saver, locks 60 Hz and limits background drain",
+                                    "Activa ahorro Android, fija 60 Hz y limita drenaje en segundo plano",
+                                ),
                                 "saver",
                                 pal().win_teal,
                             ),
@@ -1471,7 +1692,7 @@ impl MonitorApp {
                                 if ui
                                     .add_enabled(
                                         !self.busy_action && stats.connected,
-                                        studio_btn("Aplicar perfil", col)
+                                        studio_btn(tr("Apply profile", "Aplicar perfil"), col)
                                             .min_size(Vec2::new(ui.available_width(), 27.0)),
                                     )
                                     .clicked()
@@ -1493,15 +1714,26 @@ impl MonitorApp {
                         ui.set_width(ui.available_width());
                         studio_section_title(
                             ui,
-                            "🖥 Pantalla: Tasa de Refresco (Hz) & Escala FPS",
-                            "Ajusta fluidez del panel y carga de renderizado GPU sin perder nitidez",
+                            tr(
+                                "🖥 Display: Refresh Rate (Hz) & FPS Scale",
+                                "🖥 Pantalla: Tasa de Refresco (Hz) & Escala FPS",
+                            ),
+                            tr(
+                                "Tune panel smoothness and GPU rendering load while keeping sharpness",
+                                "Ajusta fluidez del panel y carga de renderizado GPU sin perder nitidez",
+                            ),
                             pal().win_blue,
                         );
                         ui.add_space(8.0);
 
                         let max_hz = self.device_specs.max_refresh_hz;
                         let sup = self.device_specs.supported_refresh_hz.clone();
-                        ui.label(RichText::new("Tasa de refresco (Hz):").size(11.0).strong().color(pal().muted));
+                        ui.label(
+                            RichText::new(tr("Refresh rate (Hz):", "Tasa de refresco (Hz):"))
+                                .size(11.0)
+                                .strong()
+                                .color(pal().muted),
+                        );
                         ui.horizontal_wrapped(|ui| {
                             for (hz_val, mode, lbl) in [
                                 (60, "60", "60 Hz"),
@@ -1520,9 +1752,14 @@ impl MonitorApp {
                                     .clicked()
                                 {
                                     let m = mode.to_string();
+                                    let msg = if current_lang() == AppLang::En {
+                                        format!("Setting {lbl}...")
+                                    } else {
+                                        format!("Configurando {lbl}...")
+                                    };
                                     self.spawn_action(
                                         ctx.clone(),
-                                        &format!("Configurando {lbl}..."),
+                                        &msg,
                                         move |e| e.set_display_refresh_rate(&m),
                                     );
                                 }
@@ -1530,33 +1767,49 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action && stats.connected,
-                                    studio_btn("🔄 Hz Auto", pal().win_teal),
+                                    studio_btn(tr("🔄 Auto Hz", "🔄 Hz Auto"), pal().win_teal),
                                 )
                                 .clicked()
                             {
                                 self.spawn_action(
                                     ctx.clone(),
-                                    "Restaurando refresco automático...",
+                                    tr(
+                                        "Restoring automatic refresh rate...",
+                                        "Restaurando refresco automático...",
+                                    ),
                                     |e| e.set_display_refresh_rate("auto"),
                                 );
                             }
                         });
 
                         ui.add_space(8.0);
-                        ui.label(RichText::new("Escala de resolución Gaming (+FPS):").size(11.0).strong().color(pal().muted));
+                        ui.label(
+                            RichText::new(tr(
+                                "Gaming resolution scale (+FPS):",
+                                "Escala de resolución Gaming (+FPS):",
+                            ))
+                            .size(11.0)
+                            .strong()
+                            .color(pal().muted),
+                        );
                         ui.horizontal_wrapped(|ui| {
                             for (pct, lbl, col) in [
-                                (55u32, "🔥 55% Extremo", pal().rust_orange),
+                                (55u32, tr("🔥 55% Extreme", "🔥 55% Extremo"), pal().rust_orange),
                                 (75u32, "🎯 75% Gaming", pal().win_blue),
-                                (85u32, "⚖ 85% Equilibrio", pal().neutral_btn_bg),
+                                (85u32, tr("⚖ 85% Balanced", "⚖ 85% Equilibrio"), pal().neutral_btn_bg),
                             ] {
                                 if ui
                                     .add_enabled(!self.busy_action && stats.connected, studio_btn(lbl, col))
                                     .clicked()
                                 {
+                                    let msg = if current_lang() == AppLang::En {
+                                        format!("Applying {pct}% scale...")
+                                    } else {
+                                        format!("Aplicando escala al {pct}%...")
+                                    };
                                     self.spawn_action(
                                         ctx.clone(),
-                                        &format!("Aplicando escala al {pct}%..."),
+                                        &msg,
                                         move |e| e.set_display_resolution_scale(pct),
                                     );
                                 }
@@ -1564,25 +1817,36 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action && stats.connected,
-                                    studio_btn("🔄 100% Nativa", pal().win_teal),
+                                    studio_btn(tr("🔄 100% Native", "🔄 100% Nativa"), pal().win_teal),
                                 )
                                 .clicked()
                             {
                                 self.spawn_action(
                                     ctx.clone(),
-                                    "Restaurando resolución original...",
+                                    tr(
+                                        "Restoring native resolution...",
+                                        "Restaurando resolución original...",
+                                    ),
                                     |e| e.reset_display_defaults(),
                                 );
                             }
                         });
 
                         ui.add_space(8.0);
-                        ui.label(RichText::new("Velocidad de animaciones del sistema:").size(11.0).strong().color(pal().muted));
+                        ui.label(
+                            RichText::new(tr(
+                                "System animation speed:",
+                                "Velocidad de animaciones del sistema:",
+                            ))
+                            .size(11.0)
+                            .strong()
+                            .color(pal().muted),
+                        );
                         ui.horizontal_wrapped(|ui| {
                             for (sc, lbl) in [
-                                ("0.0", "⚡ 0x Instantáneo"),
-                                ("0.5", "✨ 0.5x Rápido"),
-                                ("1.0", "🔄 1.0x Estándar"),
+                                ("0.0", tr("⚡ 0x Instant", "⚡ 0x Instantáneo")),
+                                ("0.5", tr("✨ 0.5x Fast", "✨ 0.5x Rápido")),
+                                ("1.0", tr("🔄 1.0x Standard", "🔄 1.0x Estándar")),
                             ] {
                                 if ui
                                     .add_enabled(
@@ -1604,8 +1868,14 @@ impl MonitorApp {
                         ui.set_width(ui.available_width());
                         studio_section_title(
                             ui,
-                            "🌙 Modo Doze & DNS Privado Gaming",
-                            "Ahorra batería con pantalla apagada y mejora tiempos de respuesta DNS",
+                            tr(
+                                "🌙 Doze Mode & Low-Latency Private DNS",
+                                "🌙 Modo Doze & DNS Privado Gaming",
+                            ),
+                            tr(
+                                "Save battery with screen off and improve DNS response times",
+                                "Ahorra batería con pantalla apagada y mejora tiempos de respuesta DNS",
+                            ),
                             pal().win_teal,
                         );
                         ui.add_space(8.0);
@@ -1613,7 +1883,10 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("🌙 Forzar Doze Ahora", pal().win_purple),
+                                    studio_btn(
+                                        tr("🌙 Force Doze Now", "🌙 Forzar Doze Ahora"),
+                                        pal().win_purple,
+                                    ),
                                 )
                                 .clicked()
                             {
@@ -1622,7 +1895,10 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("☀ Despertar de Doze", pal().neutral_btn_bg),
+                                    studio_btn(
+                                        tr("☀ Wake from Doze", "☀ Despertar de Doze"),
+                                        pal().neutral_btn_bg,
+                                    ),
                                 )
                                 .clicked()
                             {
@@ -1634,8 +1910,8 @@ impl MonitorApp {
                             for (lbl, prov, col) in [
                                 ("⚡ Cloudflare 1.1.1.1", "cloudflare", pal().win_blue),
                                 ("🌐 Google DNS", "google", pal().neutral_btn_bg),
-                                ("🛡 AdGuard (Sin Ads)", "adguard", pal().win_purple),
-                                ("🔄 DNS Automático", "auto", pal().win_teal),
+                                (tr("🛡 AdGuard (Ad-Block)", "🛡 AdGuard (Sin Ads)"), "adguard", pal().win_purple),
+                                (tr("🔄 Auto DNS", "🔄 DNS Automático"), "auto", pal().win_teal),
                             ] {
                                 if ui.add_enabled(!self.busy_action, studio_btn(lbl, col)).clicked()
                                 {
@@ -1653,12 +1929,22 @@ impl MonitorApp {
                         ui.horizontal(|ui| {
                             studio_section_title(
                                 ui,
-                                "📊 Mapa de Uso por Carpetas (/sdcard)",
-                                "Escaneo de solo lectura para localizar gigabytes ocupados",
+                                tr(
+                                    "📊 Folder Usage Map (/sdcard)",
+                                    "📊 Mapa de Uso por Carpetas (/sdcard)",
+                                ),
+                                tr(
+                                    "Read-only scan to locate used gigabytes",
+                                    "Escaneo de solo lectura para localizar gigabytes ocupados",
+                                ),
                                 pal().win_amber,
                             );
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                let lbl = if self.folders_busy { "⏳..." } else { "🔍 Analizar" };
+                                let lbl = if self.folders_busy {
+                                    "⏳..."
+                                } else {
+                                    tr("🔍 Analyze", "🔍 Analizar")
+                                };
                                 if ui
                                     .add_enabled(
                                         !self.folders_busy && stats.connected,
@@ -1712,8 +1998,14 @@ impl MonitorApp {
                         ui.set_width(ui.available_width());
                         studio_section_title(
                             ui,
-                            "⚙ Motor ART/DEX & Limpieza Profunda Segura",
-                            "Pre-compila código nativo de tus juegos y purga cachés regenerables",
+                            tr(
+                                "⚙ ART/DEX Engine & Safe Deep Clean",
+                                "⚙ Motor ART/DEX & Limpieza Profunda Segura",
+                            ),
+                            tr(
+                                "Pre-compile native code for your games and purge regenerable caches",
+                                "Pre-compila código nativo de tus juegos y purga cachés regenerables",
+                            ),
                             pal().win_purple,
                         );
                         ui.add_space(8.0);
@@ -1721,7 +2013,10 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("⚙ Compilar Todo ART/DEX", pal().win_purple),
+                                    studio_btn(
+                                        tr("⚙ Compile All ART/DEX", "⚙ Compilar Todo ART/DEX"),
+                                        pal().win_purple,
+                                    ),
                                 )
                             .clicked()
                         {
@@ -1730,7 +2025,7 @@ impl MonitorApp {
                         if ui
                             .add_enabled(
                                 !self.busy_action,
-                                studio_btn("🧹 Limpieza Profunda", pal().win_teal),
+                                studio_btn(tr("🧹 Deep Clean", "🧹 Limpieza Profunda"), pal().win_teal),
                             )
                             .clicked()
                         {
@@ -1739,7 +2034,7 @@ impl MonitorApp {
                         if ui
                             .add_enabled(
                                 !self.busy_action,
-                                studio_btn("⚡ Liberar RAM", pal().win_blue),
+                                studio_btn(tr("⚡ Free RAM", "⚡ Liberar RAM"), pal().win_blue),
                             )
                             .clicked()
                         {
@@ -1752,7 +2047,10 @@ impl MonitorApp {
                             ui.add(
                                 egui::TextEdit::singleline(&mut self.dex_target_pkg)
                                     .desired_width(iw)
-                                    .hint_text("com.juego.paquete (o elige abajo)..."),
+                                    .hint_text(tr(
+                                        "com.game.package (or pick below)...",
+                                        "com.juego.paquete (o elige abajo)...",
+                                    )),
                             );
                             if ui
                                 .add_enabled(
@@ -1762,9 +2060,14 @@ impl MonitorApp {
                                 .clicked()
                             {
                                 let pkg = self.dex_target_pkg.clone();
+                                let msg = if current_lang() == AppLang::En {
+                                    format!("🚀 Compiling '{pkg}' (speed-profile)...")
+                                } else {
+                                    format!("🚀 Compilando '{pkg}' (speed-profile)...")
+                                };
                                 self.spawn_action(
                                     ctx.clone(),
-                                    &format!("🚀 Compilando '{pkg}' (speed-profile)..."),
+                                    &msg,
                                     move |e| e.compile_package_speed(&pkg),
                                 );
                             }
@@ -1779,12 +2082,22 @@ impl MonitorApp {
                         ui.horizontal(|ui| {
                             studio_section_title(
                                 ui,
-                                "🧊 Control de Apps en 2.º Plano (Standby)",
-                                "Hiberna apps vampiro o reactiva notificaciones al instante",
+                                tr(
+                                    "🧊 Background Apps Control (Standby)",
+                                    "🧊 Control de Apps en 2.º Plano (Standby)",
+                                ),
+                                tr(
+                                    "Hibernate draining apps or restore notifications instantly",
+                                    "Hiberna apps vampiro o reactiva notificaciones al instante",
+                                ),
                                 pal().win_blue,
                             );
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                let lbl = if self.standby_busy { "⏳..." } else { "↻ Leer" };
+                                let lbl = if self.standby_busy {
+                                    "⏳..."
+                                } else {
+                                    tr("↻ Read", "↻ Leer")
+                                };
                                 if ui
                                     .add_enabled(!self.standby_busy, studio_btn(lbl, pal().neutral_btn_bg))
                                     .clicked()
@@ -1799,14 +2112,14 @@ impl MonitorApp {
                             ui.add(
                                 egui::TextEdit::singleline(&mut self.standby_filter)
                                     .desired_width(185.0)
-                                    .hint_text("🔍 Filtrar paquete..."),
+                                    .hint_text(tr("🔍 Filter package...", "🔍 Filtrar paquete...")),
                             );
                             let sel_pkgs: Vec<String> = self.standby_checked.iter().cloned().collect();
                             if ui
                                 .add_enabled(
                                     !self.busy_action && !sel_pkgs.is_empty(),
                                     studio_btn(
-                                        &format!("🧊 Restringir ({})", sel_pkgs.len()),
+                                        &format!("🧊 {} ({})", tr("Restrict", "Restringir"), sel_pkgs.len()),
                                         pal().win_purple,
                                     ),
                                 )
@@ -1817,7 +2130,10 @@ impl MonitorApp {
                                 let tx2 = self.tx.clone();
                                 self.spawn_action(
                                     ctx.clone(),
-                                    "🧊 Restringiendo apps seleccionadas...",
+                                    tr(
+                                        "🧊 Restricting selected apps...",
+                                        "🧊 Restringiendo apps seleccionadas...",
+                                    ),
                                     move |e| {
                                         let res = e.set_apps_standby_mode(&targets, true);
                                         let (ok, list, msg) = e.list_user_standby_apps();
@@ -1830,7 +2146,7 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action && !sel_pkgs.is_empty(),
-                                    studio_btn("🔓 Activar", pal().win_teal),
+                                    studio_btn(tr("🔓 Enable", "🔓 Activar"), pal().win_teal),
                                 )
                                 .clicked()
                             {
@@ -1839,7 +2155,10 @@ impl MonitorApp {
                                 let tx2 = self.tx.clone();
                                 self.spawn_action(
                                     ctx.clone(),
-                                    "🔓 Restaurando actividad normal...",
+                                    tr(
+                                        "🔓 Restoring normal activity...",
+                                        "🔓 Restaurando actividad normal...",
+                                    ),
                                     move |e| {
                                         let res = e.set_apps_standby_mode(&targets, false);
                                         let (ok, list, msg) = e.list_user_standby_apps();
@@ -1888,7 +2207,10 @@ impl MonitorApp {
                                                 .sense(Sense::click()),
                                             );
                                             if resp
-                                                .on_hover_text("Clic para usar en Turbo App ART/DEX")
+                                                .on_hover_text(tr(
+                                                    "Click to use in Turbo App ART/DEX",
+                                                    "Clic para usar en Turbo App ART/DEX",
+                                                ))
                                                 .clicked()
                                             {
                                                 self.dex_target_pkg = app.package.clone();

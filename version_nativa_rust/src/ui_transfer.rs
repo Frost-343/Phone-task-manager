@@ -20,16 +20,20 @@ impl MonitorApp {
         }
         let snap = self.lan.get_snapshot();
         let mut open = self.show_simple_connect_window;
-        egui::Window::new("⚡ Conexión Simple (Sin Opciones de Desarrollador)")
+        egui::Window::new(tr(
+            "⚡ Simple Connect (No Developer Options)",
+            "⚡ Conexión Simple (Sin Opciones de Desarrollador)",
+        ))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
             .default_width(540.0)
             .show(ctx, |ui| {
                 ui.label(
-                    RichText::new(
+                    RichText::new(tr(
+                        "Connect your phone in seconds using Monitor Compañero v0.4.0 on the same Wi-Fi or Hotspot. No USB cable or Developer Options needed!",
                         "Conecta tu móvil en segundos usando la app Monitor Compañero v0.4.0 en el mismo Wi-Fi o Hotspot. ¡Sin cable USB ni Opciones de Desarrollador!",
-                    )
+                    ))
                     .size(12.0)
                     .color(pal().muted),
                 );
@@ -41,8 +45,11 @@ impl MonitorApp {
                         ui.horizontal(|ui| {
                             ui.label(
                                 RichText::new(format!(
-                                    "● Conectado a {} ({}:{})",
-                                    peer.name, peer.ip, peer.port
+                                    "● {} {} ({}:{})",
+                                    tr("Connected to", "Conectado a"),
+                                    peer.name,
+                                    peer.ip,
+                                    peer.port
                                 ))
                                 .size(13.0)
                                 .strong()
@@ -50,18 +57,21 @@ impl MonitorApp {
                             );
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                 if ui
-                                    .add(studio_btn("Desconectar", pal().win_red))
+                                    .add(studio_btn(tr("Disconnect", "Desconectar"), pal().win_red))
                                     .clicked()
                                 {
                                     self.lan.disconnect_phone();
                                     self.show_toast(
-                                        "Desconectado del móvil (Wi-Fi Directo).",
+                                        tr(
+                                            "Disconnected from phone (Direct Wi-Fi).",
+                                            "Desconectado del móvil (Wi-Fi Directo).",
+                                        ),
                                         pal().win_amber,
                                         3000,
                                     );
                                 }
                                 if ui
-                                    .add(studio_btn("⇄ Ir a Transferir", pal().win_green))
+                                    .add(studio_btn(tr("⇄ Go to Transfer", "⇄ Ir a Transferir"), pal().win_green))
                                     .clicked()
                                 {
                                     self.switch_tools_subtab(ctx, ToolsSubTab::Transfer);
@@ -78,14 +88,14 @@ impl MonitorApp {
                     cols[0].vertical(|ui| {
                         ui.horizontal(|ui| {
                             ui.label(
-                                RichText::new("📡 1. Radar Wi-Fi (1 clic)")
+                                RichText::new(tr("📡 1. Wi-Fi Radar (1 click)", "📡 1. Radar Wi-Fi (1 clic)"))
                                     .size(12.5)
                                     .strong()
                                     .color(pal().text),
                             );
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                 if ui
-                                    .add(studio_btn("↻ Buscar", pal().neutral_btn_bg))
+                                    .add(studio_btn(tr("↻ Search", "↻ Buscar"), pal().neutral_btn_bg))
                                     .clicked()
                                 {
                                     self.lan.send_discovery_burst();
@@ -98,9 +108,10 @@ impl MonitorApp {
                             ui.set_min_height(135.0);
                             if snap.discovered.is_empty() {
                                 ui.label(
-                                    RichText::new(
+                                    RichText::new(tr(
+                                        "Searching for phones with Monitor Compañero open on your Wi-Fi network...\n\nIf it doesn't appear in 3s, scan the QR on the right or enter the phone IP below.",
                                         "Buscando teléfonos con Monitor Compañero abierto en tu red Wi-Fi...\n\nSi no aparece en 3 s, escanea el QR de la derecha o escribe la IP del móvil abajo.",
-                                    )
+                                    ))
                                     .size(11.3)
                                     .color(pal().muted),
                                 );
@@ -125,7 +136,7 @@ impl MonitorApp {
                                         });
                                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                             if ui
-                                                .add(studio_btn("⚡ Conectar", pal().win_green))
+                                                .add(studio_btn(tr("⚡ Connect", "⚡ Conectar"), pal().win_green))
                                                 .clicked()
                                             {
                                                 let lan = Arc::clone(&self.lan);
@@ -135,11 +146,12 @@ impl MonitorApp {
                                                 let tx = self.tx.clone();
                                                 let ctx2 = ctx.clone();
                                                 self.busy_action = true;
-                                                self.show_toast(
-                                                    format!("⚡ Conectando a {} ({ip})...", dev.brand_model),
-                                                    pal().win_amber,
-                                                    0,
-                                                );
+                                                let msg = if current_lang() == AppLang::En {
+                                                    format!("⚡ Connecting to {} ({ip})...", dev.brand_model)
+                                                } else {
+                                                    format!("⚡ Conectando a {} ({ip})...", dev.brand_model)
+                                                };
+                                                self.show_toast(msg, pal().win_amber, 0);
                                                 thread::spawn(move || {
                                                     let res = lan.connect_to_phone(ip, port, pin);
                                                     let _ = tx.send(UiEvent::Toast(res, false));
@@ -155,7 +167,7 @@ impl MonitorApp {
 
                         ui.add_space(8.0);
                         ui.label(
-                            RichText::new("🔗 3. Conexión manual (IP del móvil)")
+                            RichText::new(tr("🔗 3. Manual connection (phone IP)", "🔗 3. Conexión manual (IP del móvil)"))
                                 .size(12.0)
                                 .strong()
                                 .color(pal().text),
@@ -175,7 +187,7 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !self.busy_action,
-                                    studio_btn("Conectar", pal().win_blue),
+                                    studio_btn(tr("Connect", "Conectar"), pal().win_blue),
                                 )
                                 .clicked()
                             {
@@ -190,7 +202,12 @@ impl MonitorApp {
                                 let tx = self.tx.clone();
                                 let ctx2 = ctx.clone();
                                 self.busy_action = true;
-                                self.show_toast(format!("🔗 Conectando a {ip}:{port}..."), pal().win_amber, 0);
+                                let msg = if current_lang() == AppLang::En {
+                                    format!("🔗 Connecting to {ip}:{port}...")
+                                } else {
+                                    format!("🔗 Conectando a {ip}:{port}...")
+                                };
+                                self.show_toast(msg, pal().win_amber, 0);
                                 thread::spawn(move || {
                                     let res = lan.connect_to_phone(ip, port, pin);
                                     let _ = tx.send(UiEvent::Toast(res, false));
@@ -203,15 +220,18 @@ impl MonitorApp {
                     // Columna 2: Código QR Directo (Cámara Normal)
                     cols[1].vertical_centered(|ui| {
                         ui.label(
-                            RichText::new("📷 2. Escanea con tu cámara normal")
+                            RichText::new(tr("📷 2. Scan with your normal camera", "📷 2. Escanea con tu cámara normal"))
                                 .size(12.5)
                                 .strong()
                                 .color(pal().text),
                         );
                         ui.label(
-                            RichText::new("Sin Opciones de Desarrollador · Vincula la app o envía directo desde el navegador")
-                                .size(10.8)
-                                .color(pal().muted),
+                            RichText::new(tr(
+                                "No Developer Options · Pair the app or send directly from the browser",
+                                "Sin Opciones de Desarrollador · Vincula la app o envía directo desde el navegador",
+                            ))
+                            .size(10.8)
+                            .color(pal().muted),
                         );
                         ui.add_space(6.0);
 
@@ -294,13 +314,13 @@ impl MonitorApp {
                 ui.vertical(|ui| {
                     ui.horizontal_wrapped(|ui| {
                         let (dot_txt, dot_col) = if connected {
-                            ("● CONECTADO", pal().win_green)
+                            (tr("● CONNECTED", "● CONECTADO"), pal().win_green)
                         } else {
-                            ("○ EN ESPERA", pal().win_teal)
+                            (tr("○ WAITING", "○ EN ESPERA"), pal().win_teal)
                         };
                         studio_chip(ui, dot_txt, dot_col);
                         ui.label(
-                            RichText::new("Transferencia Wi-Fi Directo")
+                            RichText::new(tr("Direct Wi-Fi Transfer", "Transferencia Wi-Fi Directo"))
                                 .size(15.0)
                                 .strong()
                                 .color(pal().text),
@@ -316,11 +336,13 @@ impl MonitorApp {
                     if let Some(peer) = &snap.peer {
                         ui.label(
                             RichText::new(format!(
-                                "{} ({}:{})  ·  Sesión {}  ·  Destino: {}",
+                                "{} ({}:{})  ·  {} {}  ·  {}: {}",
                                 peer.name,
                                 peer.ip,
                                 peer.port,
+                                tr("Session", "Sesión"),
                                 self.lan.get_connected_duration_str(),
+                                tr("Dest", "Destino"),
                                 snap.download_dir.display()
                             ))
                             .size(11.3)
@@ -329,10 +351,12 @@ impl MonitorApp {
                     } else {
                         ui.label(
                             RichText::new(format!(
-                                "PC lista en {}:{}  ·  PIN {}  ·  Destino: {}",
+                                "{} {}:{}  ·  PIN {}  ·  {}: {}",
+                                tr("PC ready at", "PC lista en"),
                                 snap.pc_ip,
                                 snap.pc_port,
                                 snap.pc_pin,
+                                tr("Dest", "Destino"),
                                 snap.download_dir.display()
                             ))
                             .size(11.3)
@@ -344,21 +368,21 @@ impl MonitorApp {
                 // Derecha: Acciones de conexión y carpeta destino (sin solapar en ventanas estrechas)
                 let mut render_header_actions = |ui: &mut egui::Ui| {
                     if connected {
-                        if ui.add(studio_btn("Desconectar", pal().win_red)).clicked() {
+                        if ui.add(studio_btn(tr("Disconnect", "Desconectar"), pal().win_red)).clicked() {
                             self.lan.disconnect_phone();
                         }
                         if let Some(peer) = &snap.peer {
                             let web_url = format!("http://{}:{}", peer.ip, peer.port);
                             if ui
-                                .add(studio_btn("🌐 Web Móvil", pal().win_purple))
-                                .on_hover_text(format!("Abrir interfaz web del móvil ({web_url})"))
+                                .add(studio_btn(tr("🌐 Phone Web", "🌐 Web Móvil"), pal().win_purple))
+                                .on_hover_text(format!("{} ({web_url})", tr("Open phone web UI", "Abrir interfaz web del móvil")))
                                 .clicked()
                             {
                                 let _ = open_in_explorer(&web_url);
                             }
                         }
                     } else if ui
-                        .add(studio_btn("⚡ Conectar / QR", pal().win_green))
+                        .add(studio_btn(tr("⚡ Connect / QR", "⚡ Conectar / QR"), pal().win_green))
                         .clicked()
                     {
                         self.open_simple_connect_modal();
@@ -367,15 +391,21 @@ impl MonitorApp {
                     if connected
                         && ui
                             .add(studio_btn("📷 QR", pal().neutral_btn_bg))
-                            .on_hover_text("Mostrar código QR / Conexión Simple")
+                            .on_hover_text(tr(
+                                "Show QR code / Simple Connect",
+                                "Mostrar código QR / Conexión Simple",
+                            ))
                             .clicked()
                     {
                         self.open_simple_connect_modal();
                     }
 
                     if ui
-                        .add(studio_btn("⚙ Destino", pal().neutral_btn_bg))
-                        .on_hover_text("Cambiar carpeta donde se guardan los archivos recibidos")
+                        .add(studio_btn(tr("⚙ Folder", "⚙ Destino"), pal().neutral_btn_bg))
+                        .on_hover_text(tr(
+                            "Change folder where received files are saved",
+                            "Cambiar carpeta donde se guardan los archivos recibidos",
+                        ))
                         .clicked()
                     {
                         if let Some(folder) = rfd::FileDialog::new().pick_folder() {
@@ -384,8 +414,8 @@ impl MonitorApp {
                     }
 
                     if ui
-                        .add(studio_btn("📂 Abrir carpeta", pal().neutral_btn_bg))
-                        .on_hover_text(format!("Abrir {}", snap.download_dir.display()))
+                        .add(studio_btn(tr("📂 Open folder", "📂 Abrir carpeta"), pal().neutral_btn_bg))
+                        .on_hover_text(format!("{} {}", tr("Open", "Abrir"), snap.download_dir.display()))
                         .clicked()
                     {
                         let _ = std::fs::create_dir_all(&snap.download_dir);
@@ -406,7 +436,7 @@ impl MonitorApp {
                 ui.add_space(5.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.label(
-                        RichText::new("📡 Detectados en tu Wi-Fi:")
+                        RichText::new(tr("📡 Found on your Wi-Fi:", "📡 Detectados en tu Wi-Fi:"))
                             .size(11.6)
                             .strong()
                             .color(pal().win_teal),
@@ -580,11 +610,20 @@ impl MonitorApp {
                 ui.horizontal_wrapped(|ui| {
                     ui.vertical(|ui| {
                         let title = if is_hovering_files {
-                            "📥 Suelta los archivos para enviar al móvil ahora"
+                            tr(
+                                "📥 Drop files to send to phone now",
+                                "📥 Suelta los archivos para enviar al móvil ahora",
+                            )
                         } else if connected {
-                            "📤 Enviar al móvil · Arrastra archivos aquí o selecciónalos"
+                            tr(
+                                "📤 Send to phone · Drag files here or browse",
+                                "📤 Enviar al móvil · Arrastra archivos aquí o selecciónalos",
+                            )
                         } else {
-                            "📤 Zona de envío rápido (conecta tu móvil para enviar)"
+                            tr(
+                                "📤 Quick send zone (connect your phone to send)",
+                                "📤 Zona de envío rápido (conecta tu móvil para enviar)",
+                            )
                         };
                         ui.label(
                             RichText::new(title)
@@ -597,9 +636,12 @@ impl MonitorApp {
                                 }),
                         );
                         ui.label(
-                            RichText::new("Fotos, videos, documentos, ZIPs o APKs sin cable ni Depuración USB.")
-                                .size(11.0)
-                                .color(pal().muted),
+                            RichText::new(tr(
+                                "Photos, videos, documents, ZIPs or APKs with no cable or USB Debugging.",
+                                "Fotos, videos, documentos, ZIPs o APKs sin cable ni Depuración USB.",
+                            ))
+                            .size(11.0)
+                            .color(pal().muted),
                         );
                     });
 
@@ -609,7 +651,10 @@ impl MonitorApp {
                                 connected && !self.busy_action,
                                 studio_btn("🌐 URL", pal().win_purple),
                             )
-                            .on_hover_text("Abrir enlace del portapapeles en el móvil")
+                            .on_hover_text(tr(
+                                "Open clipboard link on phone",
+                                "Abrir enlace del portapapeles en el móvil",
+                            ))
                             .clicked()
                         {
                             self.trigger_open_url_from_clipboard_or_input(ctx.clone(), true);
@@ -617,9 +662,12 @@ impl MonitorApp {
                         if ui
                             .add_enabled(
                                 connected && !self.busy_action,
-                                studio_btn("📋 Portapapeles", pal().win_blue),
+                                studio_btn(tr("📋 Clipboard", "📋 Portapapeles"), pal().win_blue),
                             )
-                            .on_hover_text("Enviar texto del portapapeles de PC al móvil")
+                            .on_hover_text(tr(
+                                "Send PC clipboard text to phone",
+                                "Enviar texto del portapapeles de PC al móvil",
+                            ))
                             .clicked()
                         {
                             self.trigger_pc_clipboard_to_phone(ctx.clone(), false);
@@ -627,7 +675,7 @@ impl MonitorApp {
                         if ui
                             .add_enabled(
                                 connected,
-                                studio_btn("📤 Enviar archivos", pal().win_green)
+                                studio_btn(tr("📤 Send files", "📤 Enviar archivos"), pal().win_green)
                                     .min_size(Vec2::new(132.0, 30.0)),
                             )
                             .clicked()
@@ -659,7 +707,7 @@ impl MonitorApp {
                 ui.spacing_mut().item_spacing.x = 5.0;
                 if ui
                     .add(studio_pill_toggle(
-                        &format!("🕒 Transferidos ({})", snap.history.len()),
+                        &format!("🕒 {} ({})", tr("Transferred", "Transferidos"), snap.history.len()),
                         self.transfer_subview == TransferSubView::History,
                         pal().win_blue,
                     ))
@@ -669,7 +717,7 @@ impl MonitorApp {
                 }
                 if ui
                     .add(studio_pill_toggle(
-                        &format!("📂 Recibidos ({})", self.transfer_disk_files.len()),
+                        &format!("📂 {} ({})", tr("Received", "Recibidos"), self.transfer_disk_files.len()),
                         self.transfer_subview == TransferSubView::ReceivedDisk,
                         pal().win_purple,
                     ))
@@ -680,13 +728,14 @@ impl MonitorApp {
                 }
                 if ui
                     .add(studio_pill_toggle(
-                        "📁 Teléfono",
+                        tr("📁 Phone (ADB)", "📁 Teléfono"),
                         self.transfer_subview == TransferSubView::PhoneBrowser,
                         pal().win_green,
                     ))
-                    .on_hover_text(
+                    .on_hover_text(tr(
+                        "Browse all phone folders and preview files",
                         "Navegar por todas las carpetas del teléfono y previsualizar archivos",
-                    )
+                    ))
                     .clicked()
                 {
                     self.transfer_subview = TransferSubView::PhoneBrowser;
@@ -700,11 +749,14 @@ impl MonitorApp {
                 }
                 if ui
                     .add(studio_pill_toggle(
-                        &format!("📱 Móvil ({})", snap.shared_files.len()),
+                        &format!("📱 {} ({})", tr("Phone", "Móvil"), snap.shared_files.len()),
                         self.transfer_subview == TransferSubView::PhoneShared,
                         pal().win_teal,
                     ))
-                    .on_hover_text("Archivos y APKs compartidos vía Wi-Fi Directo (sin ADB)")
+                    .on_hover_text(tr(
+                        "Files and APKs shared via Direct Wi-Fi (no ADB)",
+                        "Archivos y APKs compartidos vía Wi-Fi Directo (sin ADB)",
+                    ))
                     .clicked()
                 {
                     self.transfer_subview = TransferSubView::PhoneShared;
@@ -721,7 +773,7 @@ impl MonitorApp {
                                     !snap.history.is_empty(),
                                     studio_btn("🗑", pal().neutral_btn_bg),
                                 )
-                                .on_hover_text("Limpiar historial de sesión")
+                                .on_hover_text(tr("Clear session history", "Limpiar historial de sesión"))
                                 .clicked()
                             {
                                 self.lan.clear_history();
@@ -730,7 +782,7 @@ impl MonitorApp {
                         TransferSubView::ReceivedDisk => {
                             if ui
                                 .add(studio_btn("↻", pal().neutral_btn_bg))
-                                .on_hover_text("Recargar carpeta de recibidos")
+                                .on_hover_text(tr("Reload received folder", "Recargar carpeta de recibidos"))
                                 .clicked()
                             {
                                 self.refresh_transfer_disk_files(
@@ -743,7 +795,7 @@ impl MonitorApp {
                             let adb_ok = self.engine.get_serial().is_some();
                             if ui
                                 .add_enabled(adb_ok, studio_btn("↻", pal().neutral_btn_bg))
-                                .on_hover_text("Recargar carpeta del teléfono")
+                                .on_hover_text(tr("Reload phone folder", "Recargar carpeta del teléfono"))
                                 .clicked()
                             {
                                 let p = self.remote_path.clone();
@@ -756,7 +808,10 @@ impl MonitorApp {
                                     connected && !snap.shared_loading,
                                     studio_btn("↻", pal().neutral_btn_bg),
                                 )
-                                .on_hover_text("Actualizar archivos y APKs del móvil")
+                                .on_hover_text(tr(
+                                    "Refresh shared phone files and APKs",
+                                    "Actualizar archivos y APKs del móvil",
+                                ))
                                 .clicked()
                             {
                                 self.lan.refresh_phone_shared_files();
@@ -772,7 +827,7 @@ impl MonitorApp {
                     ui.add(
                         egui::TextEdit::singleline(search_ref)
                             .desired_width(120.0)
-                            .hint_text("🔍 Filtrar..."),
+                            .hint_text(tr("🔍 Filter...", "🔍 Filtrar...")),
                     );
                 };
                 if ui.available_width() >= 175.0 {
@@ -790,19 +845,19 @@ impl MonitorApp {
                 ui.add_space(5.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing.x = 5.0;
-                    let filters: &[(TransferFilterKind, &str, Color32)] =
+                    let filters: Vec<(TransferFilterKind, &str, Color32)> =
                         if self.transfer_subview == TransferSubView::History {
-                            &[
-                                (TransferFilterKind::All, "Todos", pal().win_blue),
-                                (TransferFilterKind::Sent, "↑ Enviados", pal().win_green),
+                            vec![
+                                (TransferFilterKind::All, tr("All", "Todos"), pal().win_blue),
+                                (TransferFilterKind::Sent, tr("↑ Sent", "↑ Enviados"), pal().win_green),
                                 (
                                     TransferFilterKind::Received,
-                                    "↓ Recibidos",
+                                    tr("↓ Received", "↓ Recibidos"),
                                     pal().win_purple,
                                 ),
-                                (TransferFilterKind::Images, "🖼 Imágenes", pal().win_teal),
+                                (TransferFilterKind::Images, tr("🖼 Images", "🖼 Imágenes"), pal().win_teal),
                                 (TransferFilterKind::Media, "🎬 Media", pal().win_amber),
-                                (TransferFilterKind::Docs, "📄 Texto", pal().win_blue),
+                                (TransferFilterKind::Docs, tr("📄 Text", "📄 Texto"), pal().win_blue),
                                 (
                                     TransferFilterKind::Packages,
                                     "📦 APKs/ZIP",
@@ -810,11 +865,11 @@ impl MonitorApp {
                                 ),
                             ]
                         } else {
-                            &[
-                                (TransferFilterKind::All, "Todos", pal().win_purple),
-                                (TransferFilterKind::Images, "🖼 Imágenes", pal().win_teal),
+                            vec![
+                                (TransferFilterKind::All, tr("All", "Todos"), pal().win_purple),
+                                (TransferFilterKind::Images, tr("🖼 Images", "🖼 Imágenes"), pal().win_teal),
                                 (TransferFilterKind::Media, "🎬 Media", pal().win_amber),
-                                (TransferFilterKind::Docs, "📄 Texto", pal().win_blue),
+                                (TransferFilterKind::Docs, tr("📄 Text", "📄 Texto"), pal().win_blue),
                                 (
                                     TransferFilterKind::Packages,
                                     "📦 APKs/ZIP",
@@ -832,9 +887,9 @@ impl MonitorApp {
                         self.transfer_filter_kind = TransferFilterKind::All;
                     }
                     for (kind, lbl, col) in filters {
-                        let active = self.transfer_filter_kind == *kind;
-                        if ui.add(studio_pill_toggle(lbl, active, *col)).clicked() {
-                            self.transfer_filter_kind = *kind;
+                        let active = self.transfer_filter_kind == kind;
+                        if ui.add(studio_pill_toggle(lbl, active, col)).clicked() {
+                            self.transfer_filter_kind = kind;
                         }
                     }
                 });
@@ -845,8 +900,8 @@ impl MonitorApp {
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing.x = 4.0;
                     if ui
-                        .add_enabled(adb_ok, studio_btn("⬆ Subir", pal().neutral_btn_bg))
-                        .on_hover_text("Ir a la carpeta superior")
+                        .add_enabled(adb_ok, studio_btn(tr("⬆ Up", "⬆ Subir"), pal().neutral_btn_bg))
+                        .on_hover_text(tr("Go to parent folder", "Ir a la carpeta superior"))
                         .clicked()
                     {
                         let trimmed = self.remote_path.trim_end_matches('/');
@@ -876,7 +931,7 @@ impl MonitorApp {
                 });
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Ruta:").size(11.0).color(pal().muted));
+                    ui.label(RichText::new(tr("Path:", "Ruta:")).size(11.0).color(pal().muted));
                     let path_resp = ui.add(
                         egui::TextEdit::singleline(&mut self.remote_path)
                             .desired_width((ui.available_width() - 48.0).max(120.0)),
@@ -885,7 +940,7 @@ impl MonitorApp {
                         path_resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                     if (enter
                         || ui
-                            .add_enabled(adb_ok, studio_btn("Ir", pal().win_green))
+                            .add_enabled(adb_ok, studio_btn(tr("Go", "Ir"), pal().win_green))
                             .clicked())
                         && adb_ok
                     {
@@ -941,15 +996,19 @@ impl MonitorApp {
                         ui.label(RichText::new("⇄").size(28.0).color(pal().muted));
                         ui.add_space(4.0);
                         ui.label(
-                            RichText::new("Aún no hay transferencias en esta sesión")
+                            RichText::new(tr(
+                                "No transfers in this session yet",
+                                "Aún no hay transferencias en esta sesión",
+                            ))
                                 .size(13.0)
                                 .strong()
                                 .color(pal().text),
                         );
                         ui.label(
-                            RichText::new(
+                            RichText::new(tr(
+                                "Send files from your PC or phone. Click any item to preview it instantly.",
                                 "Envía archivos desde la PC o desde el móvil. Al hacer clic en cualquier elemento verás su vista previa al instante.",
-                            )
+                            ))
                             .size(11.3)
                             .color(pal().muted),
                         );
@@ -1003,9 +1062,9 @@ impl MonitorApp {
                                         let dir_lbl = if !item.ok {
                                             ("❌ Error", pal().win_red)
                                         } else if item.direction == TransferDir::PcToPhone {
-                                            ("↑ PC➔Móvil", pal().win_green)
+                                            (tr("↑ PC➔Phone", "↑ PC➔Móvil"), pal().win_green)
                                         } else {
-                                            ("↓ Móvil➔PC", pal().win_purple)
+                                            (tr("↓ Phone➔PC", "↓ Móvil➔PC"), pal().win_purple)
                                         };
                                         ui.label(
                                             RichText::new(dir_lbl.0)
@@ -1270,9 +1329,12 @@ impl MonitorApp {
                 if shown == 0 {
                     ui.add_space(16.0);
                     ui.label(
-                        RichText::new("Ningún archivo recibido coincide con el filtro actual.")
-                            .size(11.6)
-                            .color(pal().muted),
+                        RichText::new(tr(
+                            "No received files match the current filter.",
+                            "Ningún archivo recibido coincide con el filtro actual.",
+                        ))
+                        .size(11.6)
+                        .color(pal().muted),
                     );
                 }
             });
@@ -1310,22 +1372,29 @@ impl MonitorApp {
                         ui.label(RichText::new("📁").size(28.0).color(pal().muted));
                         ui.add_space(4.0);
                         ui.label(
-                            RichText::new("Conecta el teléfono por ADB (USB o Wi-Fi) para explorar todas sus carpetas")
-                                .size(12.5)
-                                .strong()
-                                .color(pal().text),
+                            RichText::new(tr(
+                                "Connect your phone via ADB (USB or Wi-Fi) to browse all folders",
+                                "Conecta el teléfono por ADB (USB o Wi-Fi) para explorar todas sus carpetas",
+                            ))
+                            .size(12.5)
+                            .strong()
+                            .color(pal().text),
                         );
                         ui.add_space(4.0);
                         ui.label(
-                            RichText::new(
+                            RichText::new(tr(
+                                "You can also use the '📱 Phone' sub-tab to browse and preview shared files without ADB.",
                                 "También puedes usar la sub-pestaña '📱 Móvil' para explorar y previsualizar archivos compartidos sin ADB.",
-                            )
+                            ))
                             .size(11.2)
                             .color(pal().muted),
                         );
                         ui.add_space(8.0);
                         if ui
-                            .add(studio_btn("Ir a 📱 Móvil (Sin ADB)", pal().win_teal))
+                            .add(studio_btn(
+                                tr("Go to 📱 Phone (No ADB)", "Ir a 📱 Móvil (Sin ADB)"),
+                                pal().win_teal,
+                            ))
                             .clicked()
                         {
                             self.transfer_subview = TransferSubView::PhoneShared;
@@ -1338,13 +1407,16 @@ impl MonitorApp {
                     ui.add_space(18.0);
                     ui.vertical_centered(|ui| {
                         ui.label(
-                            RichText::new("Carpeta vacía o aún no cargada.")
-                                .size(12.0)
-                                .color(pal().muted),
+                            RichText::new(tr(
+                                "Empty folder or not loaded yet.",
+                                "Carpeta vacía o aún no cargada.",
+                            ))
+                            .size(12.0)
+                            .color(pal().muted),
                         );
                         ui.add_space(6.0);
                         if ui
-                            .add(studio_btn("↻ Cargar carpeta", pal().win_green))
+                            .add(studio_btn(tr("↻ Load folder", "↻ Cargar carpeta"), pal().win_green))
                             .clicked()
                         {
                             nav_dir = Some(self.remote_path.clone());
@@ -1693,17 +1765,21 @@ impl MonitorApp {
                     ui.label(RichText::new("🖼  📄  📦").size(28.0).color(pal().muted));
                     ui.add_space(8.0);
                     ui.label(
-                        RichText::new("Selecciona un archivo transferido")
-                            .size(13.5)
-                            .strong()
-                            .color(pal().text),
+                        RichText::new(tr(
+                            "Select a transferred file",
+                            "Selecciona un archivo transferido",
+                        ))
+                        .size(13.5)
+                        .strong()
+                        .color(pal().text),
                     );
                     ui.add_space(4.0);
                     ui.add(
                         egui::Label::new(
-                            RichText::new(
+                            RichText::new(tr(
+                                "Click any item in 'Transferred' or 'Received' to preview images (PNG, JPG, WebP, GIF), text/code/logs, APK/ZIP contents and metadata.",
                                 "Haz clic en cualquier elemento de 'Transferidos' o 'Recibidos' para previsualizar imágenes (PNG, JPG, WebP, GIF), texto/código/logs, contenido de APKs/ZIPs y metadatos.",
-                            )
+                            ))
                             .size(11.3)
                             .color(pal().muted),
                         )
@@ -1719,8 +1795,8 @@ impl MonitorApp {
                 studio_chip(ui, &format!("{icon} {badge}"), badge_col);
                 if let Some(dir) = meta.direction {
                     let (dlbl, dcol) = match dir {
-                        TransferDir::PcToPhone => ("↑ PC➔Móvil", pal().win_green),
-                        TransferDir::PhoneToPc => ("↓ Móvil➔PC", pal().win_purple),
+                        TransferDir::PcToPhone => (tr("↑ PC➔Phone", "↑ PC➔Móvil"), pal().win_green),
+                        TransferDir::PhoneToPc => (tr("↓ Phone➔PC", "↓ Móvil➔PC"), pal().win_purple),
                     };
                     studio_chip(ui, dlbl, dcol);
                 }
@@ -1771,14 +1847,20 @@ impl MonitorApp {
             let exists_on_disk = Path::new(&meta.local_path).is_file();
             ui.horizontal_wrapped(|ui| {
                 if ui
-                    .add_enabled(exists_on_disk, studio_btn("↗ Abrir", pal().win_blue))
-                    .on_hover_text("Abrir con la aplicación predeterminada de Windows")
+                    .add_enabled(exists_on_disk, studio_btn(tr("↗ Open", "↗ Abrir"), pal().win_blue))
+                    .on_hover_text(tr(
+                        "Open with default Windows application",
+                        "Abrir con la aplicación predeterminada de Windows",
+                    ))
                     .clicked()
                 {
                     let _ = open_in_explorer(&meta.local_path);
                 }
                 if ui
-                    .add_enabled(exists_on_disk, studio_btn("📂 Ubicación", pal().neutral_btn_bg))
+                    .add_enabled(
+                        exists_on_disk,
+                        studio_btn(tr("📂 Reveal", "📂 Ubicación"), pal().neutral_btn_bg),
+                    )
                     .on_hover_text(&meta.local_path)
                     .clicked()
                 {
@@ -1787,9 +1869,12 @@ impl MonitorApp {
                 if ui
                     .add_enabled(
                         connected && exists_on_disk,
-                        studio_btn("📤 Reenviar", pal().win_green),
+                        studio_btn(tr("📤 Resend", "📤 Reenviar"), pal().win_green),
                     )
-                    .on_hover_text("Enviar este archivo al móvil conectado")
+                    .on_hover_text(tr(
+                        "Send this file to the connected phone",
+                        "Enviar este archivo al móvil conectado",
+                    ))
                     .clicked()
                 {
                     self.lan

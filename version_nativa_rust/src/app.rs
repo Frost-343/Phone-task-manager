@@ -633,9 +633,11 @@ impl MonitorApp {
             refresh_interval: initial_refresh,
             perf_metric: PerfMetric::Overview,
             busy_action: false,
-            toast_text:
-                "Listo · Modo seguro activo (ninguna acción elimina tus archivos personales)."
-                    .to_string(),
+            toast_text: tr(
+                "Ready · Safe mode active (no action deletes your personal files).",
+                "Listo · Modo seguro activo (ninguna acción elimina tus archivos personales).",
+            )
+            .to_string(),
             toast_color: pal().muted,
             toast_until: None,
             cpu_spark: VecDeque::with_capacity(60),
@@ -682,8 +684,11 @@ impl MonitorApp {
             new_folder_name: String::new(),
             files_loaded_once: false,
             folders: Vec::new(),
-            folders_msg: "Pulsa 'Analizar carpetas' para ver qué ocupa más espacio (solo lectura)."
-                .to_string(),
+            folders_msg: tr(
+                "Click 'Analyze folders' to see what uses the most space (read-only).",
+                "Pulsa 'Analizar carpetas' para ver qué ocupa más espacio (solo lectura).",
+            )
+            .to_string(),
             folders_busy: false,
             standby_apps: Vec::new(),
             standby_checked: HashSet::new(),
@@ -797,10 +802,14 @@ impl MonitorApp {
         self.engine.set_refresh_interval(interval);
         save_refresh_pref(interval);
         self.show_toast(
-            format!(
-                "⏱ Velocidad de actualización ajustada a {} (preferencia guardada).",
-                interval.label()
-            ),
+            if current_lang() == AppLang::En {
+                format!("⏱ Refresh speed set to {} (preference saved).", interval.label())
+            } else {
+                format!(
+                    "⏱ Velocidad de actualización ajustada a {} (preferencia guardada).",
+                    interval.label()
+                )
+            },
             pal().win_green,
             3500,
         );
@@ -880,7 +889,10 @@ impl MonitorApp {
         self.last_specs_attempt = Instant::now();
         if self.active_tab == AppTab::DeviceInfo {
             self.show_toast(
-                "🔍 Leyendo información detallada y características del dispositivo...",
+                tr(
+                    "🔍 Reading detailed device info and specs...",
+                    "🔍 Leyendo información detallada y características del dispositivo...",
+                ),
                 pal().win_amber,
                 0,
             );
@@ -911,9 +923,11 @@ impl MonitorApp {
     fn process_events(&mut self, ctx: &egui::Context) {
         if let Some(until) = self.toast_until {
             if Instant::now() >= until {
-                self.toast_text =
-                    "Listo · Modo seguro activo (ninguna acción elimina tus archivos personales)."
-                        .to_string();
+                self.toast_text = tr(
+                    "Ready · Safe mode active (no action deletes your personal files).",
+                    "Listo · Modo seguro activo (ninguna acción elimina tus archivos personales).",
+                )
+                .to_string();
                 self.toast_color = pal().muted;
                 self.toast_until = None;
             }

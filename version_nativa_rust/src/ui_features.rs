@@ -593,7 +593,7 @@ impl MonitorApp {
                         .spacing([10.0, 8.0])
                         .show(ui, |ui| {
                             ui.label(
-                                RichText::new("IP:Puerto vinculación:")
+                                RichText::new(tr("Pairing IP:Port:", "IP:Puerto vinculación:"))
                                     .size(12.0)
                                     .strong()
                                     .color(pal().text),
@@ -606,7 +606,7 @@ impl MonitorApp {
                             ui.end_row();
 
                             ui.label(
-                                RichText::new("Código Wi-Fi (6 dígitos):")
+                                RichText::new(tr("Wi-Fi code (6 digits):", "Código Wi-Fi (6 dígitos):"))
                                     .size(12.0)
                                     .strong()
                                     .color(pal().text),
@@ -619,14 +619,17 @@ impl MonitorApp {
                             ui.end_row();
 
                             ui.label(
-                                RichText::new("IP:Puerto conexión (opc.):")
+                                RichText::new(tr("Connect IP:Port (opt.):", "IP:Puerto conexión (opc.):"))
                                     .size(12.0)
                                     .color(pal().muted),
                             );
                             ui.add(
                                 egui::TextEdit::singleline(&mut self.wifi_input)
                                     .desired_width(220.0)
-                                    .hint_text("Auto-detectar vía mDNS (ej. 192.168.1.50:41555)"),
+                                    .hint_text(tr(
+                                        "Auto-detect via mDNS (e.g. 192.168.1.50:41555)",
+                                        "Auto-detectar vía mDNS (ej. 192.168.1.50:41555)",
+                                    )),
                             );
                             ui.end_row();
                         });
@@ -636,7 +639,7 @@ impl MonitorApp {
                         if ui
                             .add_enabled(
                                 !self.busy_action,
-                                win10_btn("⚡ Vincular y Conectar", pal().win_blue),
+                                win10_btn(tr("⚡ Pair & Connect", "⚡ Vincular y Conectar"), pal().win_blue),
                             )
                             .clicked()
                         {
@@ -644,9 +647,14 @@ impl MonitorApp {
                             let p_code = self.pair_code_input.clone();
                             let c_addr = self.wifi_input.clone();
                             let ctx2 = ctx.clone();
+                            let msg = if current_lang() == AppLang::En {
+                                format!("🔐 Pairing with {p_addr}...")
+                            } else {
+                                format!("🔐 Vinculando con {p_addr}...")
+                            };
                             self.spawn_action(
                                 ctx.clone(),
-                                &format!("🔐 Vinculando con {p_addr}..."),
+                                &msg,
                                 move |e| {
                                     let res =
                                         e.pair_and_connect_wireless(&p_addr, &p_code, &c_addr);
@@ -662,11 +670,12 @@ impl MonitorApp {
                         if ui
                             .add_enabled(
                                 !self.busy_action,
-                                win10_btn("📡 Auto-conectar mDNS", pal().win_teal),
+                                win10_btn(tr("📡 Auto-connect mDNS", "📡 Auto-conectar mDNS"), pal().win_teal),
                             )
-                            .on_hover_text(
+                            .on_hover_text(tr(
+                                "Find already-paired Android 11+ devices on your Wi-Fi via mDNS",
                                 "Busca dispositivos Android 11+ ya vinculados en tu red Wi-Fi mediante mDNS",
-                            )
+                            ))
                             .clicked()
                         {
                             let hint = if !self.pair_addr_input.trim().is_empty() {
@@ -675,9 +684,16 @@ impl MonitorApp {
                                 self.wifi_input.clone()
                             };
                             let ctx2 = ctx.clone();
+                            let not_found_msg = tr(
+                                "No phone advertising Wireless Debugging via mDNS was detected.",
+                                "No se detectó ningún teléfono anunciando Depuración inalámbrica por mDNS.",
+                            );
                             self.spawn_action(
                                 ctx.clone(),
-                                "📡 Buscando servicio _adb-tls-connect._tcp en la red local...",
+                                tr(
+                                    "📡 Searching for _adb-tls-connect._tcp on local network...",
+                                    "📡 Buscando servicio _adb-tls-connect._tcp en la red local...",
+                                ),
                                 move |e| {
                                     if let Some(found) = e.discover_mdns_connect_addr(&hint) {
                                         let r = e.connect_wireless(&found);
@@ -687,15 +703,13 @@ impl MonitorApp {
                                         ctx2.request_repaint();
                                         r
                                     } else {
-                                        ActionResult::err(
-                                            "No se detectó ningún teléfono anunciando Depuración inalámbrica por mDNS.",
-                                        )
+                                        ActionResult::err(not_found_msg)
                                     }
                                 },
                             );
                         }
                         if ui
-                            .add(win10_btn("📷 Usar Código QR", pal().neutral_btn_bg))
+                            .add(win10_btn(tr("📷 Use QR Code", "📷 Usar Código QR"), pal().neutral_btn_bg))
                             .clicked()
                         {
                             self.open_qr_quick_connect(ctx.clone());
@@ -711,7 +725,10 @@ impl MonitorApp {
             let mut regenerate_clicked = false;
             let mut switch_to_manual = false;
 
-            egui::Window::new("📷 Conexión Rápida por Código QR (Sin Cables)")
+            egui::Window::new(tr(
+                "📷 Quick QR Code Connect (Wireless)",
+                "📷 Conexión Rápida por Código QR (Sin Cables)",
+            ))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
@@ -719,17 +736,20 @@ impl MonitorApp {
                 .show(ctx, |ui| {
                     ui.vertical_centered(|ui| {
                         ui.label(
-                            RichText::new("Escanea este QR desde tu teléfono Android (11+)")
-                                .size(13.5)
-                                .strong()
-                                .color(pal().text),
+                            RichText::new(tr(
+                                "Scan this QR from your Android phone (11+)",
+                                "Escanea este QR desde tu teléfono Android (11+)",
+                            ))
+                            .size(13.5)
+                            .strong()
+                            .color(pal().text),
                         );
                         ui.add_space(3.0);
                         ui.label(
-                            RichText::new(
-                                "Ajustes → Opciones de desarrollador → Depuración inalámbrica\n\
-                                 → Vincular dispositivo con código QR",
-                            )
+                            RichText::new(tr(
+                                "Settings → Developer options → Wireless debugging\n→ Pair device with QR code",
+                                "Ajustes → Opciones de desarrollador → Depuración inalámbrica\n→ Vincular dispositivo con código QR",
+                            ))
                             .size(11.3)
                             .color(pal().muted),
                         );
@@ -796,23 +816,25 @@ impl MonitorApp {
 
                         ui.add_space(8.0);
                         ui.label(
-                            RichText::new(
+                            RichText::new(tr(
+                                "PC and phone must be connected to the same Wi-Fi network.",
                                 "PC y teléfono deben estar conectados a la misma red Wi-Fi.",
-                            )
+                            ))
                             .size(10.8)
                             .color(pal().muted),
                         );
                         ui.add_space(8.0);
 
                         ui.horizontal(|ui| {
-                            if ui.add(win10_btn("↻ Nuevo QR", pal().win_blue)).clicked() {
+                            if ui.add(win10_btn(tr("↻ New QR", "↻ Nuevo QR"), pal().win_blue)).clicked() {
                                 regenerate_clicked = true;
                             }
                             if ui
-                                .add(win10_btn("🔢 Código de 6 dígitos", pal().neutral_btn_bg))
-                                .on_hover_text(
+                                .add(win10_btn(tr("🔢 6-digit code", "🔢 Código de 6 dígitos"), pal().neutral_btn_bg))
+                                .on_hover_text(tr(
+                                    "Use manual IP:Port and code if your router blocks mDNS",
                                     "Usar IP:Puerto y código manual si tu router bloquea mDNS",
-                                )
+                                ))
                                 .clicked()
                             {
                                 switch_to_manual = true;
@@ -836,7 +858,10 @@ impl MonitorApp {
         // 2. Ventana de Alertas Inteligentes (Térmica y Carga)
         if self.show_alerts_window {
             let mut open = self.show_alerts_window;
-            egui::Window::new("🔔 Alertas Inteligentes de Salud y Batería")
+            egui::Window::new(tr(
+                "🔔 Smart Health & Battery Alerts",
+                "🔔 Alertas Inteligentes de Salud y Batería",
+            ))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
@@ -844,15 +869,18 @@ impl MonitorApp {
                 .show(ctx, |ui| {
                     ui.checkbox(
                         &mut self.alert_temp_enabled,
-                        RichText::new("🔥 Avisar si la temperatura supera el límite seguro")
-                            .size(12.2)
-                            .strong()
-                            .color(pal().text),
+                        RichText::new(tr(
+                            "🔥 Alert when temperature exceeds safe limit",
+                            "🔥 Avisar si la temperatura supera el límite seguro",
+                        ))
+                        .size(12.2)
+                        .strong()
+                        .color(pal().text),
                     );
                     ui.horizontal(|ui| {
                         ui.add_space(18.0);
                         ui.label(
-                            RichText::new("Umbral térmico:")
+                            RichText::new(tr("Thermal threshold:", "Umbral térmico:"))
                                 .size(11.5)
                                 .color(pal().muted),
                         );
@@ -877,15 +905,18 @@ impl MonitorApp {
 
                     ui.checkbox(
                         &mut self.alert_bat_enabled,
-                        RichText::new("🔋 Avisar al alcanzar el nivel óptimo de carga")
-                            .size(12.2)
-                            .strong()
-                            .color(pal().text),
+                        RichText::new(tr(
+                            "🔋 Alert when optimal charge level is reached",
+                            "🔋 Avisar al alcanzar el nivel óptimo de carga",
+                        ))
+                        .size(12.2)
+                        .strong()
+                        .color(pal().text),
                     );
                     ui.horizontal(|ui| {
                         ui.add_space(18.0);
                         ui.label(
-                            RichText::new("Meta de carga:")
+                            RichText::new(tr("Charge target:", "Meta de carga:"))
                                 .size(11.5)
                                 .color(pal().muted),
                         );
@@ -901,13 +932,19 @@ impl MonitorApp {
                     ui.add_space(8.0);
                     let cur_state = if stats.connected {
                         format!(
-                            "Lectura actual: {:.1} °C · Batería {}% ({})",
+                            "{}: {:.1} °C · {} {}% ({})",
+                            tr("Current reading", "Lectura actual"),
                             stats.temp_c.unwrap_or(0.0),
+                            tr("Battery", "Batería"),
                             stats.battery_level.unwrap_or(0),
                             stats.battery_status
                         )
                     } else {
-                        "Esperando conexión del dispositivo...".to_string()
+                        tr(
+                            "Waiting for device connection...",
+                            "Esperando conexión del dispositivo...",
+                        )
+                        .to_string()
                     };
                     ui.label(RichText::new(cur_state).size(11.2).color(pal().muted));
                 });
@@ -1496,17 +1533,44 @@ impl MonitorApp {
                     "/sdcard/Download"
                 };
             let msg = if use_lan_drop {
-                format!(
-                    "⇄ Transferencia Wi-Fi Directo: suelta {} archivo(s) para enviarlos al móvil sin ADB",
-                    hovered.len()
-                )
+                if current_lang() == AppLang::En {
+                    format!(
+                        "⇄ Direct Wi-Fi Transfer: drop {} file(s) to send to phone without ADB",
+                        hovered.len()
+                    )
+                } else {
+                    format!(
+                        "⇄ Transferencia Wi-Fi Directo: suelta {} archivo(s) para enviarlos al móvil sin ADB",
+                        hovered.len()
+                    )
+                }
             } else if any_apk && hovered.len() == 1 {
-                "📦 Instalación inteligente activa: suelta el paquete (.APK / .XAPK / .APKS / .APKM) aquí para instalarlo".to_string()
+                tr(
+                    "📦 Smart Install active: drop the package (.APK / .XAPK / .APKS / .APKM) here to install it",
+                    "📦 Instalación inteligente activa: suelta el paquete (.APK / .XAPK / .APKS / .APKM) aquí para instalarlo",
+                )
+                .to_string()
             } else if any_apk {
-                format!("📦 Suelta aquí: instalará los paquetes APK / Split APKs y enviará el resto a {dest_dir}")
+                if current_lang() == AppLang::En {
+                    format!("📦 Drop here: installs APK / Split APK packages and sends the rest to {dest_dir}")
+                } else {
+                    format!("📦 Suelta aquí: instalará los paquetes APK / Split APKs y enviará el resto a {dest_dir}")
+                }
             } else if !self.smart_apk_install && any_pkg_file {
+                if current_lang() == AppLang::En {
+                    format!(
+                        "📂 Smart APK Install disabled: {} file(s) will be copied to {dest_dir}",
+                        hovered.len()
+                    )
+                } else {
+                    format!(
+                        "📂 Instalación inteligente APK desactivada: se copiarán {} archivo(s) a {dest_dir}",
+                        hovered.len()
+                    )
+                }
+            } else if current_lang() == AppLang::En {
                 format!(
-                    "📂 Instalación inteligente APK desactivada: se copiarán {} archivo(s) a {dest_dir}",
+                    "📂 Drop {} file(s) here to send via ADB Push to {dest_dir}",
                     hovered.len()
                 )
             } else {
@@ -1549,7 +1613,11 @@ impl MonitorApp {
                     let n = paths.len();
                     self.lan.send_files_to_phone(paths);
                     self.show_toast(
-                        format!("⇄ Enviando {n} archivo(s) al móvil por Wi-Fi Directo..."),
+                        if current_lang() == AppLang::En {
+                            format!("⇄ Sending {n} file(s) to phone via Direct Wi-Fi...")
+                        } else {
+                            format!("⇄ Enviando {n} archivo(s) al móvil por Wi-Fi Directo...")
+                        },
                         pal().win_green,
                         4000,
                     );
@@ -1634,7 +1702,10 @@ impl MonitorApp {
         // 5) Modal de Registro de Errores y Diagnóstico
         if self.show_error_log_window {
             let mut open = self.show_error_log_window;
-            egui::Window::new("⚠ Registro de errores y diagnóstico")
+            egui::Window::new(tr(
+                "⚠ Error log & diagnostics",
+                "⚠ Registro de errores y diagnóstico",
+            ))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(true)
@@ -1644,7 +1715,11 @@ impl MonitorApp {
                     let entries = self.engine.get_error_log();
                     ui.horizontal(|ui| {
                         ui.label(
-                            RichText::new(format!("{} evento(s) registrado(s)", entries.len()))
+                            RichText::new(if current_lang() == AppLang::En {
+                                format!("{} logged event(s)", entries.len())
+                            } else {
+                                format!("{} evento(s) registrado(s)", entries.len())
+                            })
                                 .size(11.5)
                                 .strong()
                                 .color(if entries.is_empty() {
@@ -1656,13 +1731,16 @@ impl MonitorApp {
                         ui.add(
                             egui::TextEdit::singleline(&mut self.error_log_filter)
                                 .desired_width(210.0)
-                                .hint_text("Filtrar por módulo o error..."),
+                                .hint_text(tr(
+                                    "Filter by module or error...",
+                                    "Filtrar por módulo o error...",
+                                )),
                         );
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if ui
                                 .add_enabled(
                                     !entries.is_empty(),
-                                    win10_btn("🧹 Limpiar", pal().neutral_btn_bg),
+                                    win10_btn(tr("🧹 Clear", "🧹 Limpiar"), pal().neutral_btn_bg),
                                 )
                                 .clicked()
                             {
@@ -1671,7 +1749,7 @@ impl MonitorApp {
                             if ui
                                 .add_enabled(
                                     !entries.is_empty(),
-                                    win10_btn("📋 Copiar todo", pal().win_blue),
+                                    win10_btn(tr("📋 Copy all", "📋 Copiar todo"), pal().win_blue),
                                 )
                                 .clicked()
                             {
@@ -1682,7 +1760,10 @@ impl MonitorApp {
                                     .join("\n");
                                 ui.ctx().copy_text(dump);
                                 self.show_toast(
-                                    "Registro de errores copiado al portapapeles.",
+                                    tr(
+                                        "Error log copied to clipboard.",
+                                        "Registro de errores copiado al portapapeles.",
+                                    ),
                                     pal().win_green,
                                     3000,
                                 );
@@ -1700,15 +1781,21 @@ impl MonitorApp {
                                 ui.add_space(24.0);
                                 ui.vertical_centered(|ui| {
                                     ui.label(
-                                        RichText::new("✅ Sin errores registrados en esta sesión.")
-                                            .size(13.0)
-                                            .strong()
-                                            .color(pal().win_green),
+                                        RichText::new(tr(
+                                            "✅ No errors logged in this session.",
+                                            "✅ Sin errores registrados en esta sesión.",
+                                        ))
+                                        .size(13.0)
+                                        .strong()
+                                        .color(pal().win_green),
                                     );
                                     ui.label(
-                                        RichText::new("Aquí aparecerán fallos de comandos ADB, timeouts o respuestas incompatibles del fabricante.")
-                                            .size(11.2)
-                                            .color(pal().muted),
+                                        RichText::new(tr(
+                                            "ADB command failures, timeouts, or incompatible OEM responses will appear here.",
+                                            "Aquí aparecerán fallos de comandos ADB, timeouts o respuestas incompatibles del fabricante.",
+                                        ))
+                                        .size(11.2)
+                                        .color(pal().muted),
                                     );
                                 });
                             } else {

@@ -11,16 +11,24 @@ impl MonitorApp {
 
     /// Limpia cachés temporales de forma segura sin eliminar archivos personales.
     pub(super) fn action_free_storage_safe(&mut self, ctx: &egui::Context) {
-        self.spawn_action(ctx.clone(), "🧹 Liberando espacio en caché...", |e| {
-            e.free_storage_safe()
-        });
+        self.spawn_action(
+            ctx.clone(),
+            tr(
+                "🧹 Clearing temporary caches...",
+                "🧹 Liberando espacio en caché...",
+            ),
+            |e| e.free_storage_safe(),
+        );
     }
 
     /// Optimización rápida integral (RAM + caché + ajustes seguros).
     pub(super) fn action_quick_optimize(&mut self, ctx: &egui::Context) {
         self.spawn_action(
             ctx.clone(),
-            "🚀 Ejecutando optimización rápida...",
+            tr(
+                "🚀 Running quick optimization...",
+                "🚀 Ejecutando optimización rápida...",
+            ),
             |e| e.quick_optimize(),
         );
     }
@@ -29,7 +37,10 @@ impl MonitorApp {
     pub(super) fn action_deep_clean_caches(&mut self, ctx: &egui::Context) {
         self.spawn_action(
             ctx.clone(),
-            "🧹 Limpieza profunda de cachés (modo seguro)...",
+            tr(
+                "🧹 Deep cleaning caches (safe mode)...",
+                "🧹 Limpieza profunda de cachés (modo seguro)...",
+            ),
             |e| e.deep_clean_caches_safe(),
         );
     }
@@ -38,7 +49,10 @@ impl MonitorApp {
     pub(super) fn action_optimize_apps_dex(&mut self, ctx: &egui::Context) {
         self.spawn_action(
             ctx.clone(),
-            "⚙ Optimizando compilación ART/DEX de apps...",
+            tr(
+                "⚙ Optimizing ART/DEX compilation for apps...",
+                "⚙ Optimizando compilación ART/DEX de apps...",
+            ),
             |e| e.optimize_apps_dex(),
         );
     }
@@ -46,7 +60,11 @@ impl MonitorApp {
     /// Aplica perfil de rendimiento (`gaming`, `balanced`, `saver`).
     pub(super) fn action_apply_perf_profile(&mut self, ctx: &egui::Context, profile: &str) {
         let p = profile.to_string();
-        let msg = format!("Aplicando perfil '{p}'...");
+        let msg = if current_lang() == AppLang::En {
+            format!("Applying '{p}' profile...")
+        } else {
+            format!("Aplicando perfil '{p}'...")
+        };
         self.spawn_action(ctx.clone(), &msg, move |e| e.apply_performance_profile(&p));
     }
 
@@ -54,7 +72,13 @@ impl MonitorApp {
     pub(super) fn action_set_refresh_rate(&mut self, ctx: &egui::Context, mode: &str) {
         let m = mode.to_string();
         let msg = if m == "auto" {
-            "Restaurando tasa de refresco automática...".to_string()
+            tr(
+                "Restoring automatic refresh rate...",
+                "Restaurando tasa de refresco automática...",
+            )
+            .to_string()
+        } else if current_lang() == AppLang::En {
+            format!("Setting display to {m} Hz...")
         } else {
             format!("Configurando pantalla a {m} Hz...")
         };

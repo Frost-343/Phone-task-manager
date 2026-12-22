@@ -1197,10 +1197,17 @@ pub(super) fn render_memory_composition_bar(ui: &mut egui::Ui, stats: &PhoneStat
     let in_use_f = (stats.ram_in_use_mb.max(0) as f32 / total).clamp(0.0, 1.0);
     let cache_f = (stats.ram_cached_mb.max(0) as f32 / total).clamp(0.0, 1.0 - in_use_f);
 
-    let left_txt = format!(
-        "Composición:  ■ En uso {} MB   ·   ■ Caché {} MB   ·   ■ Libre {} MB",
-        stats.ram_in_use_mb, stats.ram_cached_mb, stats.ram_strict_free_mb
-    );
+    let left_txt = if current_lang() == AppLang::En {
+        format!(
+            "Breakdown:  ■ Used {} MB   ·   ■ Cache {} MB   ·   ■ Free {} MB",
+            stats.ram_in_use_mb, stats.ram_cached_mb, stats.ram_strict_free_mb
+        )
+    } else {
+        format!(
+            "Composición:  ■ En uso {} MB   ·   ■ Caché {} MB   ·   ■ Libre {} MB",
+            stats.ram_in_use_mb, stats.ram_cached_mb, stats.ram_strict_free_mb
+        )
+    };
     let swap_txt = if stats.swap_total_mb > 0 {
         let sw_pct =
             ((stats.swap_used_mb as f64 / stats.swap_total_mb as f64) * 100.0).clamp(0.0, 100.0);
@@ -1258,10 +1265,18 @@ pub(super) fn render_memory_composition_bar(ui: &mut egui::Ui, stats: &PhoneStat
         );
     }
     p.rect_stroke(bar_r, 3.0, Stroke::new(1.0_f32, pal().border_hi));
-    resp.on_hover_text(format!(
-        "Memoria Física ({} MB)\n• En uso activo (Apps + Sistema): {} MB\n• En caché reclamable (MemAvailable - MemFree): {} MB\n• Libre sin asignar: {} MB",
-        stats.ram_total_mb, stats.ram_in_use_mb, stats.ram_cached_mb, stats.ram_strict_free_mb
-    ));
+    let hover_txt = if current_lang() == AppLang::En {
+        format!(
+            "Physical Memory ({} MB)\n• Active in use (Apps + System): {} MB\n• Reclaimable cache (MemAvailable - MemFree): {} MB\n• Unallocated free: {} MB",
+            stats.ram_total_mb, stats.ram_in_use_mb, stats.ram_cached_mb, stats.ram_strict_free_mb
+        )
+    } else {
+        format!(
+            "Memoria Física ({} MB)\n• En uso activo (Apps + Sistema): {} MB\n• En caché reclamable (MemAvailable - MemFree): {} MB\n• Libre sin asignar: {} MB",
+            stats.ram_total_mb, stats.ram_in_use_mb, stats.ram_cached_mb, stats.ram_strict_free_mb
+        )
+    };
+    resp.on_hover_text(hover_txt);
 }
 
 #[allow(dead_code)]
