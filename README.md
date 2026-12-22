@@ -81,7 +81,7 @@ Choose the method that best fits what you need to do:
 ## 🧩 Architecture
 
 <p align="center">
-  <img src="docs/architecture.svg" alt="Phone Task Manager Architecture" width="100%" />
+  <img src="docs/architecture.en.svg" alt="Phone Task Manager Architecture" width="100%" />
 </p>
 
 ---
