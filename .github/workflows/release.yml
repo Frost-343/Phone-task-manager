@@ -1,0 +1,185 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.7.0-beta)"
+        required: true
+        default: "v0.7.0-beta"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows Desktop (.exe)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: version_nativa_rust
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: version_nativa_rust
+
+      - name: Build release executable
+        run: cargo build --release
+
+      - name: Stage executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path "../dist-release" -Force | Out-Null
+          Copy-Item "target/release/MonitorTelefono_Rust.exe" "../dist-release/Phone task manager.exe" -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: dist-release/Phone task manager.exe
+
+  build-android:
+    name: Build Android Companion (.apk)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager "build-tools;35.0.0" "platforms;android-34" "ndk;26.3.11579264"
+
+      - name: Install Rust toolchain with Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Cache Android Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: android-companion/rust
+
+      - name: Build & sign Android APK
+        run: |
+          set -e
+          PROJECT_DIR="$GITHUB_WORKSPACE/android-companion"
+          SDK_ROOT="$ANDROID_HOME"
+          BUILD_TOOLS="$SDK_ROOT/build-tools/35.0.0"
+          PLATFORM_JAR="$SDK_ROOT/platforms/android-34/android.jar"
+          NDK_BIN="$SDK_ROOT/ndk/26.3.11579264/toolchains/llvm/prebuilt/linux-x86_64/bin"
+
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android26-clang"
+          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$NDK_BIN/armv7a-linux-androideabi26-clang"
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$NDK_BIN/x86_64-linux-android26-clang"
+          export AR_aarch64_linux_android="$NDK_BIN/llvm-ar"
+          export AR_armv7_linux_androideabi="$NDK_BIN/llvm-ar"
+          export AR_x86_64_linux_android="$NDK_BIN/llvm-ar"
+
+          RUST_DIR="$PROJECT_DIR/rust"
+          BUILD_DIR="$PROJECT_DIR/build"
+          JNI_DIR="$BUILD_DIR/jniLibs"
+          GEN_DIR="$BUILD_DIR/gen"
+          CLASSES_DIR="$BUILD_DIR/classes"
+          DEX_DIR="$BUILD_DIR/dex"
+          DIST_DIR="$PROJECT_DIR/dist"
+
+          rm -rf "$BUILD_DIR"
+          mkdir -p "$JNI_DIR" "$GEN_DIR" "$CLASSES_DIR" "$DEX_DIR" "$DIST_DIR"
+
+          for pair in "aarch64-linux-android:arm64-v8a" "armv7-linux-androideabi:armeabi-v7a" "x86_64-linux-android:x86_64"; do
+            TRIPLE="${pair%%:*}"
+            ABI="${pair##*:}"
+            cargo build --release --manifest-path "$RUST_DIR/Cargo.toml" --target "$TRIPLE"
+            mkdir -p "$JNI_DIR/$ABI"
+            cp "$RUST_DIR/target/$TRIPLE/release/libmonitor_core.so" "$JNI_DIR/$ABI/libmonitor_core.so"
+          done
+
+          "$BUILD_TOOLS/aapt2" compile --dir "$PROJECT_DIR/res" -o "$BUILD_DIR/res.zip"
+          "$BUILD_TOOLS/aapt2" link -o "$BUILD_DIR/base.apk" --manifest "$PROJECT_DIR/AndroidManifest.xml" -I "$PLATFORM_JAR" --java "$GEN_DIR" "$BUILD_DIR/res.zip" --auto-add-overlay
+
+          find "$PROJECT_DIR/src" "$GEN_DIR" -name "*.java" > "$BUILD_DIR/sources.txt"
+          javac --release 11 -encoding UTF-8 -classpath "$PLATFORM_JAR" -d "$CLASSES_DIR" @"$BUILD_DIR/sources.txt"
+
+          find "$CLASSES_DIR" -name "*.class" > "$BUILD_DIR/classes.txt"
+          "$BUILD_TOOLS/d8" --min-api 26 --lib "$PLATFORM_JAR" --output "$DEX_DIR" $(cat "$BUILD_DIR/classes.txt")
+
+          cp "$BUILD_DIR/base.apk" "$BUILD_DIR/unaligned.apk"
+          python3 - <<PY
+          import zipfile
+          with zipfile.ZipFile("$BUILD_DIR/unaligned.apk", "a") as z:
+              z.write("$DEX_DIR/classes.dex", "classes.dex", compress_type=zipfile.ZIP_DEFLATED)
+              for abi in ("arm64-v8a", "armeabi-v7a", "x86_64"):
+                  z.write(f"$JNI_DIR/{abi}/libmonitor_core.so", f"lib/{abi}/libmonitor_core.so", compress_type=zipfile.ZIP_STORED)
+          PY
+
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/aligned.apk"
+
+          KEYSTORE="$PROJECT_DIR/debug.keystore"
+          keytool -genkeypair -v -keystore "$KEYSTORE" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=MonitorCompanero,O=MonitorTelefono,C=ES"
+
+          FINAL_APK="$DIST_DIR/MonitorCompanero_Beta_0.4.0.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android --out "$FINAL_APK" "$BUILD_DIR/aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify "$FINAL_APK"
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: android-companion/dist/MonitorCompanero_Beta_0.4.0.apk
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-windows, build-android]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-exe
+          path: release-assets
+
+      - name: Download Android artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: release-assets
+
+      - name: Generate SHA-256 checksums
+        working-directory: release-assets
+        run: |
+          sha256sum "Phone task manager.exe" "MonitorCompanero_Beta_0.4.0.apk" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: "Phone Task Manager ${{ inputs.tag || github.ref_name }}"
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            release-assets/Phone task manager.exe
+            release-assets/MonitorCompanero_Beta_0.4.0.apk
+            release-assets/SHA256SUMS.txt
