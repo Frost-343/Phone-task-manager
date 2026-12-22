@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.monitortelefono.companion"
-    android:versionCode="5"
-    android:versionName="0.4.0-beta">
+    android:versionCode="6"
+    android:versionName="0.4.1-beta">
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -20,6 +20,7 @@
 
     <application
         android:allowBackup="false"
+        android:extractNativeLibs="true"
         android:usesCleartextTraffic="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
