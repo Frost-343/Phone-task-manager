@@ -63,12 +63,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK components
         run: |
-          yes | sdkmanager "build-tools;35.0.0" "platforms;android-34" "ndk;26.3.11579264"
+          SDK_MANAGER=$(command -v sdkmanager || ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n1)
+          echo "Using sdkmanager: $SDK_MANAGER"
+          yes | "$SDK_MANAGER" --licenses > /dev/null || true
+          yes | "$SDK_MANAGER" "build-tools;35.0.0" "platforms;android-34" "ndk;26.3.11579264"
 
       - name: Install Rust toolchain with Android targets
         uses: dtolnay/rust-toolchain@stable
