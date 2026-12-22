@@ -14,6 +14,8 @@ Conéctate por **USB**, **Wi-Fi ADB** o **Wi-Fi directo sin Opciones de Desarrol
 </p>
 
 <p>
+  <a href="https://github.com/Frost-343/Phone-task-manager/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Frost-343/Phone-task-manager/ci.yml?branch=main&style=flat-square&label=CI" alt="Estado CI" /></a>
+  <a href="https://github.com/Frost-343/Phone-task-manager/releases"><img src="https://img.shields.io/github/v/release/Frost-343/Phone-task-manager?include_prereleases&style=flat-square&label=Release&color=2563EB" alt="Último Release" /></a>
   <img src="https://img.shields.io/badge/Windows-Escritorio_Rust-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Desktop-Beta_0.7.0-2563EB?style=flat-square&logo=rust&logoColor=white" alt="Desktop Beta 0.7.0" />
