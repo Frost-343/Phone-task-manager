@@ -1,0 +1,30 @@
+Phone Task Manager
+Copyright 2026 Frost-343
+
+This product is licensed under the Apache License, Version 2.0.
+See LICENSE for the full license text.
+
+--------------------------------------------------------------------------------
+Third-Party Components
+--------------------------------------------------------------------------------
+
+The bundled archive `version_nativa_csharp/runtime_tools.zip` includes the
+following third-party tools for runtime convenience. They remain the property
+of their respective authors and are distributed under their own licenses:
+
+1. Android Debug Bridge (ADB) / Android Platform Tools
+   - Copyright (C) The Android Open Source Project
+   - License: Apache License, Version 2.0
+   - https://developer.android.com/tools/releases/platform-tools
+
+2. scrcpy
+   - Copyright (C) Genymobile / Romain Vimont
+   - License: Apache License, Version 2.0
+   - https://github.com/Genymobile/scrcpy
+
+--------------------------------------------------------------------------------
+Development Tooling Notice
+--------------------------------------------------------------------------------
+
+Antigravity was used as an AI-assisted development tool during the creation
+and maintenance of this project.

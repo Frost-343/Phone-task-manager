@@ -1,0 +1,77 @@
+name: Bug Report
+description: Report a bug or issue with Phone Task Manager (Desktop or Android Companion).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the details below so we can reproduce and fix it faster.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Desktop App (Windows · Rust)
+        - Android Companion App
+        - Both / Communication between PC and Phone
+        - Documentation / Repository
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection_mode
+    attributes:
+      label: Connection Mode
+      options:
+        - Direct Wi-Fi (Companion App, no Developer Options)
+        - USB Cable (ADB)
+        - Wireless QR Code (ADB · Android 11+)
+        - 6-digit Pairing Code (ADB · Android 11+)
+        - USB → Wi-Fi (Port 5555)
+        - Not applicable
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: App Version(s)
+      placeholder: "e.g. Desktop 0.7.0-beta / Companion 0.4.0-beta"
+    validations:
+      required: true
+
+  - type: input
+    id: os_and_device
+    attributes:
+      label: Windows Version & Android Device
+      placeholder: "e.g. Windows 11 24H2 · Xiaomi Poco F5 (Android 14 / HyperOS)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear description of what happened vs. what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect phone via ...
+        2. Go to tab ...
+        3. Click ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Error Output (optional)
+      description: Paste any relevant output from the Error Log modal or Logcat (remove any personal info).
+      render: text

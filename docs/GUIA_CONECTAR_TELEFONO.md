@@ -1,5 +1,10 @@
 # Guía paso a paso para conectar tu teléfono
 
+<p>
+  <a href="CONNECT_PHONE_GUIDE.md"><img src="https://img.shields.io/badge/Language-English-64748B?style=flat-square" alt="English" /></a>
+  <a href="GUIA_CONECTAR_TELEFONO.md"><img src="https://img.shields.io/badge/Idioma-Espa%C3%B1ol-2563EB?style=flat-square" alt="Español" /></a>
+</p>
+
 > [!NOTE]
 > **Modo 100% seguro:**
 > - No necesitas instalar **ADB** ni **scrcpy** por separado: la app de escritorio extrae y verifica sus herramientas internas automáticamente al abrirse.
@@ -96,4 +101,4 @@ Si solo quieres **enviar o recibir archivos, fotos, videos, APKs, enlaces** y ve
 
 ---
 
-[← Volver al README principal](../README.md)
+[← Volver al README en español](../README.es.md)

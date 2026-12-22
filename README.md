@@ -26,6 +26,7 @@ Connect via **USB**, **Wi-Fi ADB**, or **direct Wi-Fi without Developer Options*
 [Connection modes](#-connection-modes) ·
 [Architecture](#-architecture) ·
 [Structure](#-repository-structure) ·
+[Download](#-download--releases) ·
 [Building](#-building) ·
 [Documentation](#-documentation) ·
 [License](#-license)
@@ -57,7 +58,7 @@ You don't need to install **ADB** or **scrcpy** separately: the app bundles and 
 | **📦 Apps & APK** | Inventory of user and system apps, `.APK` backup to PC, open, freeze/enable, uninstall with double confirmation, and **smart APK installation** (`-r -d -g`). |
 | **🩺 Logcat / Crashes** | Critical crash detection (`FATAL EXCEPTION` / `ANR`), auto-refresh, level/text filtering, quick copy, and `.log` export. |
 | **🚀 Optimization** | *Gaming / Smooth / Power Saver* profiles, safe RAM and cache cleanup, universal **60/90/120/144 Hz** selector, resolution scaling, private DNS (AdGuard / Cloudflare / Google), Doze mode, and storage inspector. |
-| **📋 Clipboard & UI** | PC ↔ Android clipboard bridge, smart temperature and charging alerts, themes (*Classic / Dark / Light*), and bilingual interface (**English / Spanish**). |
+| **📋 Clipboard & UI** | PC ↔ Android clipboard bridge, smart temperature and charging alerts, themes (*Studio Dark / Studio Aurora / Studio Light*), and bilingual interface (**English / Spanish**). |
 
 ---
 
@@ -74,7 +75,7 @@ Choose the method that best fits what you need to do:
 | **USB → Wi-Fi (port 5555)** | ✅ Yes | Android 8–15 (cable needed only the 1st time) | Link over USB in 1 click and then unplug the cable. |
 
 > [!TIP]
-> First time connecting your phone? Check the [Step-by-step phone connection guide (Spanish)](docs/GUIA_CONECTAR_TELEFONO.md), which includes specific settings for **Xiaomi/Redmi/POCO**, **Samsung**, **Honor/Huawei**, and **Tecno/Infinix**.
+> First time connecting your phone? Check the [Step-by-step phone connection guide](docs/CONNECT_PHONE_GUIDE.md), which includes specific settings for **Xiaomi/Redmi/POCO**, **Samsung**, **Honor/Huawei**, and **Tecno/Infinix**.
 
 ---
 
@@ -90,6 +91,7 @@ Choose the method that best fits what you need to do:
 
 ```text
 Phone-task-manager/
+├── .github/                  # CI workflow, issue templates, and PR template
 ├── version_nativa_rust/      # Native desktop app (Rust + egui/eframe · Beta 0.7.0)
 │   ├── src/                  # UI, ADB engine, parsers, LAN transfer, i18n, and guide
 │   └── compilar_rust.bat     # Windows build script
@@ -99,9 +101,11 @@ Phone-task-manager/
 │   ├── res/                  # Layouts, drawables, icons, and resources
 │   └── build_apk.ps1         # APK build and signing script
 ├── version_nativa_csharp/    # Legacy C#/WPF version + shared embedded resources
-├── docs/                     # User guides and documentation
+├── docs/                     # User guides and architecture diagrams (EN & ES)
+│   ├── CONNECT_PHONE_GUIDE.md
 │   ├── GUIA_CONECTAR_TELEFONO.md
-│   └── GUIA_CONECTAR_TELEFONO.txt
+│   ├── architecture.en.svg
+│   └── architecture.svg
 ├── releases/                 # (Local · ignored by Git) .exe and .apk binaries
 ├── _backups/                 # (Local · ignored by Git) Compressed backups (.rar)
 ├── adb/                      # (Local · ignored by Git) Runtime ADB binaries
@@ -110,6 +114,15 @@ Phone-task-manager/
 
 > [!WARNING]
 > Do not move or delete `version_nativa_csharp/app.ico` or `version_nativa_csharp/runtime_tools.zip`: the `version_nativa_rust` project references them at compile time (`app.rc`, `build.rs`, and `src/runtime_tools.rs`).
+
+---
+
+## 📦 Download & Releases
+
+Compiled binaries (`Phone task manager.exe` and `MonitorCompanero_Beta_*.apk`) are **not** tracked in Git.
+
+- Visit the [GitHub Releases](https://github.com/Frost-343/Phone-task-manager/releases) page to download the latest packaged builds (along with their `SHA-256` checksums when published).
+- Or compile them locally by following the instructions below.
 
 ---
 
@@ -143,23 +156,19 @@ cd android-companion
 
 ---
 
-## 📦 Releases
-
-Compiled binaries (`Phone task manager.exe` and `MonitorCompanero_Beta_*.apk`) are generated locally in the `releases/` folder and are **not** tracked in Git. To distribute them, upload them as attachments in the GitHub **Releases** section.
-
----
-
 ## 📚 Documentation
 
-- [Patch notes and changelog (CHANGELOG)](CHANGELOG.md)
-- [Step-by-step phone connection guide (Markdown, Spanish)](docs/GUIA_CONECTAR_TELEFONO.md)
-- [Original plain-text guide (TXT, Spanish)](docs/GUIA_CONECTAR_TELEFONO.txt)
+- [Changelog (EN)](CHANGELOG.md) · [Notas de cambios (ES)](CHANGELOG.es.md)
+- [Step-by-step phone connection guide (EN)](docs/CONNECT_PHONE_GUIDE.md) · [Guía paso a paso (ES)](docs/GUIA_CONECTAR_TELEFONO.md)
+- [Contributing Guide](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
+- [Third-Party Notices](NOTICE)
 
 ---
 
 ## 📄 License
 
-This project is distributed under the **Apache License 2.0**. See the [LICENSE](LICENSE) file for details.
+This project is distributed under the **Apache License 2.0**. See the [LICENSE](LICENSE) and [NOTICE](NOTICE) files for details.
 
 > **Third-party components:** The tools bundled inside `version_nativa_csharp/runtime_tools.zip` (**ADB / Android Platform Tools** and **scrcpy**) remain under their own third-party licenses (Apache License 2.0) and belong to their respective authors.
 

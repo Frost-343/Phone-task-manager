@@ -26,6 +26,7 @@ Conéctate por **USB**, **Wi-Fi ADB** o **Wi-Fi directo sin Opciones de Desarrol
 [Modos de conexión](#-modos-de-conexión) ·
 [Arquitectura](#-arquitectura) ·
 [Estructura](#-estructura-del-repositorio) ·
+[Descargas](#-descargas-y-releases) ·
 [Compilación](#-compilación) ·
 [Documentación](#-documentación) ·
 [Licencia](#-licencia)
@@ -57,7 +58,7 @@ No necesitas instalar **ADB** ni **scrcpy** por separado: la aplicación incluye
 | **📦 Aplicaciones y APK** | Inventario de apps de usuario y sistema, respaldo de `.APK` a la PC, abrir, congelar/habilitar, desinstalar con doble confirmación e **instalación inteligente de APK** (`-r -d -g`). |
 | **🩺 Logcat / Crashes** | Detección de fallos críticos (`FATAL EXCEPTION` / `ANR`), auto-refresco, filtro por nivel/texto, copia rápida y exportación a `.log`. |
 | **🚀 Optimización** | Perfiles *Gaming / Fluido / Ahorro*, limpieza segura de RAM y caché, selector universal de **60/90/120/144 Hz**, escala de resolución, DNS privado (AdGuard / Cloudflare / Google), modo Doze e inspector de espacio. |
-| **📋 Portapapeles e interfaz** | Puente de portapapeles PC ↔ Android, alertas inteligentes de temperatura y carga, temas (*Clásico / Oscuro / Claro*) e interfaz bilingüe (**Español / Inglés**). |
+| **📋 Portapapeles e interfaz** | Puente de portapapeles PC ↔ Android, alertas inteligentes de temperatura y carga, temas (*Studio Oscuro / Studio Aurora / Studio Claro*) e interfaz bilingüe (**Español / Inglés**). |
 
 ---
 
@@ -90,6 +91,7 @@ Elige el método que mejor se adapte a lo que necesitas hacer:
 
 ```text
 Phone-task-manager/
+├── .github/                  # Workflow CI, plantillas de issues y PR
 ├── version_nativa_rust/      # App de escritorio nativa (Rust + egui/eframe · Beta 0.7.0)
 │   ├── src/                  # UI, motor ADB, parsers, transferencia LAN, i18n y guía
 │   └── compilar_rust.bat     # Script de compilación para Windows
@@ -99,9 +101,11 @@ Phone-task-manager/
 │   ├── res/                  # Layouts, drawables, íconos y recursos
 │   └── build_apk.ps1         # Script de compilación y firma del APK
 ├── version_nativa_csharp/    # Versión C#/WPF anterior + recursos embebidos compartidos
-├── docs/                     # Guías y documentación de usuario
+├── docs/                     # Guías y diagramas de arquitectura (EN y ES)
+│   ├── CONNECT_PHONE_GUIDE.md
 │   ├── GUIA_CONECTAR_TELEFONO.md
-│   └── GUIA_CONECTAR_TELEFONO.txt
+│   ├── architecture.en.svg
+│   └── architecture.svg
 ├── releases/                 # (Local · ignorada en Git) Binarios .exe y .apk
 ├── _backups/                 # (Local · ignorada en Git) Respaldos comprimidos (.rar)
 ├── adb/                      # (Local · ignorada en Git) Binarios ADB en ejecución
@@ -110,6 +114,15 @@ Phone-task-manager/
 
 > [!WARNING]
 > No muevas ni elimines `version_nativa_csharp/app.ico` ni `version_nativa_csharp/runtime_tools.zip`: el proyecto `version_nativa_rust` los referencia en tiempo de compilación (`app.rc`, `build.rs` y `src/runtime_tools.rs`).
+
+---
+
+## 📦 Descargas y Releases
+
+Los binarios compilados (`Phone task manager.exe` y `MonitorCompanero_Beta_*.apk`) **no** se versionan en Git.
+
+- Visita la página de [GitHub Releases](https://github.com/Frost-343/Phone-task-manager/releases) para descargar las compilaciones publicadas (junto con sus sumas `SHA-256` cuando estén disponibles).
+- O compílalos localmente siguiendo los pasos a continuación.
 
 ---
 
@@ -143,23 +156,19 @@ cd android-companion
 
 ---
 
-## 📦 Releases
-
-Los binarios compilados (`Phone task manager.exe` y `MonitorCompanero_Beta_*.apk`) se generan localmente en la carpeta `releases/` y **no** se versionan en Git. Para distribuirlos, súbelos como adjuntos en la sección **Releases** de GitHub.
-
----
-
 ## 📚 Documentación
 
-- [Notas de parches y cambios (CHANGELOG)](CHANGELOG.md)
-- [Guía paso a paso para conectar el teléfono (Markdown)](docs/GUIA_CONECTAR_TELEFONO.md)
-- [Guía original en texto plano (TXT)](docs/GUIA_CONECTAR_TELEFONO.txt)
+- [Notas de cambios (ES)](CHANGELOG.es.md) · [Changelog (EN)](CHANGELOG.md)
+- [Guía paso a paso para conectar el teléfono (ES)](docs/GUIA_CONECTAR_TELEFONO.md) · [Connection guide (EN)](docs/CONNECT_PHONE_GUIDE.md)
+- [Guía de contribución (EN)](CONTRIBUTING.md)
+- [Política de seguridad (EN)](SECURITY.md)
+- [Avisos de terceros (NOTICE)](NOTICE)
 
 ---
 
 ## 📄 Licencia
 
-Este proyecto se distribuye bajo la licencia **Apache License 2.0**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+Este proyecto se distribuye bajo la licencia **Apache License 2.0**. Consulta los archivos [LICENSE](LICENSE) y [NOTICE](NOTICE) para más detalles.
 
 > **Componentes de terceros:** Las herramientas incluidas en `version_nativa_csharp/runtime_tools.zip` (**ADB / Android Platform Tools** y **scrcpy**) mantienen sus propias licencias de terceros (Apache License 2.0) y pertenecen a sus respectivos autores.
 
