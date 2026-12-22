@@ -32,6 +32,7 @@ Conéctate por **USB**, **Wi-Fi ADB** o **Wi-Fi directo sin Opciones de Desarrol
 [Descargas](#-descargas-y-releases) ·
 [Compilación](#-compilación) ·
 [Documentación](#-documentación) ·
+[Feedback](#-feedback) ·
 [Licencia](#-licencia)
 
 </div>
@@ -189,6 +190,21 @@ cd android-companion
 - [Guía de contribución (EN)](CONTRIBUTING.md)
 - [Política de seguridad (EN)](SECURITY.md)
 - [Avisos de terceros (NOTICE)](NOTICE)
+
+---
+
+## 💬 Feedback
+
+¡Tu opinión ayuda a mejorar **Phone Task Manager**! Si encontraste un error, tienes una idea o simplemente quieres contar cómo funciona en tu teléfono, abre un issue en **Español** o **Inglés**:
+
+| Tipo | Enlace |
+| :--- | :--- |
+| **💬 Feedback general** | [Compartir tu experiencia](https://github.com/Frost-343/Phone-task-manager/issues/new?template=feedback.yml) |
+| **🐞 Reporte de error** | [Reportar un bug](https://github.com/Frost-343/Phone-task-manager/issues/new?template=bug_report.yml) |
+| **✨ Sugerencia** | [Proponer una función](https://github.com/Frost-343/Phone-task-manager/issues/new?template=feature_request.yml) |
+
+> [!TIP]
+> Si incluyes tu **modelo de teléfono**, **versión de Android** y **modo de conexión**, nos ayuda mucho a probar y mejorar la compatibilidad.
 
 ---
 

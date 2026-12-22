@@ -1,0 +1,68 @@
+name: General Feedback
+description: Share your experience, suggestions, or impressions about Phone Task Manager (EN / ES).
+title: "[Feedback]: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying **Phone Task Manager**! / ¡Gracias por probar **Phone Task Manager**!
+        You can write your feedback in **English** or **Spanish**.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / Componente
+      options:
+        - Desktop App (Windows · Rust)
+        - Android Companion App
+        - Both / Ambos
+        - Documentation / Documentación
+        - General / Overall Experience
+    validations:
+      required: true
+
+  - type: dropdown
+    id: experience
+    attributes:
+      label: Overall Experience / Experiencia general
+      options:
+        - "⭐⭐⭐⭐⭐ Excellent / Excelente"
+        - "⭐⭐⭐⭐ Good / Buena"
+        - "⭐⭐⭐ Okay / Regular"
+        - "⭐⭐ Needs work / Necesita mejoras"
+        - "⭐ Poor / Mala"
+    validations:
+      required: true
+
+  - type: textarea
+    id: liked
+    attributes:
+      label: What do you like? / ¿Qué te gustó?
+      placeholder: Tell us what worked well for you...
+    validations:
+      required: false
+
+  - type: textarea
+    id: improve
+    attributes:
+      label: What could be improved? / ¿Qué se puede mejorar?
+      description: UI, usability, speed, missing features, confusing steps, translations, etc.
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device / OS (optional)
+      placeholder: "e.g. Windows 11 · Xiaomi Poco F5 (Android 14)"
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional comments / Comentarios adicionales (optional)
+      placeholder: Anything else you would like to share...
+    validations:
+      required: false
