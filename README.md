@@ -145,7 +145,7 @@ Phone-task-manager/
 
 ## 📦 Download & Releases
 
-Compiled binaries (`Phone task manager.exe` and `MonitorCompanero_Beta_*.apk`) are **not** tracked in Git.
+Compiled binaries (`Phone task manager.exe` and `Phone task manager.apk`) are **not** tracked in Git.
 
 - Visit the [GitHub Releases](https://github.com/Frost-343/Phone-task-manager/releases) page to download the latest packaged builds (along with their `SHA-256` checksums when published).
 - Or compile them locally by following the instructions below.

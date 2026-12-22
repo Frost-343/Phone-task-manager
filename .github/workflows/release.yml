@@ -143,7 +143,7 @@ jobs:
 
           "$BUILD_TOOLS/zipalign" -f -p 4 "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/aligned.apk"
 
-          FINAL_APK="$DIST_DIR/MonitorCompanero_Beta_0.5.0.apk"
+          FINAL_APK="$DIST_DIR/Phone task manager.apk"
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "Signing APK with fixed release keystore from GitHub Secrets..."
             KEYSTORE="$PROJECT_DIR/release.keystore"
@@ -170,7 +170,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: android-companion/dist/MonitorCompanero_Beta_0.5.0.apk
+          path: android-companion/dist/Phone task manager.apk
 
   publish-release:
     name: Publish GitHub Release
@@ -193,7 +193,7 @@ jobs:
       - name: Generate SHA-256 checksums
         working-directory: release-assets
         run: |
-          sha256sum "Phone task manager.exe" "MonitorCompanero_Beta_0.5.0.apk" > SHA256SUMS.txt
+          sha256sum "Phone task manager.exe" "Phone task manager.apk" > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create GitHub Release
@@ -205,5 +205,5 @@ jobs:
           generate_release_notes: true
           files: |
             release-assets/Phone task manager.exe
-            release-assets/MonitorCompanero_Beta_0.5.0.apk
+            release-assets/Phone task manager.apk
             release-assets/SHA256SUMS.txt

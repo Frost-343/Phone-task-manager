@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 
 $ProjectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $ProjectDir
@@ -151,7 +151,7 @@ if ($LASTEXITCODE -ne 0) { throw "Error en d8" }
 Write-Host "=== [5/5] Empaquetando, alineando y firmando APK ===" -ForegroundColor Cyan
 $UnalignedApk = Join-Path $BuildDir "unaligned.apk"
 $AlignedApk = Join-Path $BuildDir "aligned.apk"
-$FinalApk = Join-Path $DistDir "MonitorCompanero.apk"
+$FinalApk = Join-Path $DistDir "Phone task manager.apk"
 
 Copy-Item $BaseApk $UnalignedApk -Force
 
@@ -197,7 +197,7 @@ if ($LASTEXITCODE -ne 0) { throw "Error verificando firma del APK" }
 
 $ReleasesDir = Join-Path (Split-Path -Parent $ProjectDir) "releases"
 New-Item -ItemType Directory -Path $ReleasesDir -Force | Out-Null
-$ReleaseApk = Join-Path $ReleasesDir "MonitorCompanero_Beta_0.5.0.apk"
+$ReleaseApk = Join-Path $ReleasesDir "Phone task manager.apk"
 Copy-Item $FinalApk $ReleaseApk -Force
 
 Write-Host ""
