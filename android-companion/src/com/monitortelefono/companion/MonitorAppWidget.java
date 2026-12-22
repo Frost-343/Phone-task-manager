@@ -93,27 +93,33 @@ public class MonitorAppWidget extends AppWidgetProvider {
         views.setTextViewText(R.id.tvWidgetAdb, adb == 1 ? I18n.tr("ADB Active", "ADB Activo") : "ADB Off");
         views.setTextColor(R.id.tvWidgetAdb, Color.parseColor(adb == 1 ? "#3898EC" : "#8D9BC2"));
 
-        // 3. PC Link state
+        // 3. PC Link state (Wi-Fi Direct or ADB)
         SharedPreferences prefs = context.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE);
         long lastHb = prefs.getLong("last_hb_ms", 0L);
         String pcName = prefs.getString("last_pc_name", "PC");
-        boolean pcConnected = lastHb > 0L && (System.currentTimeMillis() - lastHb) <= HEARTBEAT_TIMEOUT_MS;
+        boolean lanConnected = TransferStore.isPcConnected();
+        boolean pcConnected = lanConnected || (lastHb > 0L && (System.currentTimeMillis() - lastHb) <= HEARTBEAT_TIMEOUT_MS);
 
         if (pcConnected) {
-            String shortPc = (pcName == null || pcName.isEmpty()) ? "PC" : pcName;
+            String rawPc = lanConnected ? TransferStore.getPairedPcName() : pcName;
+            String shortPc = (rawPc == null || rawPc.isEmpty()) ? "PC" : rawPc;
             if (shortPc.length() > 12) {
                 shortPc = shortPc.substring(0, 12);
             }
             views.setTextViewText(R.id.tvWidgetLinkBadge, "● " + shortPc);
-            views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#2EE59D"));
+            views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#10B981"));
             views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_connected);
+        } else if (hasWifi) {
+            views.setTextViewText(R.id.tvWidgetLinkBadge, I18n.tr("● Wi-Fi Ready", "● Wi-Fi Listo"));
+            views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#38BDF8"));
+            views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_waiting);
         } else if (adb == 1) {
             views.setTextViewText(R.id.tvWidgetLinkBadge, I18n.tr("● ADB ready", "● ADB listo"));
-            views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#FFB84D"));
+            views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#FBBF24"));
             views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_waiting);
         } else {
-            views.setTextViewText(R.id.tvWidgetLinkBadge, I18n.tr("○ No link", "○ Sin enlace"));
-            views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#A7B5DC"));
+            views.setTextViewText(R.id.tvWidgetLinkBadge, I18n.tr("○ Offline", "○ Sin red"));
+            views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#94A3B8"));
             views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_neutral);
         }
 

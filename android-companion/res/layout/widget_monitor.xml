@@ -21,9 +21,9 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="@string/ui_phone_task_manager_monitor_c_1"
-            android:textColor="#F1F5FF"
-            android:textSize="12.5sp"
+            android:text="@string/app_name"
+            android:textColor="#F8FAFC"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
@@ -37,8 +37,8 @@
             android:paddingTop="2dp"
             android:paddingRight="8dp"
             android:paddingBottom="2dp"
-            android:text="@string/ui_waiting_71"
-            android:textColor="#FFB84D"
+            android:text="@string/widget_waiting"
+            android:textColor="#FBBF24"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -53,7 +53,7 @@
             android:paddingRight="9dp"
             android:paddingBottom="2dp"
             android:text="↻"
-            android:textColor="#E6ECFF"
+            android:textColor="#E2E8F0"
             android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -74,7 +74,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Wi-Fi:"
-            android:textColor="#8D9BC2"
+            android:textColor="#94A3B8"
             android:textSize="11.5sp" />
 
         <TextView
@@ -86,9 +86,9 @@
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:maxLines="1"
-            android:text="@string/ui_no_wi_fi_72"
-            android:textColor="#2EE59D"
-            android:textSize="14sp"
+            android:text="@string/widget_no_wifi"
+            android:textColor="#10B981"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -96,8 +96,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:text="ADB Off"
-            android:textColor="#8D9BC2"
+            android:text="Wi-Fi OK"
+            android:textColor="#94A3B8"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -117,7 +117,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="🔋 --% · 0.0 W"
-            android:textColor="#E6ECFF"
+            android:textColor="#E2E8F0"
             android:textSize="12.5sp"
             android:textStyle="bold" />
 
@@ -126,7 +126,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🌡 --.- °C"
-            android:textColor="#2EE59D"
+            android:textColor="#10B981"
             android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>

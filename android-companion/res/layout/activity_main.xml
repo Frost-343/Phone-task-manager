@@ -3,150 +3,173 @@
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#090E1A"
+    android:background="#0B1120"
     android:orientation="vertical">
 
-    <!-- Top Fixed Header + Theme Button + Navigation Tabs -->
+    <!-- ==================== TOP HEADER ==================== -->
     <LinearLayout
         android:id="@+id/headerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="#0F172A"
         android:orientation="vertical"
         android:paddingLeft="16dp"
-        android:paddingTop="14dp"
+        android:paddingTop="12dp"
         android:paddingRight="16dp"
         android:paddingBottom="10dp">
 
+        <!-- Row 1: Title + Action Pills -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvAppTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingRight="8dp"
+                android:text="@string/header_title"
+                android:textColor="#F8FAFC"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvAppTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ui_phone_task_manager_monitor_c_1"
-                    android:textColor="#F1F5FF"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+            <Button
+                android:id="@+id/btnHeaderGuide"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginRight="6dp"
+                android:gravity="center"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                android:text="?"
+                android:textAllCaps="false"
+                android:textColor="#E2E8F0"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvDeviceInfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/ui_loading_device_2"
-                    android:textColor="#8D9BC2"
-                    android:textSize="11.5sp" />
-            </LinearLayout>
+            <Button
+                android:id="@+id/btnLangToggle"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginRight="6dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:paddingLeft="9dp"
+                android:paddingTop="0dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="0dp"
+                android:stateListAnimator="@null"
+                android:text="🌐 ES"
+                android:textAllCaps="false"
+                android:textColor="#E2E8F0"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
 
-            <LinearLayout
+            <Button
+                android:id="@+id/btnThemeToggle"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:paddingLeft="9dp"
+                android:paddingTop="0dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="0dp"
+                android:stateListAnimator="@null"
+                android:text="✨ Studio"
+                android:textAllCaps="false"
+                android:textColor="#E2E8F0"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Row 2: Version Pill + Device Info -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvRustBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="end|center_vertical"
-                android:orientation="vertical">
+                android:background="@drawable/bg_pill_rust"
+                android:maxLines="1"
+                android:paddingLeft="8dp"
+                android:paddingTop="2dp"
+                android:paddingRight="8dp"
+                android:paddingBottom="2dp"
+                android:singleLine="true"
+                android:text="@string/header_version_badge"
+                android:textColor="#FFAD78"
+                android:textSize="10sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvRustBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_pill_rust"
-                    android:paddingLeft="10dp"
-                    android:paddingTop="3dp"
-                    android:paddingRight="10dp"
-                    android:paddingBottom="3dp"
-                    android:text="BETA 0.4.0"
-                    android:textColor="#FFAD78"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btnLangToggle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:layout_marginRight="5dp"
-                        android:minHeight="0dp"
-                        android:minWidth="0dp"
-                        android:paddingLeft="9dp"
-                        android:paddingTop="2dp"
-                        android:paddingRight="9dp"
-                        android:paddingBottom="2dp"
-                        android:stateListAnimator="@null"
-                        android:text="🌐 EN"
-                        android:textAllCaps="false"
-                        android:textColor="#E6ECFF"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btnThemeToggle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:minHeight="0dp"
-                        android:minWidth="0dp"
-                        android:paddingLeft="10dp"
-                        android:paddingTop="2dp"
-                        android:paddingRight="10dp"
-                        android:paddingBottom="2dp"
-                        android:stateListAnimator="@null"
-                        android:text="✨ Studio"
-                        android:textAllCaps="false"
-                        android:textColor="#E6ECFF"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
+            <TextView
+                android:id="@+id/tvDeviceInfo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/header_loading_device"
+                android:textColor="#94A3B8"
+                android:textSize="11.5sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Scrollable Tab Body -->
+    <View
+        android:id="@+id/headerDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#1E293B" />
+
+    <!-- ==================== SCROLLABLE CONTENT ==================== -->
     <ScrollView
         android:id="@+id/scrollRoot"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:overScrollMode="ifContentScrolls">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingLeft="16dp"
-            android:paddingTop="6dp"
-            android:paddingRight="16dp"
-            android:paddingBottom="16dp">
+            android:paddingLeft="14dp"
+            android:paddingTop="12dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="18dp">
 
-            <!-- ================= TAB 1: PANEL PRINCIPAL ================= -->
+            <!-- ================= TAB 0: HOME / INICIO ================= -->
             <LinearLayout
                 android:id="@+id/tabPanelContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- Card 1: Connection Hero + Background Service -->
+                <!-- Hero Card: PC Connection -->
                 <LinearLayout
                     android:id="@+id/cardHero"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card_hero"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -159,9 +182,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:letterSpacing="0.06"
-                            android:text="@string/ui_connect_pc_and_wi_fi_3"
-                            android:textColor="#8D9BC2"
+                            android:letterSpacing="0.08"
+                            android:text="@string/sec_pc_connection"
+                            android:textColor="#94A3B8"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -170,13 +193,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_pill_neutral"
-                            android:paddingLeft="9dp"
-                            android:paddingTop="3dp"
-                            android:paddingRight="9dp"
-                            android:paddingBottom="3dp"
-                            android:text="USB ADB: --"
-                            android:textColor="#A7B5DC"
-                            android:textSize="11sp" />
+                            android:paddingLeft="8dp"
+                            android:paddingTop="2dp"
+                            android:paddingRight="8dp"
+                            android:paddingBottom="2dp"
+                            android:text="Wi-Fi"
+                            android:textColor="#94A3B8"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <TextView
@@ -184,13 +208,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_pill_disconnected"
+                        android:background="@drawable/bg_pill_waiting"
                         android:paddingLeft="12dp"
                         android:paddingTop="5dp"
                         android:paddingRight="12dp"
                         android:paddingBottom="5dp"
-                        android:text="@string/ui_pc_disconnected_4"
-                        android:textColor="#FF6B8A"
+                        android:text="@string/status_pc_waiting"
+                        android:textColor="#38BDF8"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -198,24 +222,24 @@
                         android:id="@+id/tvPcSummary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
-                        android:text="@string/ui_waiting_for_monitortelefono_5"
-                        android:textColor="#9AA8CE"
-                        android:textSize="12sp" />
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/status_pc_waiting_sub"
+                        android:textColor="#94A3B8"
+                        android:textSize="12.5sp" />
 
-                    <!-- IP Box + Copy Button -->
+                    <!-- Compact Wi-Fi IP + PIN Box -->
                     <LinearLayout
                         android:id="@+id/boxIp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_ip_box"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingLeft="12dp"
-                        android:paddingTop="8dp"
-                        android:paddingRight="8dp"
-                        android:paddingBottom="8dp">
+                        android:paddingTop="10dp"
+                        android:paddingRight="10dp"
+                        android:paddingBottom="10dp">
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -227,280 +251,497 @@
                                 android:id="@+id/lblWifiIpTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/ui_direct_wi_fi_connection_no_d_6"
-                                android:textColor="#6F7FA8"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
+                                android:text="@string/lbl_wifi_ip"
+                                android:textColor="#94A3B8"
+                                android:textSize="10.5sp" />
 
                             <TextView
                                 android:id="@+id/tvWifiIp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
+                                android:layout_marginTop="1dp"
                                 android:fontFamily="monospace"
-                                android:text="--"
-                                android:textColor="#2EE59D"
+                                android:text="0.0.0.0"
+                                android:textColor="#10B981"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
+                        <TextView
+                            android:id="@+id/tvHeroPin"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginRight="8dp"
+                            android:background="@drawable/bg_pill_neutral"
+                            android:fontFamily="monospace"
+                            android:paddingLeft="8dp"
+                            android:paddingTop="4dp"
+                            android:paddingRight="8dp"
+                            android:paddingBottom="4dp"
+                            android:text="PIN ----"
+                            android:textColor="#38BDF8"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
                         <Button
                             android:id="@+id/btnCopyIp"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:minWidth="84dp"
+                            android:layout_height="34dp"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:minHeight="0dp"
+                            android:minWidth="0dp"
                             android:paddingLeft="12dp"
+                            android:paddingTop="0dp"
                             android:paddingRight="12dp"
+                            android:paddingBottom="0dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_copy_ip_7"
+                            android:text="@string/btn_copy_ip"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
+                    <!-- Primary Action Button -->
                     <Button
                         android:id="@+id/btnHeroOpenTransfer"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_transfer_send"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_hero_cta"
                         android:stateListAnimator="@null"
-                        android:text="@string/ui_connect_and_transfer_files_w_8"
+                        android:text="@string/btn_hero_transfer"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
-                        android:textSize="13.5sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
-
-                    <!-- Switch 1: PC Connection Alerts -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="11dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/lblAlertsTitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/ui_pc_and_battery_connection_al_9"
-                                android:textColor="#E6ECFF"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/lblAlertsSub"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/ui_alert_on_connecting_discharg_10"
-                                android:textColor="#7F8EB8"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <Switch
-                            android:id="@+id/swAlerts"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:checked="true" />
-                    </LinearLayout>
-
-                    <!-- Switch 2: Persistent Foreground Notification Monitor -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/lblBgMonitorTitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/ui_fixed_monitor_on_bar_2nd_lay_11"
-                                android:textColor="#E6ECFF"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/lblBgMonitorSub"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/ui_maintains_telemetry_and_pc_c_12"
-                                android:textColor="#7F8EB8"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <Switch
-                            android:id="@+id/swBgService"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:checked="false" />
-                    </LinearLayout>
 
                     <Button
                         android:id="@+id/btnNotifPermission"
                         android:layout_width="match_parent"
                         android:layout_height="38dp"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:stateListAnimator="@null"
-                        android:text="@string/ui_allow_notifications_on_this_13"
+                        android:text="@string/btn_allow_notifs"
                         android:textAllCaps="false"
-                        android:textColor="#FFB84D"
+                        android:textColor="#F59E0B"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
                 </LinearLayout>
 
-                <!-- Card 2: Live Telemetry + Charging Watts/mAh + Charge Guard -->
-                <LinearLayout
-                    android:id="@+id/cardTelemetry"
+                <!-- Section Header: Phone Status 2x2 Grid -->
+                <TextView
+                    android:id="@+id/lblSecTelemetry"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
-                    android:orientation="vertical"
-                    android:padding="15dp">
+                    android:layout_marginLeft="4dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:letterSpacing="0.08"
+                    android:text="@string/sec_phone_health"
+                    android:textColor="#94A3B8"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/lblSecTelemetry"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.06"
-                        android:text="@string/ui_watts_battery_and_resources_14"
-                        android:textColor="#8D9BC2"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                <!-- 2x2 Grid Row 1: Battery + Temperature -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                    <!-- Battery % + Volts -->
+                    <!-- Battery Tile -->
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:id="@+id/tileBattery"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="11dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_marginRight="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:padding="14dp">
 
                         <TextView
                             android:id="@+id/tvBattery"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/ui_battery_15"
-                            android:textColor="#E6ECFF"
-                            android:textSize="14sp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/metric_battery_title"
+                            android:textColor="#94A3B8"
+                            android:textSize="11.5sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/tvBatteryPct"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
+                            android:layout_marginTop="4dp"
                             android:text="--%"
-                            android:textColor="#2EE59D"
-                            android:textSize="14sp"
+                            android:textColor="#10B981"
+                            android:textSize="24sp"
                             android:textStyle="bold" />
+
+                        <ProgressBar
+                            android:id="@+id/pbBattery"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="8dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/progress_green" />
+
+                        <TextView
+                            android:id="@+id/tvBatteryPower"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="-- W"
+                            android:textColor="#94A3B8"
+                            android:textSize="11sp" />
                     </LinearLayout>
 
+                    <!-- Temperature Tile -->
+                    <LinearLayout
+                        android:id="@+id/tileTemp"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginLeft="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:id="@+id/tvTempLabel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/metric_temp_title"
+                            android:textColor="#94A3B8"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTempValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="--.- °C"
+                            android:textColor="#10B981"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <ProgressBar
+                            android:id="@+id/pbTemp"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="8dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/progress_amber" />
+
+                        <TextView
+                            android:id="@+id/tvThermalBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Normal"
+                            android:textColor="#10B981"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 2x2 Grid Row 2: RAM + Storage -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <!-- RAM Tile -->
+                    <LinearLayout
+                        android:id="@+id/tileRam"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/lblRamTitle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:paddingRight="4dp"
+                                android:text="@string/metric_ram_title"
+                                android:textColor="#94A3B8"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <Button
+                                android:id="@+id/btnQuickFreeRam"
+                                android:layout_width="wrap_content"
+                                android:layout_height="28dp"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:minHeight="0dp"
+                                android:minWidth="0dp"
+                                android:paddingLeft="8dp"
+                                android:paddingTop="0dp"
+                                android:paddingRight="8dp"
+                                android:paddingBottom="0dp"
+                                android:singleLine="true"
+                                android:stateListAnimator="@null"
+                                android:text="@string/btn_free_ram_short"
+                                android:textAllCaps="false"
+                                android:textColor="#FFFFFF"
+                                android:textSize="10.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvRamPct"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="--%"
+                            android:textColor="#38BDF8"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+
+                        <ProgressBar
+                            android:id="@+id/pbRam"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="8dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/progress_blue" />
+
+                        <TextView
+                            android:id="@+id/tvRam"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/metric_loading"
+                            android:textColor="#94A3B8"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <!-- Storage Tile -->
+                    <LinearLayout
+                        android:id="@+id/tileStorage"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginLeft="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:id="@+id/lblStorageTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/metric_storage_title"
+                            android:textColor="#94A3B8"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvStoragePct"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="--%"
+                            android:textColor="#38BDF8"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+
+                        <ProgressBar
+                            android:id="@+id/pbStorage"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="8dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/progress_blue" />
+
+                        <TextView
+                            android:id="@+id/tvStorage"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/metric_loading"
+                            android:textColor="#94A3B8"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Battery Care & Smart Alerts Card -->
+                <LinearLayout
+                    android:id="@+id/cardCare"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
                     <TextView
-                        android:id="@+id/tvBatteryPower"
+                        android:id="@+id/lblSecCare"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        android:text="@string/ui_power_w_charge_mah_real_mah_16"
-                        android:textColor="#8D9BC2"
-                        android:textSize="12sp" />
+                        android:letterSpacing="0.08"
+                        android:text="@string/sec_smart_care"
+                        android:textColor="#94A3B8"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
-                    <ProgressBar
-                        android:id="@+id/pbBattery"
-                        style="?android:attr/progressBarStyleHorizontal"
+                    <TextView
+                        android:id="@+id/lblBatLimit"
                         android:layout_width="match_parent"
-                        android:layout_height="8dp"
-                        android:layout_marginTop="6dp"
-                        android:max="100"
-                        android:progressDrawable="@drawable/progress_green" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/lbl_charge_limit"
+                        android:textColor="#F8FAFC"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
 
-                    <!-- Charge Limit Guard Selector -->
+                    <TextView
+                        android:id="@+id/lblBatLimitSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/lbl_charge_limit_sub"
+                        android:textColor="#94A3B8"
+                        android:textSize="11.5sp" />
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
                         android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/lblBatLimit"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/ui_limit_alarm_17"
-                            android:textColor="#8D9BC2"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
 
                         <Button
                             android:id="@+id/btnLimOff"
-                            android:layout_width="wrap_content"
-                            android:layout_height="28dp"
-                            android:minWidth="46dp"
-                            android:paddingLeft="8dp"
-                            android:paddingRight="8dp"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginRight="6dp"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:minHeight="0dp"
+                            android:padding="0dp"
                             android:stateListAnimator="@null"
                             android:text="Off"
                             android:textAllCaps="false"
-                            android:textSize="11sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
 
                         <Button
                             android:id="@+id/btnLim80"
-                            android:layout_width="wrap_content"
-                            android:layout_height="28dp"
-                            android:layout_marginLeft="4dp"
-                            android:minWidth="46dp"
-                            android:paddingLeft="8dp"
-                            android:paddingRight="8dp"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginRight="6dp"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:minHeight="0dp"
+                            android:padding="0dp"
                             android:stateListAnimator="@null"
                             android:text="80%"
                             android:textAllCaps="false"
-                            android:textSize="11sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
 
                         <Button
                             android:id="@+id/btnLim90"
-                            android:layout_width="wrap_content"
-                            android:layout_height="28dp"
-                            android:layout_marginLeft="4dp"
-                            android:minWidth="46dp"
-                            android:paddingLeft="8dp"
-                            android:paddingRight="8dp"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginRight="6dp"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:minHeight="0dp"
+                            android:padding="0dp"
                             android:stateListAnimator="@null"
                             android:text="90%"
                             android:textAllCaps="false"
-                            android:textSize="11sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
 
                         <Button
                             android:id="@+id/btnLim100"
-                            android:layout_width="wrap_content"
-                            android:layout_height="28dp"
-                            android:layout_marginLeft="4dp"
-                            android:minWidth="50dp"
-                            android:paddingLeft="8dp"
-                            android:paddingRight="8dp"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:minHeight="0dp"
+                            android:padding="0dp"
                             android:stateListAnimator="@null"
                             android:text="100%"
                             android:textAllCaps="false"
-                            android:textSize="11sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Temperature + Overheat Guard -->
+                    <!-- Switch 1: Alerts -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingRight="10dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/lblAlertsTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lbl_pc_alerts"
+                                android:textColor="#F8FAFC"
+                                android:textSize="13.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/lblAlertsSub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/lbl_pc_alerts_sub"
+                                android:textColor="#94A3B8"
+                                android:textSize="11.5sp" />
+                        </LinearLayout>
+
+                        <Switch
+                            android:id="@+id/swAlerts"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <!-- Switch 2: Background Service -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -508,138 +749,47 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/tvTempLabel"
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/ui_temperature_c_18"
-                            android:textColor="#E6ECFF"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/tvThermalBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_pill_neutral"
-                            android:paddingLeft="8dp"
-                            android:paddingTop="2dp"
-                            android:paddingRight="8dp"
-                            android:paddingBottom="2dp"
-                            android:text="Normal"
-                            android:textColor="#2EE59D"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <ProgressBar
-                        android:id="@+id/pbTemp"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="8dp"
-                        android:layout_marginTop="6dp"
-                        android:max="55"
-                        android:progressDrawable="@drawable/progress_amber" />
-
-                    <!-- RAM + Inline Liberar RAM Button -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="13dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tvRam"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/ui_ram_free_mb_mb_19"
-                            android:textColor="#E6ECFF"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/tvRamPct"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginRight="8dp"
-                            android:fontFamily="monospace"
-                            android:text="--%"
-                            android:textColor="#6EA4FF"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                        <Button
-                            android:id="@+id/btnQuickFreeRam"
-                            android:layout_width="wrap_content"
-                            android:layout_height="28dp"
-                            android:minWidth="0dp"
-                            android:paddingLeft="10dp"
                             android:paddingRight="10dp"
-                            android:stateListAnimator="@null"
-                            android:text="@string/ui_free_ram_20"
-                            android:textAllCaps="false"
-                            android:textColor="#FFFFFF"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                            android:orientation="vertical">
 
-                    <ProgressBar
-                        android:id="@+id/pbRam"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="8dp"
-                        android:layout_marginTop="6dp"
-                        android:max="100"
-                        android:progressDrawable="@drawable/progress_blue" />
+                            <TextView
+                                android:id="@+id/lblBgMonitorTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/lbl_bg_monitor"
+                                android:textColor="#F8FAFC"
+                                android:textSize="13.5sp"
+                                android:textStyle="bold" />
 
-                    <!-- Storage -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="13dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                            <TextView
+                                android:id="@+id/lblBgMonitorSub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/lbl_bg_monitor_sub"
+                                android:textColor="#94A3B8"
+                                android:textSize="11.5sp" />
+                        </LinearLayout>
 
-                        <TextView
-                            android:id="@+id/tvStorage"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/ui_free_storage_gb_gb_21"
-                            android:textColor="#E6ECFF"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/tvStoragePct"
+                        <Switch
+                            android:id="@+id/swBgService"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="--%"
-                            android:textColor="#6EA4FF"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:layout_height="wrap_content" />
                     </LinearLayout>
-
-                    <ProgressBar
-                        android:id="@+id/pbStorage"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="8dp"
-                        android:layout_marginTop="6dp"
-                        android:max="100"
-                        android:progressDrawable="@drawable/progress_blue" />
                 </LinearLayout>
 
-                <!-- Session Charge & Thermal Circular History Card -->
+                <!-- Short Session History Card -->
                 <LinearLayout
                     android:id="@+id/cardHistory"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -652,9 +802,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:letterSpacing="0.06"
-                            android:text="@string/ui_short_carga_and_temperature_22"
-                            android:textColor="#8D9BC2"
+                            android:letterSpacing="0.08"
+                            android:text="@string/sec_session_history"
+                            android:textColor="#94A3B8"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -662,11 +812,15 @@
                             android:id="@+id/btnResetHistory"
                             android:layout_width="wrap_content"
                             android:layout_height="28dp"
-                            android:minWidth="68dp"
+                            android:gravity="center"
+                            android:minHeight="0dp"
+                            android:minWidth="0dp"
                             android:paddingLeft="10dp"
+                            android:paddingTop="0dp"
                             android:paddingRight="10dp"
+                            android:paddingBottom="0dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_restart_23"
+                            android:text="@string/btn_reset"
                             android:textAllCaps="false"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -677,26 +831,25 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:lineSpacingExtra="3dp"
-                        android:text="@string/ui_recording_thermal_and_charge_24"
-                        android:textColor="#E6ECFF"
-                        android:textSize="12.5sp" />
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/history_recording"
+                        android:textColor="#F8FAFC"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/tvHistorySparklines"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
+                        android:layout_marginTop="8dp"
                         android:fontFamily="monospace"
                         android:lineSpacingExtra="3dp"
-                        android:text="@string/ui_str_25_25"
-                        android:textColor="#2EE59D"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:text="@string/history_spark_placeholder"
+                        android:textColor="#10B981"
+                        android:textSize="12.5sp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ================= TAB 2: TRANSFERIR WI-FI DIRECTO (PC <-> MÓVIL) ================= -->
+            <!-- ================= TAB 1: TRANSFER / TRANSFERIR ================= -->
             <LinearLayout
                 android:id="@+id/tabTransferContainer"
                 android:layout_width="match_parent"
@@ -704,13 +857,11 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <!-- Card Transfer 1: Radar y Conexión Simple sin Desarrollador -->
+                <!-- Wi-Fi Direct Radar Card -->
                 <LinearLayout
                     android:id="@+id/cardTransferRadar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card_hero"
                     android:orientation="vertical"
                     android:padding="16dp">
 
@@ -721,14 +872,14 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            android:id="@+id/lblTransferRadarTitle"
+                            android:id="@+id/lblSecRadar"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:letterSpacing="0.06"
-                            android:text="@string/ui_simple_pc_mobile_connection_26"
-                            android:textColor="#7EE8FA"
-                            android:textSize="10.5sp"
+                            android:letterSpacing="0.08"
+                            android:text="@string/sec_wifi_radar"
+                            android:textColor="#94A3B8"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -742,8 +893,8 @@
                             android:paddingRight="9dp"
                             android:paddingBottom="3dp"
                             android:text="PIN ----"
-                            android:textColor="#F8FAFC"
-                            android:textSize="11sp"
+                            android:textColor="#38BDF8"
+                            android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -753,14 +904,21 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_pill_waiting"
-                        android:paddingLeft="12dp"
+                        android:paddingLeft="11dp"
                         android:paddingTop="5dp"
-                        android:paddingRight="12dp"
+                        android:paddingRight="11dp"
                         android:paddingBottom="5dp"
-                        android:text="@string/ui_searching_for_pc_in_your_wi_27"
-                        android:textColor="#FFB84D"
+                        android:text="@string/transfer_searching"
+                        android:textColor="#F59E0B"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/transferPcListContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical" />
 
                     <TextView
                         android:id="@+id/tvTransferWebUrl"
@@ -768,17 +926,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:fontFamily="monospace"
-                        android:text="@string/ui_web_pc_mode_http_8765_28"
-                        android:textColor="#9AA8CE"
-                        android:textSize="12sp" />
-
-                    <!-- Discovered PCs Radar List -->
-                    <LinearLayout
-                        android:id="@+id/transferPcListContainer"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="vertical" />
+                        android:text="@string/transfer_web_placeholder"
+                        android:textColor="#94A3B8"
+                        android:textSize="11.5sp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -790,10 +940,11 @@
                             android:id="@+id/btnTransferScan"
                             android:layout_width="0dp"
                             android:layout_height="36dp"
-                            android:layout_marginRight="4dp"
+                            android:layout_marginRight="6dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_search_for_pc_29"
+                            android:text="@string/btn_scan_pc"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -802,11 +953,11 @@
                             android:id="@+id/btnTransferManualIp"
                             android:layout_width="0dp"
                             android:layout_height="36dp"
-                            android:layout_marginLeft="2dp"
-                            android:layout_marginRight="2dp"
+                            android:layout_marginRight="6dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="🔗 IP / PIN"
+                            android:text="@string/btn_manual_ip"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -815,33 +966,32 @@
                             android:id="@+id/btnTransferCopyWeb"
                             android:layout_width="0dp"
                             android:layout_height="36dp"
-                            android:layout_marginLeft="4dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="🌐 Web PC"
+                            android:text="@string/btn_copy_web"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Card Transfer 2: Botones Grandes Enviar / Recibir + Categorías -->
+                <!-- Send / Receive Hero Card -->
                 <LinearLayout
                     android:id="@+id/cardTransferActions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <TextView
-                        android:id="@+id/lblTransferActionsTitle"
+                        android:id="@+id/lblSecTransferActions"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.06"
-                        android:text="@string/ui_fast_wi_fi_direct_transfer_30"
-                        android:textColor="#8D9BC2"
+                        android:letterSpacing="0.08"
+                        android:text="@string/sec_fast_transfer"
+                        android:textColor="#94A3B8"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -858,8 +1008,9 @@
                             android:layout_marginRight="6dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_transfer_send"
+                            android:lineSpacingExtra="2dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_send_nphone_pc_31"
+                            android:text="@string/btn_send_files"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="14sp"
@@ -872,8 +1023,9 @@
                             android:layout_marginLeft="6dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_transfer_receive"
+                            android:lineSpacingExtra="2dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_receive_npc_phone_32"
+                            android:text="@string/btn_receive_files"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="14sp"
@@ -881,15 +1033,15 @@
                     </LinearLayout>
 
                     <TextView
-                        android:id="@+id/lblTransferCats"
+                        android:id="@+id/lblQuickCats"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="@string/ui_send_fast_by_category_33"
-                        android:textColor="#9AA8CE"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
+                        android:text="@string/lbl_quick_categories"
+                        android:textColor="#94A3B8"
+                        android:textSize="12sp" />
 
+                    <!-- Categories Row 1 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -900,10 +1052,11 @@
                             android:id="@+id/btnCatPhotos"
                             android:layout_width="0dp"
                             android:layout_height="40dp"
-                            android:layout_marginRight="4dp"
+                            android:layout_marginRight="6dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_photos_34"
+                            android:text="@string/cat_photos"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -912,11 +1065,11 @@
                             android:id="@+id/btnCatVideos"
                             android:layout_width="0dp"
                             android:layout_height="40dp"
-                            android:layout_marginLeft="2dp"
-                            android:layout_marginRight="2dp"
+                            android:layout_marginRight="6dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="🎬 Videos"
+                            android:text="@string/cat_videos"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -925,29 +1078,31 @@
                             android:id="@+id/btnCatAudio"
                             android:layout_width="0dp"
                             android:layout_height="40dp"
-                            android:layout_marginLeft="4dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_music_35"
+                            android:text="@string/cat_music"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
+                    <!-- Categories Row 2 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
+                        android:layout_marginTop="8dp"
                         android:orientation="horizontal">
 
                         <Button
                             android:id="@+id/btnCatApks"
                             android:layout_width="0dp"
                             android:layout_height="40dp"
-                            android:layout_marginRight="4dp"
+                            android:layout_marginRight="6dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="📦 Apps APK"
+                            android:text="@string/cat_apps"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -956,11 +1111,11 @@
                             android:id="@+id/btnCatDocs"
                             android:layout_width="0dp"
                             android:layout_height="40dp"
-                            android:layout_marginLeft="2dp"
-                            android:layout_marginRight="2dp"
+                            android:layout_marginRight="6dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="📄 Docs"
+                            android:text="@string/cat_docs"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -969,25 +1124,24 @@
                             android:id="@+id/btnCatAllFiles"
                             android:layout_width="0dp"
                             android:layout_height="40dp"
-                            android:layout_marginLeft="4dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_all_36"
+                            android:text="@string/cat_all"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Card Transfer 3: Progreso de Transferencia Activa -->
+                <!-- Active Transfer Progress Card -->
                 <LinearLayout
                     android:id="@+id/cardTransferActive"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical"
-                    android:padding="15dp"
+                    android:padding="16dp"
                     android:visibility="gone">
 
                     <LinearLayout
@@ -1002,9 +1156,9 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:ellipsize="middle"
-                            android:singleLine="true"
-                            android:text="@string/ui_sending_file_37"
-                            android:textColor="#F1F5FF"
+                            android:maxLines="1"
+                            android:text="@string/transfer_sending_placeholder"
+                            android:textColor="#F8FAFC"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
@@ -1012,9 +1166,10 @@
                             android:id="@+id/tvTransferActiveSpeed"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginLeft="8dp"
                             android:fontFamily="monospace"
                             android:text="0.0 MB/s"
-                            android:textColor="#2EE59D"
+                            android:textColor="#10B981"
                             android:textSize="12.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -1023,8 +1178,8 @@
                         android:id="@+id/pbTransferTransfer"
                         style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="10dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginTop="10dp"
                         android:max="100"
                         android:progress="0"
                         android:progressDrawable="@drawable/progress_green" />
@@ -1033,21 +1188,20 @@
                         android:id="@+id/tvTransferActiveSub"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
+                        android:layout_marginTop="6dp"
                         android:text="0 MB / 0 MB · 0%"
-                        android:textColor="#8D9BC2"
+                        android:textColor="#94A3B8"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
-                <!-- Card Transfer 4: Historial Bidireccional -->
+                <!-- Recent Transfers History Card -->
                 <LinearLayout
                     android:id="@+id/cardTransferHistory"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -1056,13 +1210,13 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            android:id="@+id/lblTransferHistoryTitle"
+                            android:id="@+id/lblSecTransferHist"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:letterSpacing="0.06"
-                            android:text="@string/ui_transfer_history_pc_phone_38"
-                            android:textColor="#8D9BC2"
+                            android:letterSpacing="0.08"
+                            android:text="@string/sec_transfer_history"
+                            android:textColor="#94A3B8"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -1070,12 +1224,15 @@
                             android:id="@+id/btnTransferClearHistory"
                             android:layout_width="wrap_content"
                             android:layout_height="28dp"
+                            android:gravity="center"
                             android:minHeight="0dp"
                             android:minWidth="0dp"
                             android:paddingLeft="10dp"
+                            android:paddingTop="0dp"
                             android:paddingRight="10dp"
+                            android:paddingBottom="0dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_clear_39"
+                            android:text="@string/btn_clear"
                             android:textAllCaps="false"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -1090,7 +1247,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ================= TAB 3: HARDWARE Y CPU EN VIVO ================= -->
+            <!-- ================= TAB 2: DEVICE / EQUIPO ================= -->
             <LinearLayout
                 android:id="@+id/tabHardwareContainer"
                 android:layout_width="match_parent"
@@ -1098,23 +1255,21 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <!-- CPU & SoC Card -->
+                <!-- CPU Card -->
                 <LinearLayout
                     android:id="@+id/cardHwCpu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <TextView
                         android:id="@+id/lblHwCpuTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.06"
-                        android:text="@string/ui_realtime_cpu_soc_processor_40"
-                        android:textColor="#8D9BC2"
+                        android:letterSpacing="0.08"
+                        android:text="@string/sec_cpu"
+                        android:textColor="#94A3B8"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -1122,9 +1277,9 @@
                         android:id="@+id/tvHwSocName"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="--"
-                        android:textColor="#E6ECFF"
+                        android:layout_marginTop="6dp"
+                        android:text="SoC"
+                        android:textColor="#F8FAFC"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -1133,40 +1288,39 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:lineSpacingExtra="3dp"
-                        android:text="--"
-                        android:textColor="#8D9BC2"
-                        android:textSize="12.5sp" />
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/cpu_loading"
+                        android:textColor="#94A3B8"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/tvHwCpuCoresLive"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:fontFamily="monospace"
-                        android:lineSpacingExtra="4dp"
-                        android:text="@string/ui_reading_frequencies_per_core_41"
-                        android:textColor="#2EE59D"
+                        android:lineSpacingExtra="3dp"
+                        android:text="--"
+                        android:textColor="#10B981"
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- Screen, Battery & System Card -->
+                <!-- Specs Card -->
                 <LinearLayout
                     android:id="@+id/cardHwDisplay"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <TextView
                         android:id="@+id/lblHwSysTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.06"
-                        android:text="@string/ui_screen_physical_battery_and_42"
-                        android:textColor="#8D9BC2"
+                        android:letterSpacing="0.08"
+                        android:text="@string/sec_specs"
+                        android:textColor="#94A3B8"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -1176,28 +1330,27 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:lineSpacingExtra="4dp"
-                        android:text="@string/ui_loading_specifications_43"
-                        android:textColor="#E6ECFF"
+                        android:text="@string/specs_loading"
+                        android:textColor="#F8FAFC"
                         android:textSize="12.5sp" />
                 </LinearLayout>
 
-                <!-- Sensors & Copy Specs Card -->
+                <!-- Sensors Card -->
                 <LinearLayout
                     android:id="@+id/cardHwSensors"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <TextView
                         android:id="@+id/lblHwSensorsTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.06"
-                        android:text="@string/ui_sensors_and_physical_capabil_44"
-                        android:textColor="#8D9BC2"
+                        android:letterSpacing="0.08"
+                        android:text="@string/sec_sensors"
+                        android:textColor="#94A3B8"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -1206,9 +1359,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:lineSpacingExtra="4dp"
-                        android:text="@string/ui_analyzing_sensors_45"
-                        android:textColor="#E6ECFF"
+                        android:lineSpacingExtra="3dp"
+                        android:text="@string/sensors_loading"
+                        android:textColor="#F8FAFC"
                         android:textSize="12.5sp" />
 
                     <Button
@@ -1217,7 +1370,7 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="12dp"
                         android:stateListAnimator="@null"
-                        android:text="@string/ui_copy_technical_sheet_46"
+                        android:text="@string/btn_copy_specs"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp"
@@ -1225,7 +1378,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ================= TAB 3: RED, PING Y HERRAMIENTAS ================= -->
+            <!-- ================= TAB 3: TOOLS / AJUSTES ================= -->
             <LinearLayout
                 android:id="@+id/tabToolsContainer"
                 android:layout_width="match_parent"
@@ -1233,23 +1386,21 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <!-- PC Clipboard & Instant URL Receiver Card -->
+                <!-- Clipboard & Links Card -->
                 <LinearLayout
                     android:id="@+id/cardClipboardPc"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <TextView
                         android:id="@+id/lblClipPcTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.06"
-                        android:text="@string/ui_portapapeles_and_links_from_47"
-                        android:textColor="#8D9BC2"
+                        android:letterSpacing="0.08"
+                        android:text="@string/sec_pc_clipboard"
+                        android:textColor="#94A3B8"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -1257,44 +1408,44 @@
                         android:id="@+id/boxLastClip"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="9dp"
-                        android:background="@drawable/bg_ip_box"
+                        android:layout_marginTop="10dp"
                         android:orientation="vertical"
-                        android:padding="10dp">
+                        android:padding="12dp">
 
                         <TextView
                             android:id="@+id/tvLastClipMeta"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/ui_no_recent_sends_from_monitor_48"
-                            android:textColor="#8D9BC2"
-                            android:textSize="11sp" />
+                            android:text="@string/clip_empty_title"
+                            android:textColor="#94A3B8"
+                            android:textSize="11.5sp" />
 
                         <TextView
                             android:id="@+id/tvLastClipContent"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="3"
-                            android:text="@string/ui_send_text_or_urls_from_the_p_49"
-                            android:textColor="#E6ECFF"
+                            android:lineSpacingExtra="2dp"
+                            android:text="@string/clip_empty_sub"
+                            android:textColor="#F8FAFC"
                             android:textSize="12.5sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="9dp"
+                        android:layout_marginTop="10dp"
                         android:orientation="horizontal">
 
                         <Button
                             android:id="@+id/btnCopyLastClip"
                             android:layout_width="0dp"
                             android:layout_height="38dp"
+                            android:layout_marginRight="6dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_copy_received_50"
+                            android:text="@string/btn_copy_clip"
                             android:textAllCaps="false"
                             android:textSize="12.5sp"
                             android:textStyle="bold" />
@@ -1303,10 +1454,11 @@
                             android:id="@+id/btnOpenLastUrl"
                             android:layout_width="0dp"
                             android:layout_height="38dp"
-                            android:layout_marginLeft="8dp"
+                            android:layout_marginLeft="6dp"
                             android:layout_weight="1"
+                            android:minHeight="0dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_open_link_51"
+                            android:text="@string/btn_open_link"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="12.5sp"
@@ -1316,7 +1468,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -1325,9 +1477,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/ui_notification_on_receiving_te_52"
-                            android:textColor="#E6ECFF"
-                            android:textSize="12.5sp" />
+                            android:text="@string/lbl_clip_notify"
+                            android:textColor="#F8FAFC"
+                            android:textSize="13sp" />
 
                         <Switch
                             android:id="@+id/swClipNotify"
@@ -1338,7 +1490,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -1347,9 +1499,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/ui_open_received_urls_instantly_53"
-                            android:textColor="#E6ECFF"
-                            android:textSize="12.5sp" />
+                            android:text="@string/lbl_clip_auto_open"
+                            android:textColor="#F8FAFC"
+                            android:textSize="13sp" />
 
                         <Switch
                             android:id="@+id/swClipAutoOpen"
@@ -1358,23 +1510,22 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Network Speed + Wi-Fi Signal + Ping Card -->
+                <!-- Network & Ping Card -->
                 <LinearLayout
                     android:id="@+id/cardNetwork"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <TextView
                         android:id="@+id/lblNetTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.06"
-                        android:text="@string/ui_network_and_latency_monitor_54"
-                        android:textColor="#8D9BC2"
+                        android:letterSpacing="0.08"
+                        android:text="@string/sec_network"
+                        android:textColor="#94A3B8"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -1382,27 +1533,26 @@
                         android:id="@+id/tvNetSpeedLive"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
                         android:fontFamily="monospace"
-                        android:text="↓ 0.0 KB/s   ·   ↑ 0.0 KB/s"
-                        android:textColor="#2EE59D"
-                        android:textSize="16sp"
+                        android:text="↓ 0 KB/s   ↑ 0 KB/s"
+                        android:textColor="#10B981"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvWifiDetails"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:lineSpacingExtra="3dp"
-                        android:text="@string/ui_wi_fi_signal_55"
-                        android:textColor="#8D9BC2"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/wifi_signal_placeholder"
+                        android:textColor="#94A3B8"
                         android:textSize="12sp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="10dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -1410,11 +1560,12 @@
                             android:id="@+id/etPingHost"
                             android:layout_width="0dp"
                             android:layout_height="40dp"
+                            android:layout_marginRight="8dp"
                             android:layout_weight="1"
-                            android:hint="@string/ui_router_ip_or_pc_e_g_192_168_56"
+                            android:hint="@string/hint_ping_host"
                             android:inputType="textUri"
-                            android:paddingLeft="10dp"
-                            android:paddingRight="10dp"
+                            android:paddingLeft="12dp"
+                            android:paddingRight="12dp"
                             android:singleLine="true"
                             android:textSize="13sp" />
 
@@ -1422,11 +1573,11 @@
                             android:id="@+id/btnRunPing"
                             android:layout_width="wrap_content"
                             android:layout_height="40dp"
-                            android:layout_marginLeft="6dp"
+                            android:minHeight="0dp"
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
                             android:stateListAnimator="@null"
-                            android:text="@string/ui_test_ping_57"
+                            android:text="@string/btn_test_ping"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="12.5sp"
@@ -1438,29 +1589,28 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:lineSpacingExtra="3dp"
-                        android:text="@string/ui_check_latency_to_your_router_58"
-                        android:textColor="#8D9BC2"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/ping_help"
+                        android:textColor="#94A3B8"
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- Local Optimizer + Quick Shortcuts Card -->
+                <!-- Quick Actions & Settings Card -->
                 <LinearLayout
                     android:id="@+id/cardActions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_card"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical"
-                    android:padding="15dp">
+                    android:padding="16dp">
 
                     <TextView
                         android:id="@+id/lblToolsTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.06"
-                        android:text="@string/ui_local_optimization_and_fast_59"
-                        android:textColor="#8D9BC2"
+                        android:letterSpacing="0.08"
+                        android:text="@string/sec_quick_actions"
+                        android:textColor="#94A3B8"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -1470,7 +1620,7 @@
                         android:layout_height="44dp"
                         android:layout_marginTop="10dp"
                         android:stateListAnimator="@null"
-                        android:text="@string/ui_free_background_processes_ra_60"
+                        android:text="@string/btn_free_ram_full"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="13.5sp"
@@ -1481,8 +1631,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="@string/ui_safe_mode_closes_only_inacti_61"
-                        android:textColor="#8D9BC2"
+                        android:text="@string/ram_safe_note"
+                        android:textColor="#94A3B8"
                         android:textSize="11.5sp" />
 
                     <Button
@@ -1491,7 +1641,29 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="12dp"
                         android:stateListAnimator="@null"
-                        android:text="@string/ui_open_downloads_files_receive_62"
+                        android:text="@string/btn_open_downloads"
+                        android:textAllCaps="false"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnOpenWifiSettings"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:layout_marginTop="8dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/btn_wifi_settings"
+                        android:textAllCaps="false"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnQuickGuide"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:layout_marginTop="8dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/btn_quick_guide"
                         android:textAllCaps="false"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -1502,21 +1674,10 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="8dp"
                         android:stateListAnimator="@null"
-                        android:text="@string/ui_developer_options_wi_fi_debu_63"
+                        android:text="@string/btn_dev_settings"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btnOpenWifiSettings"
-                        android:layout_width="match_parent"
-                        android:layout_height="42dp"
-                        android:layout_marginTop="8dp"
-                        android:stateListAnimator="@null"
-                        android:text="@string/ui_wi_fi_settings_64"
-                        android:textAllCaps="false"
-                        android:textSize="13sp"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -1524,33 +1685,37 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:lineSpacingExtra="3dp"
-                        android:text="@string/ui_tips_add_the_monitor_compa_e_65"
-                        android:textColor="#8D9BC2"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/tip_widget"
+                        android:textColor="#94A3B8"
                         android:textSize="11.5sp" />
+
+                    <TextView
+                        android:id="@+id/tvFooterVersion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:text="@string/footer_version"
+                        android:textColor="#64748B"
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
-
-            <!-- Footer -->
-            <TextView
-                android:id="@+id/tvFooterVersion"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="end"
-                android:text="@string/ui_beta_0_4_0_wi_fi_direct_rust_66"
-                android:textColor="#5D6B94"
-                android:textSize="11sp"
-                android:textStyle="bold" />
         </LinearLayout>
     </ScrollView>
 
-    <!-- Modern Docked Bottom Navigation Bar (4 Tabs) -->
+    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+    <View
+        android:id="@+id/bottomNavDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#1E293B" />
+
     <LinearLayout
         android:id="@+id/bottomNavContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#0F1629"
+        android:background="#0F172A"
         android:orientation="horizontal"
         android:paddingLeft="10dp"
         android:paddingTop="8dp"
@@ -1560,51 +1725,60 @@
         <Button
             android:id="@+id/btnTabPanel"
             android:layout_width="0dp"
-            android:layout_height="46dp"
-            android:layout_marginRight="4dp"
+            android:layout_height="52dp"
+            android:layout_marginRight="6dp"
             android:layout_weight="1"
+            android:lineSpacingExtra="1dp"
+            android:minHeight="0dp"
+            android:padding="4dp"
             android:stateListAnimator="@null"
-            android:text="@string/ui_dashboard_67"
+            android:text="@string/tab_home"
             android:textAllCaps="false"
-            android:textSize="11sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnTabTransfer"
             android:layout_width="0dp"
-            android:layout_height="46dp"
-            android:layout_marginLeft="2dp"
-            android:layout_marginRight="2dp"
+            android:layout_height="52dp"
+            android:layout_marginRight="6dp"
             android:layout_weight="1"
+            android:lineSpacingExtra="1dp"
+            android:minHeight="0dp"
+            android:padding="4dp"
             android:stateListAnimator="@null"
-            android:text="@string/ui_transfer_68"
+            android:text="@string/tab_transfer"
             android:textAllCaps="false"
-            android:textSize="11sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnTabHardware"
             android:layout_width="0dp"
-            android:layout_height="46dp"
-            android:layout_marginLeft="2dp"
-            android:layout_marginRight="2dp"
+            android:layout_height="52dp"
+            android:layout_marginRight="6dp"
             android:layout_weight="1"
+            android:lineSpacingExtra="1dp"
+            android:minHeight="0dp"
+            android:padding="4dp"
             android:stateListAnimator="@null"
-            android:text="@string/ui_hardware_69"
+            android:text="@string/tab_device"
             android:textAllCaps="false"
-            android:textSize="11sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnTabTools"
             android:layout_width="0dp"
-            android:layout_height="46dp"
-            android:layout_marginLeft="4dp"
+            android:layout_height="52dp"
             android:layout_weight="1"
+            android:lineSpacingExtra="1dp"
+            android:minHeight="0dp"
+            android:padding="4dp"
             android:stateListAnimator="@null"
-            android:text="@string/ui_tools_70"
+            android:text="@string/tab_tools"
             android:textAllCaps="false"
-            android:textSize="11sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

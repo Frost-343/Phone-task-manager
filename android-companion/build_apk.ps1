@@ -195,6 +195,12 @@ if ($LASTEXITCODE -ne 0) { throw "Error firmando APK" }
 & $ApkSigner verify $FinalApk
 if ($LASTEXITCODE -ne 0) { throw "Error verificando firma del APK" }
 
+$ReleasesDir = Join-Path (Split-Path -Parent $ProjectDir) "releases"
+New-Item -ItemType Directory -Path $ReleasesDir -Force | Out-Null
+$ReleaseApk = Join-Path $ReleasesDir "MonitorCompanero_Beta_0.5.0.apk"
+Copy-Item $FinalApk $ReleaseApk -Force
+
 Write-Host ""
 Write-Host "APK compilado exitosamente: $FinalApk" -ForegroundColor Green
+Write-Host "Copia en releases: $ReleaseApk" -ForegroundColor Green
 Get-Item $FinalApk | Select-Object Name, Length, LastWriteTime

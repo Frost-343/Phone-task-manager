@@ -133,8 +133,9 @@ public final class CompanionLanServer {
     private void startHttpServerThread() {
         Thread t = new Thread(() -> {
             try {
-                serverSocket = new ServerSocket(TransferStore.PHONE_HTTP_PORT);
+                serverSocket = new ServerSocket();
                 serverSocket.setReuseAddress(true);
+                serverSocket.bind(new java.net.InetSocketAddress(TransferStore.PHONE_HTTP_PORT));
                 TransferStore.setServerRunning(true);
                 TransferStore.notifyStateChanged(appCtx);
                 while (running.get()) {
@@ -602,9 +603,10 @@ public final class CompanionLanServer {
     private void startUdpDiscoveryThreads() {
         Thread listener = new Thread(() -> {
             try {
-                udpSocket = new DatagramSocket(TransferStore.DISCOVERY_UDP_PORT);
+                udpSocket = new DatagramSocket(null);
                 udpSocket.setReuseAddress(true);
                 udpSocket.setBroadcast(true);
+                udpSocket.bind(new java.net.InetSocketAddress(TransferStore.DISCOVERY_UDP_PORT));
                 byte[] buf = new byte[1024];
                 while (running.get()) {
                     try {
@@ -753,12 +755,12 @@ public final class CompanionLanServer {
                     if (resolvedName.isEmpty()) resolvedName = (pcName != null && !pcName.isEmpty()) ? pcName : ("PC (" + ip + ")");
                     TransferStore.setPairedPc(appCtx, resolvedName, ip, port, pcPin);
                     MonitorAppWidget.updateAllWidgets(appCtx);
-                    postPairCallback(cb, true, I18n.tr("Connected to", "Conectado a ") + resolvedName + I18n.tr(" (Wi-Fi Direct)", " (Wi-Fi Directo)"));
+                    postPairCallback(cb, true, I18n.tr("Connected to ", "Conectado a ") + resolvedName + I18n.tr(" (Wi-Fi Direct)", " (Wi-Fi Directo)"));
                 } else {
-                    postPairCallback(cb, false, I18n.tr("PC responded HTTP", "PC respondió HTTP ") + code);
+                    postPairCallback(cb, false, I18n.tr("PC responded HTTP ", "PC respondió HTTP ") + code);
                 }
             } catch (Exception e) {
-                postPairCallback(cb, false, I18n.tr("Could not connect to", "No se pudo conectar a ") + ip + ":" + port + " (" + e.getMessage() + ")");
+                postPairCallback(cb, false, I18n.tr("Could not connect to ", "No se pudo conectar a ") + ip + ":" + port + " (" + e.getMessage() + ")");
             } finally {
                 if (conn != null) conn.disconnect();
             }
@@ -780,7 +782,7 @@ public final class CompanionLanServer {
                     pcPort = first.port;
                     TransferStore.setPairedPc(appCtx, first.name, first.ip, first.port, first.pin);
                 } else {
-                    TransferStore.addHistory(appCtx, "TX", copy.size() + I18n.tr("files", " archivo(s)"), 0, 0.0, "", "", false, I18n.tr("Connect to PC first", "Conecta primero con la PC"));
+                    TransferStore.addHistory(appCtx, "TX", copy.size() + I18n.tr(" file(s)", " archivo(s)"), 0, 0.0, "", "", false, I18n.tr("Connect to PC first", "Conecta primero con la PC"));
                     return;
                 }
             }
@@ -937,7 +939,7 @@ public final class CompanionLanServer {
                 + "\"ip\":\"" + escJson(ip) + "\","
                 + "\"port\":" + TransferStore.PHONE_HTTP_PORT + ","
                 + "\"pin\":\"" + escJson(TransferStore.getOrCreatePin(appCtx)) + "\","
-                + I18n.tr("\"version\": \"0.4.0-beta\"", "\"version\":\"0.4.0-beta\"")
+                + "\"version\":\"0.5.0-beta\""
                 + "}";
     }
 
@@ -947,7 +949,7 @@ public final class CompanionLanServer {
         float tempC = 0f;
         int voltageMv = 0;
         boolean charging = false;
-        String chargeStatus = I18n.tr("Downloading", "Descargando");
+        String chargeStatus = I18n.tr("Discharging", "Descargando");
         if (bat != null) {
             int l = bat.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
             int s = bat.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
@@ -955,9 +957,11 @@ public final class CompanionLanServer {
             tempC = bat.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0f;
             voltageMv = bat.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
             int st = bat.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-            charging = (st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL);
-            if (st == BatteryManager.BATTERY_STATUS_FULL) chargeStatus = I18n.tr("Complete", "Completa");
-            else if (st == BatteryManager.BATTERY_STATUS_CHARGING) chargeStatus = I18n.tr("Loading", "Cargando");
+            int plugged = bat.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+            charging = (st == BatteryManager.BATTERY_STATUS_CHARGING
+                    || (st == BatteryManager.BATTERY_STATUS_FULL && plugged != 0));
+            if (st == BatteryManager.BATTERY_STATUS_FULL) chargeStatus = I18n.tr("Full", "Completa");
+            else if (st == BatteryManager.BATTERY_STATUS_CHARGING) chargeStatus = I18n.tr("Charging", "Cargando");
         }
         double currentMa = 0.0;
         double watts = 0.0;

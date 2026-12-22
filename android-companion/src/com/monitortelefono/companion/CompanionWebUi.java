@@ -9,7 +9,7 @@ public final class CompanionWebUi {
         String safeIp = escHtml(ip == null ? "0.0.0.0" : ip);
         String safePin = escHtml(pin == null ? "0000" : pin);
         return "<!DOCTYPE html>\n"
-                + "<html lang=\"es\">\n"
+                + (I18n.isSpanish() ? "<html lang=\"es\">\n" : "<html lang=\"en\">\n")
                 + "<head>\n"
                 + "<meta charset=\"UTF-8\">\n"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
@@ -134,7 +134,7 @@ public final class CompanionWebUi {
                 + I18n.tr("    if(!arr.length){el.innerHTML='<div class=\"sub\">No shared files yet.</div>';return}\n", "    if(!arr.length){el.innerHTML='<div class=\"sub\">Aún no hay archivos compartidos.</div>';return}\n")
                 + "    arr.forEach(it=>{\n"
                 + "      const d=document.createElement('div');d.className='item';\n"
-                + "      d.innerHTML='<div class=\"meta\"><div class=\"name\">'+it.name.replace(/</g,'&lt;')+'</div><div class=\"sz\">'+it.category+' · '+fmtSz(it.size)+'</div></div><a class=\"dl\" href=\"/api/download?id='+encodeURIComponent(it.id)+'\">↓ Bajar</a>';\n"
+                + "      d.innerHTML='<div class=\"meta\"><div class=\"name\">'+it.name.replace(/</g,'&lt;')+'</div><div class=\"sz\">'+it.category+' · '+fmtSz(it.size)+'</div></div><a class=\"dl\" href=\"/api/download?id='+encodeURIComponent(it.id)+'\">" + I18n.tr("↓ Download", "↓ Bajar") + "</a>';\n"
                 + "      el.appendChild(d);\n"
                 + "    });\n"
                 + "  }catch(e){}\n"

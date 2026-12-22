@@ -180,7 +180,9 @@ public class MonitorForegroundService extends Service {
             tempC = bat.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0f;
             voltageMv = bat.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 4000);
             int st = bat.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-            charging = (st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL);
+            int plugged = bat.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+            charging = (st == BatteryManager.BATTERY_STATUS_CHARGING
+                    || (st == BatteryManager.BATTERY_STATUS_FULL && plugged != 0));
         }
 
         long curRaw = 0L;
@@ -210,7 +212,7 @@ public class MonitorForegroundService extends Service {
         String ipPart = ip.isEmpty() ? I18n.tr("No Wi-Fi", "Sin Wi-Fi") : ip;
         String summary = String.format(
                 Locale.getDefault(),
-                "🔋 %d%% (%s · %.1f °C) · RAM %d MB libres · %s",
+                I18n.tr("🔋 %d%% (%s · %.1f °C) · RAM %d MB free · %s", "🔋 %d%% (%s · %.1f °C) · RAM %d MB libres · %s"),
                 pct,
                 wattsTxt,
                 tempC,
@@ -233,7 +235,10 @@ public class MonitorForegroundService extends Service {
                     NOTIF_ID_BAT_ALERT,
                     CHANNEL_BATTERY_GUARD,
                     I18n.tr("Battery limit reached (", "Límite de carga alcanzado (") + pct + "%)",
-                    I18n.tr("Your battery reached the configured target of ", "Tu batería llegó al objetivo configurado de ") + targetPct + "%. Puedes desconectar el cargador.",
+                    I18n.tr(
+                            "Your battery reached your target of " + targetPct + "%. You can unplug the charger.",
+                            "Tu batería llegó al objetivo configurado de " + targetPct + "%. Puedes desconectar el cargador."
+                    ),
                     "#2EE59D"
             );
         }
