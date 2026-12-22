@@ -83,7 +83,10 @@ public class MonitorAppWidget extends AppWidgetProvider {
         );
         views.setOnClickPendingIntent(R.id.btnWidgetRefresh, piRefresh);
 
-        // 2. Wi-Fi IP + ADB state
+        // 2. Concise header title (never truncates)
+        views.setTextViewText(R.id.tvWidgetTitle, "Phone Monitor");
+
+        // 3. Wi-Fi IP + ADB state
         String ip = MonitorForegroundService.getWifiIpv4();
         boolean hasWifi = !ip.isEmpty();
         views.setTextViewText(R.id.tvWidgetIp, hasWifi ? ip : I18n.tr("No Wi-Fi", "Sin Wi-Fi"));
@@ -91,9 +94,9 @@ public class MonitorAppWidget extends AppWidgetProvider {
 
         int adb = Settings.Global.getInt(context.getContentResolver(), Settings.Global.ADB_ENABLED, 0);
         views.setTextViewText(R.id.tvWidgetAdb, adb == 1 ? I18n.tr("ADB Active", "ADB Activo") : "ADB Off");
-        views.setTextColor(R.id.tvWidgetAdb, Color.parseColor(adb == 1 ? "#3898EC" : "#8D9BC2"));
+        views.setTextColor(R.id.tvWidgetAdb, Color.parseColor(adb == 1 ? "#38BDF8" : "#64748B"));
 
-        // 3. PC Link state (Wi-Fi Direct or ADB)
+        // 4. PC Link state (Wi-Fi Direct or ADB)
         SharedPreferences prefs = context.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE);
         long lastHb = prefs.getLong("last_hb_ms", 0L);
         String pcName = prefs.getString("last_pc_name", "PC");
@@ -107,14 +110,14 @@ public class MonitorAppWidget extends AppWidgetProvider {
                 shortPc = shortPc.substring(0, 12);
             }
             views.setTextViewText(R.id.tvWidgetLinkBadge, "● " + shortPc);
-            views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#10B981"));
+            views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#2EE59D"));
             views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_connected);
         } else if (hasWifi) {
             views.setTextViewText(R.id.tvWidgetLinkBadge, I18n.tr("● Wi-Fi Ready", "● Wi-Fi Listo"));
             views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#38BDF8"));
-            views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_waiting);
+            views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_wifi_ready);
         } else if (adb == 1) {
-            views.setTextViewText(R.id.tvWidgetLinkBadge, I18n.tr("● ADB ready", "● ADB listo"));
+            views.setTextViewText(R.id.tvWidgetLinkBadge, I18n.tr("● ADB Ready", "● ADB Listo"));
             views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#FBBF24"));
             views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_waiting);
         } else {
@@ -123,7 +126,7 @@ public class MonitorAppWidget extends AppWidgetProvider {
             views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_neutral);
         }
 
-        // 4. Battery %, Watts, and Temperature
+        // 5. Battery %, Watts, and Temperature
         int pct = 0;
         float tempC = 0.0f;
         int voltageMv = 4000;
@@ -154,20 +157,37 @@ public class MonitorAppWidget extends AppWidgetProvider {
                 curRaw, voltageMv, charging, counterUah, pct, 0
         ).split("\\|", -1);
         String wattsTxt = pParts.length > 0 ? pParts[0] : "0.0 W";
+        String cleanWatts = wattsTxt.replace("⚡", "").trim();
+        if (cleanWatts.isEmpty()) {
+            cleanWatts = "0.0 W";
+        }
 
-        String batSummary = String.format(
-                Locale.getDefault(),
-                "%s %d%% · %s",
-                charging ? "⚡" : "🔋",
-                pct,
-                wattsTxt
-        );
-        views.setTextViewText(R.id.tvWidgetBattery, batSummary);
+        // Battery tile
+        views.setTextViewText(R.id.tvWidgetBatteryLabel, I18n.tr("BATTERY", "BATERÍA"));
+        views.setTextViewText(R.id.tvWidgetWatts, (charging ? "⚡ " : "") + cleanWatts);
+        views.setTextColor(R.id.tvWidgetWatts, Color.parseColor(charging ? "#FBBF24" : "#94A3B8"));
 
-        views.setTextViewText(R.id.tvWidgetTemp, String.format(Locale.getDefault(), "🌡 %.1f °C", tempC));
+        views.setTextViewText(R.id.tvWidgetBattery, String.format(Locale.getDefault(), "%d%%", pct));
+        String batColor = charging ? "#2EE59D" : (pct <= 15 ? "#FF5C7C" : (pct <= 30 ? "#FFB84D" : "#F8FAFC"));
+        views.setTextColor(R.id.tvWidgetBattery, Color.parseColor(batColor));
+        views.setProgressBar(R.id.pbWidgetBattery, 100, Math.max(0, Math.min(100, pct)), false);
+
+        // Thermal tile
+        views.setTextViewText(R.id.tvWidgetTempLabel, "TEMP");
         int thermal = NativeCore.safeEvaluateThermalState(tempC);
         String tempColor = thermal >= 2 ? "#FF5C7C" : (thermal == 1 ? "#FFB84D" : "#2EE59D");
+        String tempStatus = thermal >= 2
+                ? I18n.tr("Hot", "Caliente")
+                : (thermal == 1 ? I18n.tr("Warm", "Tibio") : I18n.tr("Cool", "Óptima"));
+
+        views.setTextViewText(R.id.tvWidgetTempStatus, tempStatus);
+        views.setTextColor(R.id.tvWidgetTempStatus, Color.parseColor(tempColor));
+
+        views.setTextViewText(R.id.tvWidgetTemp, String.format(Locale.getDefault(), "%.1f °C", tempC));
         views.setTextColor(R.id.tvWidgetTemp, Color.parseColor(tempColor));
+
+        int tempProgress = Math.max(0, Math.min(100, Math.round(((tempC - 20.0f) / 30.0f) * 100.0f)));
+        views.setProgressBar(R.id.pbWidgetTemp, 100, tempProgress, false);
 
         return views;
     }

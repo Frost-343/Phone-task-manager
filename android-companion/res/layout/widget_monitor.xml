@@ -4,24 +4,36 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget"
-    android:gravity="center_vertical"
     android:orientation="vertical"
     android:padding="12dp">
 
+    <!-- Header row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/widgetIconBadge"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:padding="5dp"
+            android:background="@drawable/bg_widget_icon_badge"
+            android:src="@drawable/ic_stat_monitor"
+            android:tint="#38BDF8"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/app_name" />
 
         <TextView
             android:id="@+id/tvWidgetTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
+            android:layout_marginLeft="8dp"
+            android:layout_marginRight="6dp"
             android:maxLines="1"
-            android:text="@string/app_name"
+            android:ellipsize="end"
+            android:text="Phone Monitor"
             android:textColor="#F8FAFC"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -30,65 +42,62 @@
             android:id="@+id/tvWidgetLinkBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_waiting"
-            android:ellipsize="end"
+            android:background="@drawable/bg_pill_wifi_ready"
             android:maxLines="1"
-            android:paddingLeft="8dp"
-            android:paddingTop="2dp"
-            android:paddingRight="8dp"
-            android:paddingBottom="2dp"
+            android:ellipsize="end"
+            android:paddingLeft="9dp"
+            android:paddingRight="9dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
             android:text="@string/widget_waiting"
-            android:textColor="#FBBF24"
-            android:textSize="11sp"
+            android:textColor="#38BDF8"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
 
-        <TextView
+        <ImageView
             android:id="@+id/btnWidgetRefresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:layout_marginLeft="6dp"
-            android:background="@drawable/bg_pill_neutral"
-            android:paddingLeft="9dp"
-            android:paddingTop="2dp"
-            android:paddingRight="9dp"
-            android:paddingBottom="2dp"
-            android:text="↻"
-            android:textColor="#E2E8F0"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
+            android:padding="6dp"
+            android:background="@drawable/bg_widget_refresh_btn"
+            android:src="@drawable/ic_widget_refresh"
+            android:scaleType="fitCenter"
+            android:contentDescription="Refresh" />
     </LinearLayout>
 
+    <!-- Network strip -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:background="@drawable/bg_ip_box"
+        android:background="@drawable/bg_widget_tile"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
         android:paddingLeft="10dp"
-        android:paddingTop="7dp"
         android:paddingRight="10dp"
+        android:paddingTop="7dp"
         android:paddingBottom="7dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Wi-Fi:"
-            android:textColor="#94A3B8"
-            android:textSize="11.5sp" />
+            android:text="LAN"
+            android:textColor="#7C92B8"
+            android:textSize="10sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvWidgetIp"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
             android:layout_weight="1"
+            android:layout_marginLeft="7dp"
+            android:maxLines="1"
             android:ellipsize="end"
             android:fontFamily="monospace"
-            android:maxLines="1"
             android:text="@string/widget_no_wifi"
-            android:textColor="#10B981"
-            android:textSize="13.5sp"
+            android:textColor="#2EE59D"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
@@ -96,38 +105,144 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:text="Wi-Fi OK"
+            android:text="ADB Off"
             android:textColor="#94A3B8"
-            android:textSize="11sp"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Telemetry 2-column row -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:baselineAligned="false">
 
-        <TextView
-            android:id="@+id/tvWidgetBattery"
+        <!-- Left Tile -->
+        <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="🔋 --% · 0.0 W"
-            android:textColor="#E2E8F0"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
+            android:layout_marginRight="4dp"
+            android:background="@drawable/bg_widget_tile"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
 
-        <TextView
-            android:id="@+id/tvWidgetTemp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🌡 --.- °C"
-            android:textColor="#10B981"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/tvWidgetBatteryLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="BATTERY"
+                    android:textColor="#7C92B8"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold"
+                    android:maxLines="1" />
+
+                <TextView
+                    android:id="@+id/tvWidgetWatts"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0.0 W"
+                    android:textColor="#FBBF24"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:maxLines="1" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvWidgetBattery"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="--%"
+                android:textColor="#F8FAFC"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:maxLines="1" />
+
+            <ProgressBar
+                android:id="@+id/pbWidgetBattery"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="6dp"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/progress_green" />
+        </LinearLayout>
+
+        <!-- Right Tile -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginLeft="4dp"
+            android:background="@drawable/bg_widget_tile"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/tvWidgetTempLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="TEMP"
+                    android:textColor="#7C92B8"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold"
+                    android:maxLines="1" />
+
+                <TextView
+                    android:id="@+id/tvWidgetTempStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Normal"
+                    android:textColor="#2EE59D"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:maxLines="1" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvWidgetTemp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="--.- °C"
+                android:textColor="#2EE59D"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:maxLines="1" />
+
+            <ProgressBar
+                android:id="@+id/pbWidgetTemp"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="6dp"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/progress_widget_temp" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>
