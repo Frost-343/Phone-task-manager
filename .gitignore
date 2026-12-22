@@ -1,0 +1,68 @@
+# ==============================================================================
+# MonitorTelefono — .gitignore para GitHub
+# ==============================================================================
+
+# Artefactos de compilación Rust
+**/target/
+version_nativa_rust/dist/
+
+# Artefactos de compilación Android
+android-companion/build/
+android-companion/dist/
+*.apk
+*.apks
+*.xapk
+*.aab
+*.idsig
+*.dex
+*.class
+
+# Binarios y librerías nativas
+*.exe
+*.dll
+*.so
+*.pdb
+*.lib
+
+# Firmas, claves y secretos locales (no subir nunca a GitHub)
+*.keystore
+*.jks
+*.key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+local.properties
+
+# Releases y backups locales (subir .exe/.apk en GitHub Releases, no al repo)
+releases/
+_backups/
+*.rar
+*.7z
+*.tar.gz
+*.zip
+# Necesario para compilar version_nativa_rust (embebido con include_bytes!)
+!version_nativa_csharp/runtime_tools.zip
+
+# Herramientas de runtime de terceros (ya incluidas en runtime_tools.zip)
+adb/
+scrcpy/
+
+# Cachés Python / .NET / C#
+__pycache__/
+*.py[cod]
+version_nativa_csharp/bin/
+version_nativa_csharp/obj/
+
+# Archivos de IDE / sistema / IA local
+.vs/
+.vscode/
+.idea/
+.geminiignore
+STATE.md
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+*.tmp

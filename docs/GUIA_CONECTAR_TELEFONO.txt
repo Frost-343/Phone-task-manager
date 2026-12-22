@@ -1,0 +1,114 @@
+================================================================================
+   GUÍA PASO A PASO Y MANUAL DE FUNCIONES — MONITORTELEFONO (BETA 0.6.0)
+================================================================================
+
+NOTA PREVIA (MODO 100% SEGURO):
+• No necesitas instalar ADB ni Scrcpy por separado: MonitorTelefono.exe extrae y
+  verifica sus herramientas internas automáticamente al abrirse.
+• Ninguna función borra tus fotos, chats ni archivos personales.
+• Dentro del programa también puedes abrir esta guía interactiva en cualquier
+  momento pulsando el botón "❓ Guía" arriba a la derecha.
+
+
+================================================================================
+   PARTE 1: CÓMO CONECTAR TU TELÉFONO PASO A PASO
+================================================================================
+
+PASO 1 — ACTIVAR "OPCIONES DE DESARROLLADOR" Y "DEPURACIÓN USB"
+--------------------------------------------------------------------------------
+1. Abre los "Ajustes" de tu teléfono Android y entra en "Acerca del teléfono"
+   (en Samsung entra a "Información de software"; en Tecno/Infinix a "Mi teléfono").
+2. Toca 7 veces seguidas sobre el número de compilación:
+   • Xiaomi / Redmi / POCO: "Versión de MIUI" o "Versión del SO (HyperOS)".
+   • Honor / Huawei (MagicOS / EMUI): "Número de compilación".
+   • Tecno / Infinix / Itel (HiOS / XOS): "Número de compilación".
+   • Samsung / Motorola / Realme / OPPO / Vivo / Pixel: "Número de compilación".
+3. Ingresa tu PIN o patrón si lo solicita hasta ver "¡Ya eres desarrollador!".
+4. Ve a Ajustes -> Sistema (o Ajustes adicionales) -> "Opciones de desarrollador"
+   y activa "Depuración por USB".
+
+AJUSTES RECOMENDADOS SEGÚN TU MARCA:
+• Xiaomi / Redmi / POCO: Activa también "Depuración USB (Ajustes de seguridad)"
+  para permitir control con ratón en Scrcpy, cambio de Hz e instalación inteligente.
+• Honor / Huawei: Activa "Permitir depuración ADB en modo solo carga".
+• Tecno / Infinix: Al conectar por USB selecciona siempre "Transferencia de archivos".
+• Samsung (One UI 6+): Si Depuración USB aparece bloqueada en gris, desactiva
+  "Bloqueador automático (Auto Blocker)" en Ajustes -> Seguridad y privacidad.
+
+
+PASO 2 — ELIGE UNO DE LOS 4 MÉTODOS DE CONEXIÓN
+--------------------------------------------------------------------------------
+
+MÉTODO A: CONEXIÓN RÁPIDA POR CÓDIGO QR (SIN CABLES · ANDROID 11+)
+1. Conecta tu PC y tu teléfono a la misma red Wi-Fi.
+2. En la barra superior de MonitorTelefono pulsa "📷 Conectar QR".
+3. En el teléfono entra a Opciones de desarrollador -> "Depuración inalámbrica"
+   (actívala) -> toca "Vincular dispositivo con código QR".
+4. Escanea el QR blanco en pantalla: el programa detectará el móvil por mDNS,
+   lo vinculará y empezará a graficar automáticamente sin escribir nada.
+
+MÉTODO B: POR CABLE USB (MÁXIMA ESTABILIDAD Y CERO LATENCIA)
+1. Conecta el teléfono a la PC con un cable USB de DATOS.
+2. Elige "Transferencia de archivos (MTP)" si el móvil pregunta el modo USB.
+3. En la ventana "¿Permitir depuración por USB?" del teléfono, marca la casilla
+   [x] "Permitir siempre desde esta computadora" y toca "Permitir".
+
+MÉTODO C: VINCULAR CON CÓDIGO DE 6 DÍGITOS (ANDROID 11+ SIN CABLE)
+1. Pulsa "🔐 Vincular 11+" en la barra superior.
+2. En el teléfono entra a Depuración inalámbrica -> "Vincular dispositivo con
+   código de vinculación".
+3. Escribe la IP:Puerto emergente y el código de 6 dígitos y pulsa
+   "⚡ Vincular y Conectar".
+
+MÉTODO D: PASAR DE CABLE USB A WI-FI EN 1 CLIC (PUERTO 5555 · ANDROID 8 A 15)
+1. Conecta primero el teléfono por cable USB.
+2. Haz clic en "📶 Wi-Fi USB" en la barra superior.
+3. En 3 segundos quedará enlazado por Wi-Fi y podrás retirar el cable USB.
+   Para reconectar otro día, escribe su IP y pulsa "🔗 Conectar IP".
+
+
+================================================================================
+   PARTE 2: QUÉ HACE CADA PESTAÑA Y FUNCIÓN DEL PROGRAMA
+================================================================================
+
+1. BARRA SUPERIOR Y ALERTAS INTELIGENTES
+   • Selector "Dispositivo:" y botón "↻": Cambia entre teléfonos conectados.
+   • "🔔 Alertas": Configura avisos automáticos si la temperatura supera tu
+     límite (38–45 °C) o cuando la batería alcanza el nivel óptimo (80%–100%).
+   • "⏱ Actualización (1s / 2.5s / 3s)" y "Tema (Clásico / Oscuro / Claro)".
+
+2. PESTAÑA "PROCESOS"
+   • Lista en vivo de procesos activos con % CPU, % RAM, PID y nombres amigables
+     multi-marca (Honor MagicOS, Tecno HiOS, Infinix XOS, Xiaomi, Samsung, etc.).
+   • Detención individual o por lotes protegiendo launchers y servicios críticos.
+
+3. PESTAÑA "RENDIMIENTO"
+   • Vista General Bento 2×3: Salud/100, CPU+GPU, RAM, Batería, Temp, Red y Disco.
+   • CPU: Curva Total + Kernel o cuadrícula en vivo por cada núcleo lógico (MHz).
+   • GPU / FPS: Carga gráfica (%), reloj (MHz) y Hz/FPS VSYNC reales de pantalla.
+   • Memoria RAM: Composición visual en uso, caché, libre estricta y Swap/ZRAM.
+   • Batería: Curvas de potencia real en Watts, temperatura °C y nivel % / mAh.
+   • Almacenamiento y Red: Auto-escala de tráfico KB/s–MB/s y exportación a CSV.
+
+4. PESTAÑA "DISPOSITIVO"
+   • Ficha técnica completa: nombre comercial real, capa OEM, procesador/SoC,
+     clústeres, GPU OpenGL, resolución/DPI/HDR, capacidad real retenida de
+     batería en mAh, ciclos, parche de seguridad, SELinux y exportación de reporte.
+
+5. PESTAÑA "HERRAMIENTAS" (5 SUB-PESTAÑAS)
+   • 📱 Pantalla: Ventana fluida Scrcpy a 60 FPS con control de ratón/teclado,
+     vista previa interactiva y capturas locales en Pictures\MonitorTelefono
+     (excluyendo OneDrive).
+   • 📂 Archivos + Drag & Drop: Explorador de /sdcard para subir, descargar y
+     crear carpetas, o arrastrar archivos desde Windows directo sobre la ventana.
+   • 📦 Aplicaciones + Instalación Inteligente APK: Inventario de apps usuario y
+     sistema, Backup del .APK a la PC, abrir, congelar/habilitar y desinstalar con
+     doble confirmación. Incluye la casilla "Instalación inteligente APK":
+     - Activada [x]: arrastrar un .APK lo instala con auto-permisos (-r -d -g).
+     - Desactivada [ ]: arrastrar un .APK solo lo copia como archivo al teléfono.
+   • 🩺 Logcat / Crashes: Lector de fallos críticos (FATAL EXCEPTION / ANR),
+     auto-refresco 2.5s, filtro por nivel/texto, copia en 1 clic y exportar .log.
+   • 🚀 Optimización: Perfiles Gaming / Fluido / Ahorro, limpieza segura de RAM y
+     caché, selector universal 60/90/120/144 Hz, escala de resolución, DNS privado
+     (AdGuard / Cloudflare / Google), modo Doze, Standby Buckets e inspector de
+     espacio por carpetas.

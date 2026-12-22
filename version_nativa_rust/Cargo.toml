@@ -1,0 +1,24 @@
+[package]
+name = "monitor_telefono_rust"
+version = "0.7.0-beta"
+edition = "2021"
+description = "Monitor, administrador y transferencia Wi-Fi/ADB para teléfonos Android en Windows (Rust + egui)"
+
+[[bin]]
+name = "MonitorTelefono_Rust"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.29"
+egui_extras = "0.29"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "bmp", "ico"] }
+rfd = "0.15"
+regex = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+qrcode = { version = "0.14", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true

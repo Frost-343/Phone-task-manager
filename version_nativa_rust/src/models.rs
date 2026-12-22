@@ -1,0 +1,667 @@
+#![allow(dead_code)]
+
+#[derive(Clone, Debug)]
+pub struct DeviceEntry {
+    pub serial: String,
+    pub state: String,
+    pub model: String,
+    pub transport: String,
+    pub label: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct ActionResult {
+    pub ok: bool,
+    pub message: String,
+    pub extra_path: Option<String>,
+}
+
+impl ActionResult {
+    pub fn ok(message: impl Into<String>) -> Self {
+        Self {
+            ok: true,
+            message: message.into(),
+            extra_path: None,
+        }
+    }
+
+    pub fn err(message: impl Into<String>) -> Self {
+        Self {
+            ok: false,
+            message: message.into(),
+            extra_path: None,
+        }
+    }
+
+    pub fn ok_with_path(message: impl Into<String>, path: impl Into<String>) -> Self {
+        Self {
+            ok: true,
+            message: message.into(),
+            extra_path: Some(path.into()),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct ProcessItem {
+    pub pid: i32,
+    pub name: String,
+    pub package: String,
+    pub stoppable: bool,
+    pub cpu_pct: f64,
+    pub mem_pct: f64,
+}
+
+#[derive(Clone, Debug)]
+pub struct RemoteFileItem {
+    pub name: String,
+    pub full_path: String,
+    pub is_dir: bool,
+    pub size_display: String,
+    pub modified_display: String,
+    pub kind_display: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct FolderUsageItem {
+    pub label: String,
+    pub size_kb: i64,
+    pub size_display: String,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct CoreLiveStat {
+    pub index: usize,
+    pub usage_pct: Option<f64>,
+    pub cur_mhz: u32,
+    pub max_mhz: u32,
+}
+
+impl CoreLiveStat {
+    pub fn effective_pct(&self) -> f64 {
+        if let Some(u) = self.usage_pct {
+            u.clamp(0.0, 100.0)
+        } else if self.max_mhz > 0 {
+            ((self.cur_mhz as f64 / self.max_mhz as f64) * 100.0).clamp(0.0, 100.0)
+        } else {
+            0.0
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct HistorySample {
+    pub epoch_sec: f64,
+    pub time_str: String,
+    pub cpu_pct: f64,
+    pub cpu_sys_pct: f64,
+    pub cpu_ghz: Option<f64>,
+    pub ram_used_pct: f64,
+    pub ram_free_mb: i32,
+    pub battery_pct: Option<i32>,
+    pub temp_c: Option<f64>,
+    pub charge_watts: Option<f64>,
+    pub rx_kbps: f64,
+    pub tx_kbps: f64,
+    pub rx_bytes: i64,
+    pub tx_bytes: i64,
+    pub health_score: i32,
+    pub gpu_pct: Option<f64>,
+    pub gpu_mhz: Option<u32>,
+    pub display_fps: Option<f64>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct HistorySummary {
+    pub count: usize,
+    pub duration_str: String,
+    pub cpu_avg: f64,
+    pub cpu_max: f64,
+    pub cpu_min: f64,
+    pub ram_avg: f64,
+    pub ram_max: f64,
+    pub ram_min_free_mb: i32,
+    pub temp_avg: Option<f64>,
+    pub temp_max: Option<f64>,
+    pub temp_min: Option<f64>,
+    pub watts_avg: Option<f64>,
+    pub watts_max: Option<f64>,
+    pub bat_rate_per_hour: Option<f64>,
+    pub rx_total_mb: f64,
+    pub tx_total_mb: f64,
+    pub rx_peak_kbps: f64,
+    pub tx_peak_kbps: f64,
+    pub gpu_avg: Option<f64>,
+    pub gpu_max: Option<f64>,
+}
+
+#[derive(Clone, Debug)]
+pub struct PhoneStats {
+    pub connected: bool,
+    pub error: String,
+    pub timestamp: String,
+    pub serial: String,
+    pub transport: String,
+    pub model: String,
+    pub android_version: String,
+    pub sdk_version: String,
+    pub cores: Option<i32>,
+    pub uptime: String,
+    pub cpu_name: String,
+    pub cpu_abi: String,
+    pub cpu_cur_ghz: Option<f64>,
+    pub cpu_max_ghz: Option<f64>,
+
+    pub gpu_load_pct: Option<f64>,
+    pub gpu_freq_mhz: Option<u32>,
+    pub gpu_model_live: String,
+    pub display_fps: Option<f64>,
+
+    pub cpu_total_pct: f64,
+    pub cpu_user_pct: f64,
+    pub cpu_sys_pct: f64,
+    pub cpu_iowait_pct: f64,
+    pub cpu_cores_live: Vec<CoreLiveStat>,
+
+    pub ram_total_mb: i32,
+    pub ram_free_mb: i32,
+    pub ram_used_pct: i32,
+    pub ram_in_use_mb: i32,
+    pub ram_cached_mb: i32,
+    pub ram_strict_free_mb: i32,
+    pub swap_total_mb: i32,
+    pub swap_used_mb: i32,
+
+    pub battery_level: Option<i32>,
+    pub temp_c: Option<f64>,
+    pub battery_status: String,
+    pub battery_health: String,
+    pub power_source: String,
+    pub voltage_v: Option<f64>,
+    pub charge_watts: Option<f64>,
+    pub charge_watts_is_max: bool,
+    pub charge_current_ma: Option<i32>,
+
+    pub storage_size: String,
+    pub storage_used: String,
+    pub storage_avail: String,
+    pub storage_pct: i32,
+
+    pub net_rx_str: String,
+    pub net_tx_str: String,
+    pub net_rx_kbps: f64,
+    pub net_tx_kbps: f64,
+
+    pub health_score: i32,
+    pub health_label: String,
+    pub health_tips: Vec<String>,
+    pub processes: Vec<ProcessItem>,
+}
+
+impl Default for PhoneStats {
+    fn default() -> Self {
+        Self {
+            connected: false,
+            error: "Buscando dispositivo Android por USB o Wi-Fi...".to_string(),
+            timestamp: "--:--:--".to_string(),
+            serial: String::new(),
+            transport: String::new(),
+            model: String::new(),
+            android_version: String::new(),
+            sdk_version: String::new(),
+            cores: None,
+            uptime: "--".to_string(),
+            cpu_name: "--".to_string(),
+            cpu_abi: "--".to_string(),
+            cpu_cur_ghz: None,
+            cpu_max_ghz: None,
+            gpu_load_pct: None,
+            gpu_freq_mhz: None,
+            gpu_model_live: String::new(),
+            display_fps: None,
+            cpu_total_pct: 0.0,
+            cpu_user_pct: 0.0,
+            cpu_sys_pct: 0.0,
+            cpu_iowait_pct: 0.0,
+            cpu_cores_live: Vec::new(),
+            ram_total_mb: 0,
+            ram_free_mb: 0,
+            ram_used_pct: 0,
+            ram_in_use_mb: 0,
+            ram_cached_mb: 0,
+            ram_strict_free_mb: 0,
+            swap_total_mb: 0,
+            swap_used_mb: 0,
+            battery_level: None,
+            temp_c: None,
+            battery_status: "--".to_string(),
+            battery_health: "--".to_string(),
+            power_source: "--".to_string(),
+            voltage_v: None,
+            charge_watts: None,
+            charge_watts_is_max: false,
+            charge_current_ma: None,
+            storage_size: "--".to_string(),
+            storage_used: "--".to_string(),
+            storage_avail: "--".to_string(),
+            storage_pct: 0,
+            net_rx_str: "0.0 KB/s".to_string(),
+            net_tx_str: "0.0 KB/s".to_string(),
+            net_rx_kbps: 0.0,
+            net_tx_kbps: 0.0,
+            health_score: 0,
+            health_label: "--".to_string(),
+            health_tips: Vec::new(),
+            processes: Vec::new(),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct DeviceSpecs {
+    pub loaded_for_serial: String,
+    pub fetched_at: String,
+
+    // 1. Identidad general
+    pub market_name: String,
+    pub manufacturer: String,
+    pub brand: String,
+    pub model: String,
+    pub codename: String,
+    pub board_platform: String,
+    pub hardware_serial: String,
+    pub connection_endpoint: String,
+
+    // 2. Procesador (CPU / SoC) y Gráficos (GPU)
+    pub soc_name: String,
+    pub cpu_arch: String,
+    pub supported_abis: String,
+    pub cores_count: String,
+    pub cpu_clusters: String,
+    pub cpu_governor: String,
+    pub gpu_renderer: String,
+    pub opengl_version: String,
+    pub vulkan_support: String,
+
+    // 3. Pantalla
+    pub screen_resolution: String,
+    pub screen_density: String,
+    pub screen_size_inches: String,
+    pub refresh_rate: String,
+    pub max_refresh_hz: Option<i32>,
+    pub supported_refresh_hz: Vec<i32>,
+    pub hdr_capabilities: String,
+
+    // 4. Memoria y Almacenamiento
+    pub ram_total: String,
+    pub zram_swap: String,
+    pub dalvik_heap: String,
+    pub storage_data: String,
+    pub storage_system: String,
+    pub installed_apps: String,
+
+    // 5. Batería (física)
+    pub battery_real_mah: Option<i32>,
+    pub battery_design_mah_num: Option<i32>,
+    pub battery_design_mah: String,
+    pub battery_current_full_mah: String,
+    pub battery_technology: String,
+    pub battery_cycles: String,
+
+    // 6. Sistema Operativo y Seguridad
+    pub android_release: String,
+    pub custom_ui: String,
+    pub security_patch: String,
+    pub build_id: String,
+    pub kernel_version: String,
+    pub bootloader_state: String,
+    pub encryption_selinux: String,
+    pub locale_timezone: String,
+    pub fingerprint: String,
+
+    // 7. Conectividad, Radio y Sensores
+    pub sim_operator: String,
+    pub mobile_network_type: String,
+    pub baseband: String,
+    pub wifi_ip: String,
+    pub wifi_mac: String,
+    pub hardware_features: Vec<(String, bool)>,
+}
+
+impl Default for DeviceSpecs {
+    fn default() -> Self {
+        Self {
+            loaded_for_serial: String::new(),
+            fetched_at: "--:--:--".to_string(),
+            market_name: "--".to_string(),
+            manufacturer: "--".to_string(),
+            brand: "--".to_string(),
+            model: "--".to_string(),
+            codename: "--".to_string(),
+            board_platform: "--".to_string(),
+            hardware_serial: "--".to_string(),
+            connection_endpoint: "--".to_string(),
+            soc_name: "--".to_string(),
+            cpu_arch: "--".to_string(),
+            supported_abis: "--".to_string(),
+            cores_count: "--".to_string(),
+            cpu_clusters: "--".to_string(),
+            cpu_governor: "--".to_string(),
+            gpu_renderer: "--".to_string(),
+            opengl_version: "--".to_string(),
+            vulkan_support: "--".to_string(),
+            screen_resolution: "--".to_string(),
+            screen_density: "--".to_string(),
+            screen_size_inches: "--".to_string(),
+            refresh_rate: "--".to_string(),
+            max_refresh_hz: None,
+            supported_refresh_hz: Vec::new(),
+            hdr_capabilities: "--".to_string(),
+            ram_total: "--".to_string(),
+            zram_swap: "--".to_string(),
+            dalvik_heap: "--".to_string(),
+            storage_data: "--".to_string(),
+            storage_system: "--".to_string(),
+            installed_apps: "--".to_string(),
+            battery_real_mah: None,
+            battery_design_mah_num: None,
+            battery_design_mah: "--".to_string(),
+            battery_current_full_mah: "--".to_string(),
+            battery_technology: "--".to_string(),
+            battery_cycles: "--".to_string(),
+            android_release: "--".to_string(),
+            custom_ui: "--".to_string(),
+            security_patch: "--".to_string(),
+            build_id: "--".to_string(),
+            kernel_version: "--".to_string(),
+            bootloader_state: "--".to_string(),
+            encryption_selinux: "--".to_string(),
+            locale_timezone: "--".to_string(),
+            fingerprint: "--".to_string(),
+            sim_operator: "--".to_string(),
+            mobile_network_type: "--".to_string(),
+            baseband: "--".to_string(),
+            wifi_ip: "--".to_string(),
+            wifi_mac: "--".to_string(),
+            hardware_features: Vec::new(),
+        }
+    }
+}
+
+impl DeviceSpecs {
+    pub fn to_report_text(&self, live: &PhoneStats) -> String {
+        let mut s = String::with_capacity(2048);
+        s.push_str("============================================================\n");
+        s.push_str(&format!(
+            " INFORME TÉCNICO DEL DISPOSITIVO: {}\n",
+            self.market_name
+        ));
+        s.push_str(&format!(" Generado: {}\n", self.fetched_at));
+        s.push_str("============================================================\n\n");
+
+        s.push_str("[IDENTIDAD DEL DISPOSITIVO]\n");
+        s.push_str(&format!("  Nombre comercial : {}\n", self.market_name));
+        s.push_str(&format!(
+            "  Fabricante / Marca: {} / {}\n",
+            self.manufacturer, self.brand
+        ));
+        s.push_str(&format!("  Modelo técnico   : {}\n", self.model));
+        s.push_str(&format!("  Nombre clave     : {}\n", self.codename));
+        s.push_str(&format!("  Placa / Plataforma: {}\n", self.board_platform));
+        s.push_str(&format!("  N.º de serie HW  : {}\n", self.hardware_serial));
+        s.push_str(&format!(
+            "  Conexión ADB     : {}\n\n",
+            self.connection_endpoint
+        ));
+
+        s.push_str("[PROCESADOR (CPU / SoC) Y GRÁFICOS (GPU)]\n");
+        s.push_str(&format!("  Procesador / SoC : {}\n", self.soc_name));
+        s.push_str(&format!("  Arquitectura     : {}\n", self.cpu_arch));
+        s.push_str(&format!("  ABIs soportadas  : {}\n", self.supported_abis));
+        s.push_str(&format!("  Núcleos          : {}\n", self.cores_count));
+        s.push_str(&format!("  Clústeres CPU    : {}\n", self.cpu_clusters));
+        s.push_str(&format!("  Gobernador CPU   : {}\n", self.cpu_governor));
+        s.push_str(&format!("  GPU / Render     : {}\n", self.gpu_renderer));
+        s.push_str(&format!("  OpenGL ES        : {}\n", self.opengl_version));
+        s.push_str(&format!("  Vulkan           : {}\n\n", self.vulkan_support));
+
+        s.push_str("[PANTALLA Y VISUALIZACIÓN]\n");
+        s.push_str(&format!(
+            "  Resolución física: {}\n",
+            self.screen_resolution
+        ));
+        s.push_str(&format!(
+            "  Tamaño estimado  : {}\n",
+            self.screen_size_inches
+        ));
+        s.push_str(&format!("  Densidad         : {}\n", self.screen_density));
+        s.push_str(&format!("  Tasa de refresco : {}\n", self.refresh_rate));
+        s.push_str(&format!(
+            "  Soporte HDR      : {}\n\n",
+            self.hdr_capabilities
+        ));
+
+        s.push_str("[MEMORIA Y ALMACENAMIENTO]\n");
+        s.push_str(&format!("  Memoria RAM total: {}\n", self.ram_total));
+        s.push_str(&format!("  Swap / ZRAM      : {}\n", self.zram_swap));
+        s.push_str(&format!("  Heap Dalvik/ART  : {}\n", self.dalvik_heap));
+        s.push_str(&format!("  Partición /data  : {}\n", self.storage_data));
+        s.push_str(&format!("  Partición sistema: {}\n", self.storage_system));
+        s.push_str(&format!("  Apps instaladas  : {}\n\n", self.installed_apps));
+
+        s.push_str("[BATERÍA Y ENERGÍA]\n");
+        s.push_str(&format!(
+            "  Capacidad diseño : {}\n",
+            self.battery_design_mah
+        ));
+        s.push_str(&format!(
+            "  Capacidad actual : {}\n",
+            self.battery_current_full_mah
+        ));
+        s.push_str(&format!(
+            "  Tecnología       : {}\n",
+            self.battery_technology
+        ));
+        s.push_str(&format!("  Ciclos de carga  : {}\n", self.battery_cycles));
+        if live.connected {
+            s.push_str(&format!(
+                "  Estado actual    : {}% · {} · {:.1} °C · {:.2} V\n\n",
+                live.battery_level.unwrap_or(0),
+                live.battery_status,
+                live.temp_c.unwrap_or(0.0),
+                live.voltage_v.unwrap_or(0.0)
+            ));
+        } else {
+            s.push('\n');
+        }
+
+        s.push_str("[SISTEMA OPERATIVO Y SEGURIDAD]\n");
+        s.push_str(&format!("  Versión Android  : {}\n", self.android_release));
+        s.push_str(&format!("  Capa / Interfaz  : {}\n", self.custom_ui));
+        s.push_str(&format!("  Parche seguridad : {}\n", self.security_patch));
+        s.push_str(&format!("  Compilación      : {}\n", self.build_id));
+        s.push_str(&format!("  Kernel Linux     : {}\n", self.kernel_version));
+        s.push_str(&format!("  Bootloader       : {}\n", self.bootloader_state));
+        s.push_str(&format!(
+            "  Seguridad        : {}\n",
+            self.encryption_selinux
+        ));
+        s.push_str(&format!("  Idioma / Región  : {}\n", self.locale_timezone));
+        s.push_str(&format!("  Fingerprint      : {}\n\n", self.fingerprint));
+
+        s.push_str("[CONECTIVIDAD Y SENSORES]\n");
+        s.push_str(&format!("  Operador SIM     : {}\n", self.sim_operator));
+        s.push_str(&format!(
+            "  Red móvil        : {}\n",
+            self.mobile_network_type
+        ));
+        s.push_str(&format!("  Banda base       : {}\n", self.baseband));
+        s.push_str(&format!("  IP Wi-Fi (wlan0) : {}\n", self.wifi_ip));
+        s.push_str(&format!("  MAC Wi-Fi        : {}\n", self.wifi_mac));
+        if !self.hardware_features.is_empty() {
+            s.push_str("  Características  :\n");
+            for (name, ok) in &self.hardware_features {
+                s.push_str(&format!(
+                    "    - {:<22}: {}\n",
+                    name,
+                    if *ok { "Disponible" } else { "No detectado" }
+                ));
+            }
+        }
+        s
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum AppTab {
+    Processes,
+    Performance,
+    DeviceInfo,
+    Tools,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ToolsSubTab {
+    Transfer,
+    Screen,
+    Files,
+    Apps,
+    Logcat,
+    Optimize,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum AppTheme {
+    StudioDark,
+    StudioAurora,
+    StudioLight,
+}
+
+impl AppTheme {
+    pub const ALL: [AppTheme; 3] = [Self::StudioDark, Self::StudioAurora, Self::StudioLight];
+
+    pub fn to_code(self) -> u8 {
+        match self {
+            Self::StudioDark => 0,
+            Self::StudioAurora => 1,
+            Self::StudioLight => 2,
+        }
+    }
+
+    pub fn from_code(v: u8) -> Self {
+        match v {
+            1 => Self::StudioAurora,
+            2 => Self::StudioLight,
+            _ => Self::StudioDark,
+        }
+    }
+
+    pub fn id_str(self) -> &'static str {
+        match self {
+            Self::StudioDark => "studio_dark",
+            Self::StudioAurora => "studio_aurora",
+            Self::StudioLight => "studio_light",
+        }
+    }
+
+    pub fn from_id_str(s: &str) -> Self {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "studio_aurora" | "aurora" => Self::StudioAurora,
+            "studio_light" | "light" | "claro" => Self::StudioLight,
+            _ => Self::StudioDark,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::StudioDark => crate::i18n::tr("✨ Studio Dark", "✨ Studio Oscuro"),
+            Self::StudioAurora => "🌌 Studio Aurora",
+            Self::StudioLight => crate::i18n::tr("☀ Studio Light", "☀ Studio Claro"),
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ProcSortCol {
+    Pid,
+    Name,
+    Kind,
+    Cpu,
+    Mem,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum RefreshInterval {
+    Sec1,
+    Sec2_5,
+    Sec3,
+}
+
+impl RefreshInterval {
+    pub fn millis(self) -> u64 {
+        match self {
+            Self::Sec1 => 1000,
+            Self::Sec2_5 => 2500,
+            Self::Sec3 => 3000,
+        }
+    }
+
+    pub fn from_millis(ms: u64) -> Self {
+        match ms {
+            2200..=2799 => Self::Sec2_5,
+            2800.. => Self::Sec3,
+            _ => Self::Sec1,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Sec1 => "1s",
+            Self::Sec2_5 => "2.5s",
+            Self::Sec3 => "3s",
+        }
+    }
+
+    /// Shell sleep inside ADB loop (~0.35s command execution time compensated).
+    pub fn shell_sleep_arg(self) -> &'static str {
+        match self {
+            Self::Sec1 => "0.65",
+            Self::Sec2_5 => "2.15",
+            Self::Sec3 => "2.65",
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct StandbyAppItem {
+    pub package: String,
+    pub bucket_label: String,
+    pub is_restricted: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct InstalledAppItem {
+    pub package: String,
+    pub friendly_name: String,
+    pub apk_path: String,
+    pub is_system: bool,
+    pub enabled: bool,
+    pub protected: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct LogcatEntry {
+    pub timestamp: String,
+    pub pid: String,
+    pub level: char,
+    pub tag: String,
+    pub message: String,
+    pub is_crash: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct AppErrorEntry {
+    pub timestamp: String,
+    pub source: String,
+    pub message: String,
+}

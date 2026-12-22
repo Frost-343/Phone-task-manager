@@ -1,0 +1,17 @@
+[package]
+name = "monitor_core"
+version = "0.3.0"
+edition = "2021"
+description = "Núcleo nativo JNI en Rust para Monitor Compañero (Android)"
+
+[lib]
+name = "monitor_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

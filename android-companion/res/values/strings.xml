@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Monitor Compañero</string>
+    <string name="widget_desc">IP Wi-Fi, estado PC/ADB, temperatura y batería/potencia en vivo</string>
+</resources>
