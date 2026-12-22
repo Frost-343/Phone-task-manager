@@ -75,8 +75,8 @@ public class MonitorForegroundService extends Service {
                 sendAlertNotification(
                         NOTIF_ID_PC_ALERT,
                         CHANNEL_ALERTS,
-                        "PC conectada",
-                        String.format(Locale.getDefault(), "Conectado a %s (%s)", lastPcName, lastPcTransport),
+                        I18n.tr("PC connected", "PC conectada"),
+                        String.format(Locale.getDefault(), I18n.tr("Connected to %s (%s)", "Conectado a %s (%s)"), lastPcName, lastPcTransport),
                         "#2EE59D"
                 );
             }
@@ -104,7 +104,7 @@ public class MonitorForegroundService extends Service {
         pcConnected = lastHeartbeatMs > 0 && (System.currentTimeMillis() - lastHeartbeatMs) <= HEARTBEAT_TIMEOUT_MS;
 
         ensureChannels();
-        Notification initial = buildOngoingNotification("Iniciando telemetría en segundo plano...");
+        Notification initial = buildOngoingNotification(I18n.tr("Starting telemetry in the background...", "Iniciando telemetría en segundo plano..."));
         try {
             if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(NOTIF_ID_ONGOING, initial, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -158,8 +158,8 @@ public class MonitorForegroundService extends Service {
             sendAlertNotification(
                     NOTIF_ID_PC_ALERT,
                     CHANNEL_ALERTS,
-                    "PC desconectada",
-                    String.format(Locale.getDefault(), "Se perdió la conexión con %s", lastPcName.isEmpty() ? "PC" : lastPcName),
+                    I18n.tr("PC disconnected", "PC desconectada"),
+                    String.format(Locale.getDefault(), I18n.tr("Lost connection with %s", "Se perdió la conexión con %s"), lastPcName.isEmpty() ? "PC" : lastPcName),
                     "#FF5C7C"
             );
             MonitorAppWidget.updateAllWidgets(this);
@@ -207,7 +207,7 @@ public class MonitorForegroundService extends Service {
         }
 
         String ip = getWifiIpv4();
-        String ipPart = ip.isEmpty() ? "Sin Wi-Fi" : ip;
+        String ipPart = ip.isEmpty() ? I18n.tr("No Wi-Fi", "Sin Wi-Fi") : ip;
         String summary = String.format(
                 Locale.getDefault(),
                 "🔋 %d%% (%s · %.1f °C) · RAM %d MB libres · %s",
@@ -232,8 +232,8 @@ public class MonitorForegroundService extends Service {
             sendAlertNotification(
                     NOTIF_ID_BAT_ALERT,
                     CHANNEL_BATTERY_GUARD,
-                    "Límite de carga alcanzado (" + pct + "%)",
-                    "Tu batería llegó al objetivo configurado de " + targetPct + "%. Puedes desconectar el cargador.",
+                    I18n.tr("Battery limit reached (", "Límite de carga alcanzado (") + pct + "%)",
+                    I18n.tr("Your battery reached the configured target of ", "Tu batería llegó al objetivo configurado de ") + targetPct + "%. Puedes desconectar el cargador.",
                     "#2EE59D"
             );
         }
@@ -244,8 +244,8 @@ public class MonitorForegroundService extends Service {
             sendAlertNotification(
                     NOTIF_ID_BAT_ALERT + 1,
                     CHANNEL_BATTERY_GUARD,
-                    "Temperatura elevada (" + String.format(Locale.getDefault(), "%.1f °C", tempC) + ")",
-                    "El teléfono superó los 42 °C. Evita carga rápida intensiva o cierra apps pesadas.",
+                    I18n.tr("High temperature (", "Temperatura elevada (") + String.format(Locale.getDefault(), "%.1f °C", tempC) + ")",
+                    I18n.tr("The phone exceeded 42 °C. Avoid intensive fast charging or close heavy apps.", "El teléfono superó los 42 °C. Evita carga rápida intensiva o cierra apps pesadas."),
                     "#FFB84D"
             );
         }
@@ -273,14 +273,14 @@ public class MonitorForegroundService extends Service {
         boolean lanLinked = TransferStore.isPcConnected();
         boolean anyConnected = pcConnected || lanLinked;
         String activePcName = lanLinked ? TransferStore.getPairedPcName() : lastPcName;
-        String activeTransport = lanLinked ? "Wi-Fi Directo" : lastPcTransport;
+        String activeTransport = lanLinked ? I18n.tr("Wi-Fi Direct", "Wi-Fi Directo") : lastPcTransport;
         String title = anyConnected
-                ? String.format(Locale.getDefault(), "● PC Conectada (%s · %s)", activePcName, activeTransport)
+                ? String.format(Locale.getDefault(), I18n.tr("● PC Connected (%s · %s)", "● PC Conectada (%s · %s)"), activePcName, activeTransport)
                 : "Monitor Compañero · Beta 0.4.0";
 
         Notification.Action stopAction = new Notification.Action.Builder(
                 R.drawable.ic_stat_monitor,
-                "Detener monitor",
+                I18n.tr("Stop monitor", "Detener monitor"),
                 piStop
         ).build();
 
@@ -340,22 +340,22 @@ public class MonitorForegroundService extends Service {
         }
         NotificationChannel chOngoing = new NotificationChannel(
                 CHANNEL_ONGOING,
-                "Telemetría fija en barra",
+                I18n.tr("Fixed telemetry bar", "Telemetría fija en barra"),
                 NotificationManager.IMPORTANCE_LOW
         );
-        chOngoing.setDescription("Muestra batería, Watts, temperatura, RAM e IP en segundo plano.");
+        chOngoing.setDescription(I18n.tr("Displays battery, watts, temperature, RAM, and IP in the background.", "Muestra batería, Watts, temperatura, RAM e IP en segundo plano."));
         nm.createNotificationChannel(chOngoing);
 
         NotificationChannel chAlerts = new NotificationChannel(
                 CHANNEL_ALERTS,
-                "Conexión con la PC",
+                I18n.tr("PC Connection", "Conexión con la PC"),
                 NotificationManager.IMPORTANCE_HIGH
         );
         nm.createNotificationChannel(chAlerts);
 
         NotificationChannel chBat = new NotificationChannel(
                 CHANNEL_BATTERY_GUARD,
-                "Alertas de batería y temperatura",
+                I18n.tr("Battery and Temperature Alerts", "Alertas de batería y temperatura"),
                 NotificationManager.IMPORTANCE_HIGH
         );
         nm.createNotificationChannel(chBat);

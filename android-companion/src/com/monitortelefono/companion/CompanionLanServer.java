@@ -389,7 +389,7 @@ public final class CompanionLanServer {
                     while (chunkRem > 0L) {
                         int toRead = (int) Math.min(buf.length, chunkRem);
                         int r = in.read(buf, 0, toRead);
-                        if (r == -1) throw new IOException("Conexión cerrada a mitad de bloque");
+                        if (r == -1) throw new IOException(I18n.tr("Connection closed mid-block", "Conexión cerrada a mitad de bloque"));
                         if (r > 0) {
                             fileOut.write(buf, 0, r);
                             received += r;
@@ -464,9 +464,9 @@ public final class CompanionLanServer {
                     received,
                     mbps,
                     savedUri != null ? savedUri.toString() : "",
-                    savedFile != null ? savedFile.getAbsolutePath() : ("Descargas/MonitorCompanero/" + safeName),
+                    savedFile != null ? savedFile.getAbsolutePath() : (I18n.tr("Downloads/MonitorCompanero/", "Descargas/MonitorCompanero/") + safeName),
                     true,
-                    "Recibido en Descargas/MonitorCompanero"
+                    I18n.tr("Received in Downloads/MonitorCompanero", "Recibido en Descargas/MonitorCompanero")
             );
 
             String resp = "{\"ok\":true,\"savedName\":\"" + escJson(safeName) + "\",\"bytes\":" + received + "}";
@@ -500,7 +500,7 @@ public final class CompanionLanServer {
             sendSimpleResponse(out, 400, "Bad Request", "application/json", "{\"error\":\"missing_id\"}");
             return;
         }
-        String fileName = "archivo.bin";
+        String fileName = I18n.tr("file.bin", "archivo.bin");
         long size = -1L;
         InputStream src = null;
         try {
@@ -587,7 +587,7 @@ public final class CompanionLanServer {
             double sec = Math.max(0.05, (SystemClock.elapsedRealtime() - startMs) / 1000.0);
             double mbps = (sent / (1024.0 * 1024.0)) / sec;
             TransferStore.setActiveTransfer(appCtx, TransferStore.ActiveTransfer.idle());
-            TransferStore.addHistory(appCtx, "TX", fileName, sent, mbps, "", "", true, "Descargado por PC");
+            TransferStore.addHistory(appCtx, "TX", fileName, sent, mbps, "", "", true, I18n.tr("Downloaded by PC", "Descargado por PC"));
         } catch (Exception e) {
             TransferStore.setActiveTransfer(appCtx, TransferStore.ActiveTransfer.idle());
         } finally {
@@ -652,7 +652,7 @@ public final class CompanionLanServer {
 
     private String buildPhoneBeaconPayload() {
         String ip = MonitorForegroundService.getWifiIpv4();
-        if (ip == null || ip.startsWith("Sin ")) ip = "";
+        if (ip == null || ip.startsWith(I18n.tr("No ", "Sin "))) ip = "";
         String pin = TransferStore.getOrCreatePin(appCtx);
         Intent bat = appCtx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         int pct = 0;
@@ -724,7 +724,7 @@ public final class CompanionLanServer {
             String ip = (pcIp == null) ? "" : pcIp.trim();
             int port = (pcPort > 0) ? pcPort : TransferStore.PC_HTTP_PORT;
             if (ip.isEmpty()) {
-                postPairCallback(cb, false, "IP de PC vacía.");
+                postPairCallback(cb, false, I18n.tr("PC IP address is empty.", "IP de PC vacía."));
                 return;
             }
             HttpURLConnection conn = null;
@@ -736,7 +736,7 @@ public final class CompanionLanServer {
                 conn.setReadTimeout(4500);
                 conn.setDoOutput(true);
                 String myIp = MonitorForegroundService.getWifiIpv4();
-                if (myIp == null || myIp.startsWith("Sin ")) myIp = "";
+                if (myIp == null || myIp.startsWith(I18n.tr("No ", "Sin "))) myIp = "";
                 conn.setRequestProperty("X-Phone-Name", URLEncoder.encode(Build.MODEL, "UTF-8"));
                 conn.setRequestProperty("X-Phone-Model", URLEncoder.encode(Build.BRAND + " " + Build.MODEL, "UTF-8"));
                 conn.setRequestProperty("X-Phone-Ip", myIp);
@@ -753,12 +753,12 @@ public final class CompanionLanServer {
                     if (resolvedName.isEmpty()) resolvedName = (pcName != null && !pcName.isEmpty()) ? pcName : ("PC (" + ip + ")");
                     TransferStore.setPairedPc(appCtx, resolvedName, ip, port, pcPin);
                     MonitorAppWidget.updateAllWidgets(appCtx);
-                    postPairCallback(cb, true, "Conectado a " + resolvedName + " (Wi-Fi Directo)");
+                    postPairCallback(cb, true, I18n.tr("Connected to", "Conectado a ") + resolvedName + I18n.tr(" (Wi-Fi Direct)", " (Wi-Fi Directo)"));
                 } else {
-                    postPairCallback(cb, false, "PC respondió HTTP " + code);
+                    postPairCallback(cb, false, I18n.tr("PC responded HTTP", "PC respondió HTTP ") + code);
                 }
             } catch (Exception e) {
-                postPairCallback(cb, false, "No se pudo conectar a " + ip + ":" + port + " (" + e.getMessage() + ")");
+                postPairCallback(cb, false, I18n.tr("Could not connect to", "No se pudo conectar a ") + ip + ":" + port + " (" + e.getMessage() + ")");
             } finally {
                 if (conn != null) conn.disconnect();
             }
@@ -780,7 +780,7 @@ public final class CompanionLanServer {
                     pcPort = first.port;
                     TransferStore.setPairedPc(appCtx, first.name, first.ip, first.port, first.pin);
                 } else {
-                    TransferStore.addHistory(appCtx, "TX", copy.size() + " archivo(s)", 0, 0.0, "", "", false, "Conecta primero con la PC");
+                    TransferStore.addHistory(appCtx, "TX", copy.size() + I18n.tr("files", " archivo(s)"), 0, 0.0, "", "", false, I18n.tr("Connect to PC first", "Conecta primero con la PC"));
                     return;
                 }
             }
@@ -791,7 +791,7 @@ public final class CompanionLanServer {
                 long size = queryFileSize(uri);
                 try (InputStream is = appCtx.getContentResolver().openInputStream(uri)) {
                     if (is == null) {
-                        TransferStore.addHistory(appCtx, "TX", name, 0, 0.0, "", "", false, "No se pudo leer el archivo");
+                        TransferStore.addHistory(appCtx, "TX", name, 0, 0.0, "", "", false, I18n.tr("Could not read file", "No se pudo leer el archivo"));
                         continue;
                     }
                     streamToPc(pcIp, pcPort, name, size, category, is, idx + 1, totalFiles);
@@ -818,7 +818,7 @@ public final class CompanionLanServer {
                     pcPort = first.port;
                     TransferStore.setPairedPc(appCtx, first.name, first.ip, first.port, first.pin);
                 } else {
-                    TransferStore.addHistory(appCtx, "TX", fCopy.size() + " APK(s)", 0, 0.0, "", "", false, "Conecta primero con la PC");
+                    TransferStore.addHistory(appCtx, "TX", fCopy.size() + " APK(s)", 0, 0.0, "", "", false, I18n.tr("Connect to PC first", "Conecta primero con la PC"));
                     return;
                 }
             }
@@ -865,7 +865,7 @@ public final class CompanionLanServer {
             conn.setRequestProperty("Content-Type", "application/octet-stream");
             conn.setRequestProperty("X-File-Name", URLEncoder.encode(fileName, "UTF-8").replace("+", "%20"));
             conn.setRequestProperty("X-File-Size", String.valueOf(Math.max(0L, fileSize)));
-            conn.setRequestProperty("X-Category", category == null ? "Archivo" : category);
+            conn.setRequestProperty("X-Category", category == null ? I18n.tr("File", "Archivo") : category);
             conn.setRequestProperty("X-Phone-Name", URLEncoder.encode(Build.MODEL, "UTF-8").replace("+", "%20"));
             String pcPin = TransferStore.getPairedPcPin();
             if (!pcPin.isEmpty()) {
@@ -910,11 +910,11 @@ public final class CompanionLanServer {
             boolean verified = (code == 200) && (pcBytes < 0 || pcBytes == sent);
             if (verified) {
                 TransferStore.touchPcActivity(appCtx);
-                TransferStore.addHistory(appCtx, "TX", fileName, sent, mbps, "", "", true, "Enviado a " + TransferStore.getPairedPcName());
+                TransferStore.addHistory(appCtx, "TX", fileName, sent, mbps, "", "", true, I18n.tr("Sent to", "Enviado a ") + TransferStore.getPairedPcName());
             } else {
                 String why = (pcBytes >= 0 && pcBytes != sent)
-                        ? ("PC recibió " + TransferStore.formatSize(pcBytes) + " de " + TransferStore.formatSize(sent))
-                        : ("PC respondió HTTP " + code);
+                        ? (I18n.tr("PC received", "PC recibió ") + TransferStore.formatSize(pcBytes) + " de " + TransferStore.formatSize(sent))
+                        : (I18n.tr("PC responded HTTP", "PC respondió HTTP ") + code);
                 TransferStore.addHistory(appCtx, "TX", fileName, sent, mbps, "", "", false, why);
             }
         } finally {
@@ -937,7 +937,7 @@ public final class CompanionLanServer {
                 + "\"ip\":\"" + escJson(ip) + "\","
                 + "\"port\":" + TransferStore.PHONE_HTTP_PORT + ","
                 + "\"pin\":\"" + escJson(TransferStore.getOrCreatePin(appCtx)) + "\","
-                + "\"version\":\"0.4.0-beta\""
+                + I18n.tr("\"version\": \"0.4.0-beta\"", "\"version\":\"0.4.0-beta\"")
                 + "}";
     }
 
@@ -947,7 +947,7 @@ public final class CompanionLanServer {
         float tempC = 0f;
         int voltageMv = 0;
         boolean charging = false;
-        String chargeStatus = "Descargando";
+        String chargeStatus = I18n.tr("Downloading", "Descargando");
         if (bat != null) {
             int l = bat.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
             int s = bat.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
@@ -956,8 +956,8 @@ public final class CompanionLanServer {
             voltageMv = bat.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
             int st = bat.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
             charging = (st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL);
-            if (st == BatteryManager.BATTERY_STATUS_FULL) chargeStatus = "Completa";
-            else if (st == BatteryManager.BATTERY_STATUS_CHARGING) chargeStatus = "Cargando";
+            if (st == BatteryManager.BATTERY_STATUS_FULL) chargeStatus = I18n.tr("Complete", "Completa");
+            else if (st == BatteryManager.BATTERY_STATUS_CHARGING) chargeStatus = I18n.tr("Loading", "Cargando");
         }
         double currentMa = 0.0;
         double watts = 0.0;
@@ -1098,7 +1098,7 @@ public final class CompanionLanServer {
                         long mod = c.getLong(3) * 1000L;
                         if (!first) sb.append(',');
                         first = false;
-                        appendSharedItem(sb, "ms:" + rowId, name, sz, "Descargas", mod);
+                        appendSharedItem(sb, "ms:" + rowId, name, sz, I18n.tr("Downloads", "Descargas"), mod);
                         count++;
                     }
                 }
@@ -1114,7 +1114,7 @@ public final class CompanionLanServer {
                     try {
                         if (!first) sb.append(',');
                         first = false;
-                        appendSharedItem(sb, "dl:" + URLEncoder.encode(f.getName(), "UTF-8"), f.getName(), f.length(), "Descargas", f.lastModified());
+                        appendSharedItem(sb, "dl:" + URLEncoder.encode(f.getName(), "UTF-8"), f.getName(), f.length(), I18n.tr("Downloads", "Descargas"), f.lastModified());
                     } catch (Exception ignored) {}
                 }
             }

@@ -13,7 +13,7 @@ public final class CompanionWebUi {
                 + "<head>\n"
                 + "<meta charset=\"UTF-8\">\n"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
-                + "<title>Monitor Compañero · Transferencia Web</title>\n"
+                + I18n.tr("<title>Monitor Compañero · Web Transfer</title>\n", "<title>Monitor Compañero · Transferencia Web</title>\n")
                 + "<style>\n"
                 + "*{box-sizing:border-box;margin:0;padding:0}\n"
                 + "body{background:#090E1A;color:#F1F5FF;font-family:-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:20px}\n"
@@ -47,31 +47,31 @@ public final class CompanionWebUi {
                 + "<div class=\"wrap\">\n"
                 + "  <div class=\"hero\">\n"
                 + "    <div>\n"
-                + "      <h1>⇄ Monitor Compañero · Transferencia Web</h1>\n"
-                + "      <div class=\"sub\">" + safeName + " · " + safeIp + ":" + port + " · PIN " + safePin + " · Sin Opciones de Desarrollador</div>\n"
+                + I18n.tr("      <h1>⇄ Monitor Compañero · Web Transfer</h1>\n", "      <h1>⇄ Monitor Compañero · Transferencia Web</h1>\n")
+                + "      <div class=\"sub\">" + safeName + " · " + safeIp + ":" + port + " · PIN " + safePin + I18n.tr(" · No Developer Options</div>\n", " · Sin Opciones de Desarrollador</div>\n")
                 + "    </div>\n"
-                + "    <div class=\"pill\" id=\"telPill\">Cargando telemetría...</div>\n"
+                + I18n.tr("    <div class=\"pill\" id=\"telPill\">Loading telemetry...</div>\n", "    <div class=\"pill\" id=\"telPill\">Cargando telemetría...</div>\n")
                 + "  </div>\n"
                 + "  <div class=\"grid\">\n"
                 + "    <div class=\"card\">\n"
-                + "      <h2>↑ Enviar archivos al móvil</h2>\n"
+                + I18n.tr("      <h2>↑ Send files to mobile</h2>\n", "      <h2>↑ Enviar archivos al móvil</h2>\n")
                 + "      <div class=\"drop\" id=\"dropZone\">\n"
                 + "        <div style=\"font-size:32px;margin-bottom:8px\">📂</div>\n"
-                + "        <div style=\"font-weight:700;margin-bottom:6px\">Arrastra archivos aquí o haz clic</div>\n"
-                + "        <div class=\"sub\">Se guardan directo en Descargas/MonitorCompanero</div>\n"
+                + I18n.tr("        <div style=\"font-weight:700;margin-bottom:6px\">Drag files here or click</div>\n", "        <div style=\"font-weight:700;margin-bottom:6px\">Arrastra archivos aquí o haz clic</div>\n")
+                + I18n.tr("        <div class=\"sub\">Saved directly to Downloads/MonitorCompanero</div>\n", "        <div class=\"sub\">Se guardan directo en Descargas/MonitorCompanero</div>\n")
                 + "        <input type=\"file\" id=\"fileInput\" multiple style=\"display:none\">\n"
                 + "      </div>\n"
                 + "      <div class=\"prog\"><div class=\"prog-fill\" id=\"progFill\"></div></div>\n"
-                + "      <div class=\"stat\" id=\"upStat\">Listo para transferir a máxima velocidad Wi-Fi.</div>\n"
+                + I18n.tr("      <div class=\"stat\" id=\"upStat\">Ready to transfer at maximum Wi-Fi speed.</div>\n", "      <div class=\"stat\" id=\"upStat\">Listo para transferir a máxima velocidad Wi-Fi.</div>\n")
                 + "      <div class=\"row\" style=\"margin-top:16px\">\n"
-                + "        <input type=\"text\" id=\"clipInput\" placeholder=\"Texto o enlace URL para el móvil...\">\n"
-                + "        <button class=\"btn sm\" onclick=\"sendClip()\">📋 Copiar</button>\n"
-                + "        <button class=\"btn alt sm\" onclick=\"openUrl()\">🌐 Abrir</button>\n"
+                + I18n.tr("        <input type=\"text\" id=\"clipInput\" placeholder=\"Text or URL for the mobile...\">\n", "        <input type=\"text\" id=\"clipInput\" placeholder=\"Texto o enlace URL para el móvil...\">\n")
+                + I18n.tr("        <button class=\"btn sm\" onclick=\"sendClip()\">📋 Copy</button>\n", "        <button class=\"btn sm\" onclick=\"sendClip()\">📋 Copiar</button>\n")
+                + I18n.tr("        <button class=\"btn alt sm\" onclick=\"openUrl()\">🌐 Open</button>\n", "        <button class=\"btn alt sm\" onclick=\"openUrl()\">🌐 Abrir</button>\n")
                 + "      </div>\n"
                 + "    </div>\n"
                 + "    <div class=\"card\">\n"
-                + "      <h2>↓ Archivos y APKs del móvil <button class=\"btn sm\" onclick=\"loadFiles()\">↻</button></h2>\n"
-                + "      <div class=\"list\" id=\"fileList\"><div class=\"sub\">Cargando archivos...</div></div>\n"
+                + I18n.tr("      <h2>↓ Files and APKs from the mobile <button class=\"btn sm\" onclick=\"loadFiles()\">↻</button></h2>\n", "      <h2>↓ Archivos y APKs del móvil <button class=\"btn sm\" onclick=\"loadFiles()\">↻</button></h2>\n")
+                + I18n.tr("      <div class=\"list\" id=\"fileList\"><div class=\"sub\">Loading files...</div></div>\n", "      <div class=\"list\" id=\"fileList\"><div class=\"sub\">Cargando archivos...</div></div>\n")
                 + "    </div>\n"
                 + "  </div>\n"
                 + "</div>\n"
@@ -96,7 +96,7 @@ public final class CompanionWebUi {
                 + "    xhr.open('POST','/api/upload',true);\n"
                 + "    xhr.setRequestHeader('X-File-Name',encodeURIComponent(file.name));\n"
                 + "    xhr.setRequestHeader('X-File-Size',String(file.size));\n"
-                + "    xhr.setRequestHeader('X-Pc-Name','Navegador Web');\n"
+                + I18n.tr("    xhr.setRequestHeader('X-Pc-Name','Web Browser');\n", "    xhr.setRequestHeader('X-Pc-Name','Navegador Web');\n")
                 + "    xhr.upload.onprogress=e=>{\n"
                 + "      if(e.lengthComputable){\n"
                 + "        const pct=Math.round((e.loaded/e.total)*100);\n"
@@ -106,20 +106,20 @@ public final class CompanionWebUi {
                 + "        document.getElementById('upStat').textContent='['+idx+'/'+tot+'] '+file.name+' · '+pct+'% ('+mbps+' MB/s)';\n"
                 + "      }\n"
                 + "    };\n"
-                + "    xhr.onload=()=>{document.getElementById('progFill').style.width='100%';document.getElementById('upStat').textContent=xhr.status===200?('✅ Enviado: '+file.name):('❌ Error HTTP '+xhr.status);res()};\n"
-                + "    xhr.onerror=()=>{document.getElementById('upStat').textContent='❌ Error de red enviando '+file.name;res()};\n"
+                + I18n.tr("    xhr.onload=()=>{document.getElementById('progFill').style.width='100%';document.getElementById('upStat').textContent=xhr.status===200?('✅ Sent: '+file.name):('❌ HTTP Error '+xhr.status);res()};\n", "    xhr.onload=()=>{document.getElementById('progFill').style.width='100%';document.getElementById('upStat').textContent=xhr.status===200?('✅ Enviado: '+file.name):('❌ Error HTTP '+xhr.status);res()};\n")
+                + I18n.tr("    xhr.onerror=()=>{document.getElementById('upStat').textContent='❌ Network error sending '+file.name;res()};\n", "    xhr.onerror=()=>{document.getElementById('upStat').textContent='❌ Error de red enviando '+file.name;res()};\n")
                 + "    xhr.send(file);\n"
                 + "  });\n"
                 + "}\n"
                 + "async function sendClip(){\n"
                 + "  const v=document.getElementById('clipInput').value.trim();if(!v)return;\n"
                 + "  await fetch('/api/clipboard',{method:'POST',body:v});\n"
-                + "  document.getElementById('upStat').textContent='📋 Texto copiado al móvil.';\n"
+                + I18n.tr("  document.getElementById('upStat').textContent='📋 Text copied to the mobile.';\n", "  document.getElementById('upStat').textContent='📋 Texto copiado al móvil.';\n")
                 + "}\n"
                 + "async function openUrl(){\n"
                 + "  const v=document.getElementById('clipInput').value.trim();if(!v)return;\n"
                 + "  await fetch('/api/open-url',{method:'POST',body:v});\n"
-                + "  document.getElementById('upStat').textContent='🌐 Enlace abierto en el móvil.';\n"
+                + I18n.tr("  document.getElementById('upStat').textContent='🌐 Link opened on the mobile.';\n", "  document.getElementById('upStat').textContent='🌐 Enlace abierto en el móvil.';\n")
                 + "}\n"
                 + "async function loadTel(){\n"
                 + "  try{\n"
@@ -131,7 +131,7 @@ public final class CompanionWebUi {
                 + "  try{\n"
                 + "    const r=await fetch('/api/shared');const arr=await r.json();\n"
                 + "    const el=document.getElementById('fileList');el.innerHTML='';\n"
-                + "    if(!arr.length){el.innerHTML='<div class=\"sub\">Aún no hay archivos compartidos.</div>';return}\n"
+                + I18n.tr("    if(!arr.length){el.innerHTML='<div class=\"sub\">No shared files yet.</div>';return}\n", "    if(!arr.length){el.innerHTML='<div class=\"sub\">Aún no hay archivos compartidos.</div>';return}\n")
                 + "    arr.forEach(it=>{\n"
                 + "      const d=document.createElement('div');d.className='item';\n"
                 + "      d.innerHTML='<div class=\"meta\"><div class=\"name\">'+it.name.replace(/</g,'&lt;')+'</div><div class=\"sz\">'+it.category+' · '+fmtSz(it.size)+'</div></div><a class=\"dl\" href=\"/api/download?id='+encodeURIComponent(it.id)+'\">↓ Bajar</a>';\n"

@@ -86,11 +86,11 @@ public class MonitorAppWidget extends AppWidgetProvider {
         // 2. Wi-Fi IP + ADB state
         String ip = MonitorForegroundService.getWifiIpv4();
         boolean hasWifi = !ip.isEmpty();
-        views.setTextViewText(R.id.tvWidgetIp, hasWifi ? ip : "Sin Wi-Fi");
+        views.setTextViewText(R.id.tvWidgetIp, hasWifi ? ip : I18n.tr("No Wi-Fi", "Sin Wi-Fi"));
         views.setTextColor(R.id.tvWidgetIp, Color.parseColor(hasWifi ? "#2EE59D" : "#8D9BC2"));
 
         int adb = Settings.Global.getInt(context.getContentResolver(), Settings.Global.ADB_ENABLED, 0);
-        views.setTextViewText(R.id.tvWidgetAdb, adb == 1 ? "ADB Activo" : "ADB Off");
+        views.setTextViewText(R.id.tvWidgetAdb, adb == 1 ? I18n.tr("ADB Active", "ADB Activo") : "ADB Off");
         views.setTextColor(R.id.tvWidgetAdb, Color.parseColor(adb == 1 ? "#3898EC" : "#8D9BC2"));
 
         // 3. PC Link state
@@ -108,11 +108,11 @@ public class MonitorAppWidget extends AppWidgetProvider {
             views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#2EE59D"));
             views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_connected);
         } else if (adb == 1) {
-            views.setTextViewText(R.id.tvWidgetLinkBadge, "● ADB listo");
+            views.setTextViewText(R.id.tvWidgetLinkBadge, I18n.tr("● ADB ready", "● ADB listo"));
             views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#FFB84D"));
             views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_waiting);
         } else {
-            views.setTextViewText(R.id.tvWidgetLinkBadge, "○ Sin enlace");
+            views.setTextViewText(R.id.tvWidgetLinkBadge, I18n.tr("○ No link", "○ Sin enlace"));
             views.setTextColor(R.id.tvWidgetLinkBadge, Color.parseColor("#A7B5DC"));
             views.setInt(R.id.tvWidgetLinkBadge, "setBackgroundResource", R.drawable.bg_pill_neutral);
         }

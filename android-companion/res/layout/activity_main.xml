@@ -33,7 +33,7 @@
                     android:id="@+id/tvAppTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Monitor Compañero"
+                    android:text="@string/ui_phone_task_manager_monitor_c_1"
                     android:textColor="#F1F5FF"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -43,7 +43,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Cargando equipo..."
+                    android:text="@string/ui_loading_device_2"
                     android:textColor="#8D9BC2"
                     android:textSize="11.5sp" />
             </LinearLayout>
@@ -135,7 +135,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:letterSpacing="0.06"
-                            android:text="ENLACE CON PC Y WI-FI"
+                            android:text="@string/ui_connect_pc_and_wi_fi_3"
                             android:textColor="#8D9BC2"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -164,7 +164,7 @@
                         android:paddingTop="5dp"
                         android:paddingRight="12dp"
                         android:paddingBottom="5dp"
-                        android:text="● PC: Desconectada"
+                        android:text="@string/ui_pc_disconnected_4"
                         android:textColor="#FF6B8A"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -174,7 +174,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="7dp"
-                        android:text="Esperando señal de MonitorTelefono en la PC"
+                        android:text="@string/ui_waiting_for_monitortelefono_5"
                         android:textColor="#9AA8CE"
                         android:textSize="12sp" />
 
@@ -202,7 +202,7 @@
                                 android:id="@+id/lblWifiIpTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="CONEXIÓN DIRECTA WI-FI (SIN DESARROLLADOR)"
+                                android:text="@string/ui_direct_wi_fi_connection_no_d_6"
                                 android:textColor="#6F7FA8"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
@@ -227,7 +227,7 @@
                             android:paddingLeft="12dp"
                             android:paddingRight="12dp"
                             android:stateListAnimator="@null"
-                            android:text="Copiar IP"
+                            android:text="@string/ui_copy_ip_7"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -240,7 +240,7 @@
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_transfer_send"
                         android:stateListAnimator="@null"
-                        android:text="⇄ Conectar y Transferir Archivos (Wi-Fi Directo)"
+                        android:text="@string/ui_connect_and_transfer_files_w_8"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="13.5sp"
@@ -264,7 +264,7 @@
                                 android:id="@+id/lblAlertsTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Alertas de conexión PC y batería"
+                                android:text="@string/ui_pc_and_battery_connection_al_9"
                                 android:textColor="#E6ECFF"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -273,7 +273,7 @@
                                 android:id="@+id/lblAlertsSub"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Avisar al conectar/desconectar PC o superar límites"
+                                android:text="@string/ui_alert_on_connecting_discharg_10"
                                 android:textColor="#7F8EB8"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -303,7 +303,7 @@
                                 android:id="@+id/lblBgMonitorTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Monitor fijo en barra (2.º plano)"
+                                android:text="@string/ui_fixed_monitor_on_bar_2nd_lay_11"
                                 android:textColor="#E6ECFF"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -312,7 +312,7 @@
                                 android:id="@+id/lblBgMonitorSub"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Mantiene telemetría y enlace PC al cerrar la app"
+                                android:text="@string/ui_maintains_telemetry_and_pc_c_12"
                                 android:textColor="#7F8EB8"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -330,7 +330,7 @@
                         android:layout_height="38dp"
                         android:layout_marginTop="10dp"
                         android:stateListAnimator="@null"
-                        android:text="Permitir notificaciones en este dispositivo"
+                        android:text="@string/ui_allow_notifications_on_this_13"
                         android:textAllCaps="false"
                         android:textColor="#FFB84D"
                         android:textSize="12sp"
@@ -353,7 +353,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:text="CARGA EN WATTS, BATERÍA Y RECURSOS"
+                        android:text="@string/ui_watts_battery_and_resources_14"
                         android:textColor="#8D9BC2"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -371,7 +371,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Batería (--)"
+                            android:text="@string/ui_battery_15"
                             android:textColor="#E6ECFF"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -392,7 +392,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Potencia: -- W · Carga: -- mAh · Real: -- mAh"
+                        android:text="@string/ui_power_w_charge_mah_real_mah_16"
                         android:textColor="#8D9BC2"
                         android:textSize="12sp" />
 
@@ -418,7 +418,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Alarma límite carga:"
+                            android:text="@string/ui_limit_alarm_17"
                             android:textColor="#8D9BC2"
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
@@ -488,7 +488,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Temperatura: -- °C"
+                            android:text="@string/ui_temperature_c_18"
                             android:textColor="#E6ECFF"
                             android:textSize="13sp" />
 
@@ -529,7 +529,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="RAM libre: -- MB / -- MB"
+                            android:text="@string/ui_ram_free_mb_mb_19"
                             android:textColor="#E6ECFF"
                             android:textSize="13sp" />
 
@@ -552,7 +552,7 @@
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
                             android:stateListAnimator="@null"
-                            android:text="⚡ Liberar RAM"
+                            android:text="@string/ui_free_ram_20"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="11sp"
@@ -581,7 +581,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Almacenamiento libre: -- GB / -- GB"
+                            android:text="@string/ui_free_storage_gb_gb_21"
                             android:textColor="#E6ECFF"
                             android:textSize="13sp" />
 
@@ -628,7 +628,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:letterSpacing="0.06"
-                            android:text="HISTORIAL CORTO DE CARGA Y TEMPERATURA"
+                            android:text="@string/ui_short_carga_and_temperature_22"
                             android:textColor="#8D9BC2"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -641,7 +641,7 @@
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
                             android:stateListAnimator="@null"
-                            android:text="Reiniciar"
+                            android:text="@string/ui_restart_23"
                             android:textAllCaps="false"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -653,7 +653,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:lineSpacingExtra="3dp"
-                        android:text="Registrando muestras térmicas y de carga en memoria..."
+                        android:text="@string/ui_recording_thermal_and_charge_24"
                         android:textColor="#E6ECFF"
                         android:textSize="12.5sp" />
 
@@ -664,7 +664,7 @@
                         android:layout_marginTop="7dp"
                         android:fontFamily="monospace"
                         android:lineSpacingExtra="3dp"
-                        android:text="🌡 --\n⚡ --"
+                        android:text="@string/ui_str_25_25"
                         android:textColor="#2EE59D"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -701,7 +701,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:letterSpacing="0.06"
-                            android:text="CONEXIÓN SIMPLE PC ↔ MÓVIL (SIN DESARROLLADOR)"
+                            android:text="@string/ui_simple_pc_mobile_connection_26"
                             android:textColor="#7EE8FA"
                             android:textSize="10.5sp"
                             android:textStyle="bold" />
@@ -732,7 +732,7 @@
                         android:paddingTop="5dp"
                         android:paddingRight="12dp"
                         android:paddingBottom="5dp"
-                        android:text="📡 Buscando PC en tu red Wi-Fi..."
+                        android:text="@string/ui_searching_for_pc_in_your_wi_27"
                         android:textColor="#FFB84D"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -743,7 +743,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:fontFamily="monospace"
-                        android:text="Modo Web PC: http://--:8765"
+                        android:text="@string/ui_web_pc_mode_http_8765_28"
                         android:textColor="#9AA8CE"
                         android:textSize="12sp" />
 
@@ -768,7 +768,7 @@
                             android:layout_marginRight="4dp"
                             android:layout_weight="1"
                             android:stateListAnimator="@null"
-                            android:text="↻ Buscar PC"
+                            android:text="@string/ui_search_for_pc_29"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -815,7 +815,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:text="TRANSFERENCIA RÁPIDA WI-FI DIRECTO"
+                        android:text="@string/ui_fast_wi_fi_direct_transfer_30"
                         android:textColor="#8D9BC2"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -834,7 +834,7 @@
                             android:layout_weight="1"
                             android:background="@drawable/bg_transfer_send"
                             android:stateListAnimator="@null"
-                            android:text="↑  ENVIAR\nMóvil ➔ PC"
+                            android:text="@string/ui_send_nphone_pc_31"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="14sp"
@@ -848,7 +848,7 @@
                             android:layout_weight="1"
                             android:background="@drawable/bg_transfer_receive"
                             android:stateListAnimator="@null"
-                            android:text="↓  RECIBIR\nPC ➔ Móvil"
+                            android:text="@string/ui_receive_npc_phone_32"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="14sp"
@@ -860,7 +860,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="Enviar rápido por categoría:"
+                        android:text="@string/ui_send_fast_by_category_33"
                         android:textColor="#9AA8CE"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
@@ -878,7 +878,7 @@
                             android:layout_marginRight="4dp"
                             android:layout_weight="1"
                             android:stateListAnimator="@null"
-                            android:text="📷 Fotos"
+                            android:text="@string/ui_photos_34"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -903,7 +903,7 @@
                             android:layout_marginLeft="4dp"
                             android:layout_weight="1"
                             android:stateListAnimator="@null"
-                            android:text="🎵 Música"
+                            android:text="@string/ui_music_35"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -947,7 +947,7 @@
                             android:layout_marginLeft="4dp"
                             android:layout_weight="1"
                             android:stateListAnimator="@null"
-                            android:text="📂 Todo"
+                            android:text="@string/ui_all_36"
                             android:textAllCaps="false"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -978,7 +978,7 @@
                             android:layout_weight="1"
                             android:ellipsize="middle"
                             android:singleLine="true"
-                            android:text="↑ Enviando archivo..."
+                            android:text="@string/ui_sending_file_37"
                             android:textColor="#F1F5FF"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -1036,7 +1036,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:letterSpacing="0.06"
-                            android:text="HISTORIAL DE TRANSFERENCIAS (PC ↔ MÓVIL)"
+                            android:text="@string/ui_transfer_history_pc_phone_38"
                             android:textColor="#8D9BC2"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -1050,7 +1050,7 @@
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
                             android:stateListAnimator="@null"
-                            android:text="Limpiar"
+                            android:text="@string/ui_clear_39"
                             android:textAllCaps="false"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -1088,7 +1088,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:text="PROCESADOR (CPU / SoC) EN TIEMPO REAL"
+                        android:text="@string/ui_realtime_cpu_soc_processor_40"
                         android:textColor="#8D9BC2"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -1120,7 +1120,7 @@
                         android:layout_marginTop="10dp"
                         android:fontFamily="monospace"
                         android:lineSpacingExtra="4dp"
-                        android:text="Leyendo frecuencias por núcleo..."
+                        android:text="@string/ui_reading_frequencies_per_core_41"
                         android:textColor="#2EE59D"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -1140,7 +1140,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:text="PANTALLA, BATERÍA FÍSICA Y SISTEMA"
+                        android:text="@string/ui_screen_physical_battery_and_42"
                         android:textColor="#8D9BC2"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -1151,7 +1151,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:lineSpacingExtra="4dp"
-                        android:text="Cargando especificaciones..."
+                        android:text="@string/ui_loading_specifications_43"
                         android:textColor="#E6ECFF"
                         android:textSize="12.5sp" />
                 </LinearLayout>
@@ -1171,7 +1171,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:text="SENSORES Y CAPACIDADES FÍSICAS"
+                        android:text="@string/ui_sensors_and_physical_capabil_44"
                         android:textColor="#8D9BC2"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -1182,7 +1182,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:lineSpacingExtra="4dp"
-                        android:text="Analizando sensores..."
+                        android:text="@string/ui_analyzing_sensors_45"
                         android:textColor="#E6ECFF"
                         android:textSize="12.5sp" />
 
@@ -1192,7 +1192,7 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="12dp"
                         android:stateListAnimator="@null"
-                        android:text="📋 Copiar ficha técnica completa"
+                        android:text="@string/ui_copy_technical_sheet_46"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp"
@@ -1223,7 +1223,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:text="PORTAPAPELES Y ENLACES DESDE PC"
+                        android:text="@string/ui_portapapeles_and_links_from_47"
                         android:textColor="#8D9BC2"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -1241,7 +1241,7 @@
                             android:id="@+id/tvLastClipMeta"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Sin envíos recientes desde MonitorTelefono"
+                            android:text="@string/ui_no_recent_sends_from_monitor_48"
                             android:textColor="#8D9BC2"
                             android:textSize="11sp" />
 
@@ -1252,7 +1252,7 @@
                             android:layout_marginTop="4dp"
                             android:ellipsize="end"
                             android:maxLines="3"
-                            android:text="Envía texto o URLs desde la PC vía ADB (PC_CLIPBOARD / PC_OPEN_URL) para copiarlos o abrirlos al instante."
+                            android:text="@string/ui_send_text_or_urls_from_the_p_49"
                             android:textColor="#E6ECFF"
                             android:textSize="12.5sp" />
                     </LinearLayout>
@@ -1269,7 +1269,7 @@
                             android:layout_height="38dp"
                             android:layout_weight="1"
                             android:stateListAnimator="@null"
-                            android:text="📋 Copiar recibido"
+                            android:text="@string/ui_copy_received_50"
                             android:textAllCaps="false"
                             android:textSize="12.5sp"
                             android:textStyle="bold" />
@@ -1281,7 +1281,7 @@
                             android:layout_marginLeft="8dp"
                             android:layout_weight="1"
                             android:stateListAnimator="@null"
-                            android:text="🌐 Abrir enlace"
+                            android:text="@string/ui_open_link_51"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="12.5sp"
@@ -1300,7 +1300,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Notificación al recibir texto o enlace"
+                            android:text="@string/ui_notification_on_receiving_te_52"
                             android:textColor="#E6ECFF"
                             android:textSize="12.5sp" />
 
@@ -1322,7 +1322,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Abrir URLs recibidas al instante"
+                            android:text="@string/ui_open_received_urls_instantly_53"
                             android:textColor="#E6ECFF"
                             android:textSize="12.5sp" />
 
@@ -1348,7 +1348,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:text="MONITOR DE RED Y LATENCIA (PING)"
+                        android:text="@string/ui_network_and_latency_monitor_54"
                         android:textColor="#8D9BC2"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -1370,7 +1370,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
                         android:lineSpacingExtra="3dp"
-                        android:text="Señal Wi-Fi: --"
+                        android:text="@string/ui_wi_fi_signal_55"
                         android:textColor="#8D9BC2"
                         android:textSize="12sp" />
 
@@ -1386,7 +1386,7 @@
                             android:layout_width="0dp"
                             android:layout_height="40dp"
                             android:layout_weight="1"
-                            android:hint="IP Router o PC (ej. 192.168.0.1)"
+                            android:hint="@string/ui_router_ip_or_pc_e_g_192_168_56"
                             android:inputType="textUri"
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
@@ -1401,7 +1401,7 @@
                             android:paddingLeft="14dp"
                             android:paddingRight="14dp"
                             android:stateListAnimator="@null"
-                            android:text="📡 Probar Ping"
+                            android:text="@string/ui_test_ping_57"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="12.5sp"
@@ -1414,7 +1414,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:lineSpacingExtra="3dp"
-                        android:text="Comprueba la latencia hacia tu router o PC para saber si scrcpy 60 FPS irá fluido."
+                        android:text="@string/ui_check_latency_to_your_router_58"
                         android:textColor="#8D9BC2"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -1434,7 +1434,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:text="OPTIMIZACIÓN LOCAL Y ACCESOS RÁPIDOS"
+                        android:text="@string/ui_local_optimization_and_fast_59"
                         android:textColor="#8D9BC2"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -1445,7 +1445,7 @@
                         android:layout_height="44dp"
                         android:layout_marginTop="10dp"
                         android:stateListAnimator="@null"
-                        android:text="⚡ Liberar procesos en segundo plano (RAM)"
+                        android:text="@string/ui_free_background_processes_ra_60"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="13.5sp"
@@ -1456,7 +1456,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Modo seguro: cierra solo procesos inactivos sin afectar tus archivos."
+                        android:text="@string/ui_safe_mode_closes_only_inacti_61"
                         android:textColor="#8D9BC2"
                         android:textSize="11.5sp" />
 
@@ -1466,7 +1466,7 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="12dp"
                         android:stateListAnimator="@null"
-                        android:text="📂 Abrir Descargas (archivos recibidos de PC)"
+                        android:text="@string/ui_open_downloads_files_receive_62"
                         android:textAllCaps="false"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -1477,7 +1477,7 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="8dp"
                         android:stateListAnimator="@null"
-                        android:text="⚙ Opciones de desarrollador / Depuración Wi-Fi"
+                        android:text="@string/ui_developer_options_wi_fi_debu_63"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp"
@@ -1489,7 +1489,7 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="8dp"
                         android:stateListAnimator="@null"
-                        android:text="📶 Ajustes de red Wi-Fi"
+                        android:text="@string/ui_wi_fi_settings_64"
                         android:textAllCaps="false"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -1500,7 +1500,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:lineSpacingExtra="3dp"
-                        android:text="💡 Tips: Agrega el Widget 'Monitor Compañero' en tu pantalla de inicio y el mosaico 'Monitor IP / ADB' en Ajustes Rápidos."
+                        android:text="@string/ui_tips_add_the_monitor_compa_e_65"
                         android:textColor="#8D9BC2"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -1513,7 +1513,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:gravity="end"
-                android:text="Beta 0.4.0 (Wi-Fi Directo + Rust JNI) · created by Frost_343"
+                android:text="@string/ui_beta_0_4_0_wi_fi_direct_rust_66"
                 android:textColor="#5D6B94"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -1539,7 +1539,7 @@
             android:layout_marginRight="4dp"
             android:layout_weight="1"
             android:stateListAnimator="@null"
-            android:text="📊\nPanel"
+            android:text="@string/ui_dashboard_67"
             android:textAllCaps="false"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -1552,7 +1552,7 @@
             android:layout_marginRight="2dp"
             android:layout_weight="1"
             android:stateListAnimator="@null"
-            android:text="⇄\nTransferir"
+            android:text="@string/ui_transfer_68"
             android:textAllCaps="false"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -1565,7 +1565,7 @@
             android:layout_marginRight="2dp"
             android:layout_weight="1"
             android:stateListAnimator="@null"
-            android:text="🧠\nHardware"
+            android:text="@string/ui_hardware_69"
             android:textAllCaps="false"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -1577,7 +1577,7 @@
             android:layout_marginLeft="4dp"
             android:layout_weight="1"
             android:stateListAnimator="@null"
-            android:text="🛠\nÚtiles"
+            android:text="@string/ui_tools_70"
             android:textAllCaps="false"
             android:textSize="11sp"
             android:textStyle="bold" />

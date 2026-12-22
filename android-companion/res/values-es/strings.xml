@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" formatted="false">Monitor Compañero</string>
+    <string name="widget_desc" formatted="false">IP Wi-Fi, estado PC/ADB, temperatura y batería/potencia en vivo</string>
+    <string name="share_to_pc" formatted="false">Enviar a PC (Monitor)</string>
+    <string name="ui_phone_task_manager_monitor_c_1" formatted="false">Monitor Compañero</string>
+    <string name="ui_loading_device_2" formatted="false">Cargando equipo...</string>
+    <string name="ui_connect_pc_and_wi_fi_3" formatted="false">ENLACE CON PC Y WI-FI</string>
+    <string name="ui_pc_disconnected_4" formatted="false">● PC: Desconectada</string>
+    <string name="ui_waiting_for_monitortelefono_5" formatted="false">Esperando señal de MonitorTelefono en la PC</string>
+    <string name="ui_direct_wi_fi_connection_no_d_6" formatted="false">CONEXIÓN DIRECTA WI-FI (SIN DESARROLLADOR)</string>
+    <string name="ui_copy_ip_7" formatted="false">Copiar IP</string>
+    <string name="ui_connect_and_transfer_files_w_8" formatted="false">⇄ Conectar y Transferir Archivos (Wi-Fi Directo)</string>
+    <string name="ui_pc_and_battery_connection_al_9" formatted="false">Alertas de conexión PC y batería</string>
+    <string name="ui_alert_on_connecting_discharg_10" formatted="false">Avisar al conectar/desconectar PC o superar límites</string>
+    <string name="ui_fixed_monitor_on_bar_2nd_lay_11" formatted="false">Monitor fijo en barra (2.º plano)</string>
+    <string name="ui_maintains_telemetry_and_pc_c_12" formatted="false">Mantiene telemetría y enlace PC al cerrar la app</string>
+    <string name="ui_allow_notifications_on_this_13" formatted="false">Permitir notificaciones en este dispositivo</string>
+    <string name="ui_watts_battery_and_resources_14" formatted="false">CARGA EN WATTS, BATERÍA Y RECURSOS</string>
+    <string name="ui_battery_15" formatted="false">Batería (--)</string>
+    <string name="ui_power_w_charge_mah_real_mah_16" formatted="false">Potencia: -- W · Carga: -- mAh · Real: -- mAh</string>
+    <string name="ui_limit_alarm_17" formatted="false">Alarma límite carga:</string>
+    <string name="ui_temperature_c_18" formatted="false">Temperatura: -- °C</string>
+    <string name="ui_ram_free_mb_mb_19" formatted="false">RAM libre: -- MB / -- MB</string>
+    <string name="ui_free_ram_20" formatted="false">⚡ Liberar RAM</string>
+    <string name="ui_free_storage_gb_gb_21" formatted="false">Almacenamiento libre: -- GB / -- GB</string>
+    <string name="ui_short_carga_and_temperature_22" formatted="false">HISTORIAL CORTO DE CARGA Y TEMPERATURA</string>
+    <string name="ui_restart_23" formatted="false">Reiniciar</string>
+    <string name="ui_recording_thermal_and_charge_24" formatted="false">Registrando muestras térmicas y de carga en memoria...</string>
+    <string name="ui_str_25_25" formatted="false">🌡 --\n⚡ --</string>
+    <string name="ui_simple_pc_mobile_connection_26" formatted="false">CONEXIÓN SIMPLE PC ↔ MÓVIL (SIN DESARROLLADOR)</string>
+    <string name="ui_searching_for_pc_in_your_wi_27" formatted="false">📡 Buscando PC en tu red Wi-Fi...</string>
+    <string name="ui_web_pc_mode_http_8765_28" formatted="false">Modo Web PC: http://--:8765</string>
+    <string name="ui_search_for_pc_29" formatted="false">↻ Buscar PC</string>
+    <string name="ui_fast_wi_fi_direct_transfer_30" formatted="false">TRANSFERENCIA RÁPIDA WI-FI DIRECTO</string>
+    <string name="ui_send_nphone_pc_31" formatted="false">↑  ENVIAR\nMóvil ➔ PC</string>
+    <string name="ui_receive_npc_phone_32" formatted="false">↓  RECIBIR\nPC ➔ Móvil</string>
+    <string name="ui_send_fast_by_category_33" formatted="false">Enviar rápido por categoría:</string>
+    <string name="ui_photos_34" formatted="false">📷 Fotos</string>
+    <string name="ui_music_35" formatted="false">🎵 Música</string>
+    <string name="ui_all_36" formatted="false">📂 Todo</string>
+    <string name="ui_sending_file_37" formatted="false">↑ Enviando archivo...</string>
+    <string name="ui_transfer_history_pc_phone_38" formatted="false">HISTORIAL DE TRANSFERENCIAS (PC ↔ MÓVIL)</string>
+    <string name="ui_clear_39" formatted="false">Limpiar</string>
+    <string name="ui_realtime_cpu_soc_processor_40" formatted="false">PROCESADOR (CPU / SoC) EN TIEMPO REAL</string>
+    <string name="ui_reading_frequencies_per_core_41" formatted="false">Leyendo frecuencias por núcleo...</string>
+    <string name="ui_screen_physical_battery_and_42" formatted="false">PANTALLA, BATERÍA FÍSICA Y SISTEMA</string>
+    <string name="ui_loading_specifications_43" formatted="false">Cargando especificaciones...</string>
+    <string name="ui_sensors_and_physical_capabil_44" formatted="false">SENSORES Y CAPACIDADES FÍSICAS</string>
+    <string name="ui_analyzing_sensors_45" formatted="false">Analizando sensores...</string>
+    <string name="ui_copy_technical_sheet_46" formatted="false">📋 Copiar ficha técnica completa</string>
+    <string name="ui_portapapeles_and_links_from_47" formatted="false">PORTAPAPELES Y ENLACES DESDE PC</string>
+    <string name="ui_no_recent_sends_from_monitor_48" formatted="false">Sin envíos recientes desde MonitorTelefono</string>
+    <string name="ui_send_text_or_urls_from_the_p_49" formatted="false">Envía texto o URLs desde la PC vía ADB (PC_CLIPBOARD / PC_OPEN_URL) para copiarlos o abrirlos al instante.</string>
+    <string name="ui_copy_received_50" formatted="false">📋 Copiar recibido</string>
+    <string name="ui_open_link_51" formatted="false">🌐 Abrir enlace</string>
+    <string name="ui_notification_on_receiving_te_52" formatted="false">Notificación al recibir texto o enlace</string>
+    <string name="ui_open_received_urls_instantly_53" formatted="false">Abrir URLs recibidas al instante</string>
+    <string name="ui_network_and_latency_monitor_54" formatted="false">MONITOR DE RED Y LATENCIA (PING)</string>
+    <string name="ui_wi_fi_signal_55" formatted="false">Señal Wi-Fi: --</string>
+    <string name="ui_router_ip_or_pc_e_g_192_168_56" formatted="false">IP Router o PC (ej. 192.168.0.1)</string>
+    <string name="ui_test_ping_57" formatted="false">📡 Probar Ping</string>
+    <string name="ui_check_latency_to_your_router_58" formatted="false">Comprueba la latencia hacia tu router o PC para saber si scrcpy 60 FPS irá fluido.</string>
+    <string name="ui_local_optimization_and_fast_59" formatted="false">OPTIMIZACIÓN LOCAL Y ACCESOS RÁPIDOS</string>
+    <string name="ui_free_background_processes_ra_60" formatted="false">⚡ Liberar procesos en segundo plano (RAM)</string>
+    <string name="ui_safe_mode_closes_only_inacti_61" formatted="false">Modo seguro: cierra solo procesos inactivos sin afectar tus archivos.</string>
+    <string name="ui_open_downloads_files_receive_62" formatted="false">📂 Abrir Descargas (archivos recibidos de PC)</string>
+    <string name="ui_developer_options_wi_fi_debu_63" formatted="false">⚙ Opciones de desarrollador / Depuración Wi-Fi</string>
+    <string name="ui_wi_fi_settings_64" formatted="false">📶 Ajustes de red Wi-Fi</string>
+    <string name="ui_tips_add_the_monitor_compa_e_65" formatted="false">💡 Tips: Agrega el Widget \'Monitor Compañero\' en tu pantalla de inicio y el mosaico \'Monitor IP / ADB\' en Ajustes Rápidos.</string>
+    <string name="ui_beta_0_4_0_wi_fi_direct_rust_66" formatted="false">Beta 0.4.0 (Wi-Fi Directo + Rust JNI) · created by Frost_343</string>
+    <string name="ui_dashboard_67" formatted="false">📊\nPanel</string>
+    <string name="ui_transfer_68" formatted="false">⇄\nTransferir</string>
+    <string name="ui_hardware_69" formatted="false">🧠\nHardware</string>
+    <string name="ui_tools_70" formatted="false">🛠\nÚtiles</string>
+    <string name="ui_waiting_71" formatted="false">● En espera</string>
+    <string name="ui_no_wi_fi_72" formatted="false">Sin Wi-Fi</string>
+</resources>

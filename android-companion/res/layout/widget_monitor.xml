@@ -21,7 +21,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Monitor Compañero"
+            android:text="@string/ui_phone_task_manager_monitor_c_1"
             android:textColor="#F1F5FF"
             android:textSize="12.5sp"
             android:textStyle="bold" />
@@ -37,7 +37,7 @@
             android:paddingTop="2dp"
             android:paddingRight="8dp"
             android:paddingBottom="2dp"
-            android:text="● En espera"
+            android:text="@string/ui_waiting_71"
             android:textColor="#FFB84D"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -86,7 +86,7 @@
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:maxLines="1"
-            android:text="Sin Wi-Fi"
+            android:text="@string/ui_no_wi_fi_72"
             android:textColor="#2EE59D"
             android:textSize="14sp"
             android:textStyle="bold" />

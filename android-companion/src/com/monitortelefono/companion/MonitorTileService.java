@@ -50,11 +50,11 @@ public class MonitorTileService extends TileService {
             tile.setLabel("IP " + ip);
             tile.setState(Tile.STATE_ACTIVE);
         } else {
-            tile.setLabel("Monitor Compañero");
+            tile.setLabel(I18n.tr("Phone Task Manager / Monitor Compañero", "Monitor Compañero"));
             tile.setState(adb == 1 ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         }
         if (Build.VERSION.SDK_INT >= 29) {
-            tile.setSubtitle(adb == 1 ? "ADB activo · Beta 0.3.0" : "Abrir telemetría");
+            tile.setSubtitle(adb == 1 ? I18n.tr("ADB active · Beta 0.3.0", "ADB activo · Beta 0.3.0") : I18n.tr("Open telemetry", "Abrir telemetría"));
         }
         tile.updateTile();
     }

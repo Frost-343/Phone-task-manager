@@ -44,8 +44,8 @@ public final class NativeCore {
         String safeTransport = transport == null ? "" : transport;
         if (!LOADED) {
             return connected
-                    ? "Enlace activo con " + safePc + " vía " + safeTransport
-                    : "Esperando señal de MonitorTelefono en la PC";
+                    ? I18n.tr("Active link with ", "Enlace activo con ") + safePc + I18n.tr(" via ", " vía ") + safeTransport
+                    : I18n.tr("Waiting for MonitorTelefono signal on the PC", "Esperando señal de MonitorTelefono en la PC");
         }
         return formatPcStatusSummary(connected, safePc, safeTransport, ageSecs);
     }
@@ -66,7 +66,7 @@ public final class NativeCore {
             int fallbackDesignMah
     ) {
         if (!LOADED) {
-            return (charging ? "⚡ Cargando" : "0.0 W") + "|-- mA|-- mAh|"
+            return (charging ? I18n.tr("⚡ Loading", "⚡ Cargando") : "0.0 W") + "|-- mA|-- mAh|"
                     + (fallbackDesignMah > 0 ? fallbackDesignMah + " mAh" : "-- mAh");
         }
         return computeBatteryPowerSummary(

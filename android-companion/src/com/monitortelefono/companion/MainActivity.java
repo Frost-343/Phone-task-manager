@@ -171,7 +171,7 @@ public class MainActivity extends Activity {
     private TextView tvTransferActiveSpeed;
     private TextView tvTransferActiveSub;
     private ProgressBar pbTransferTransfer;
-    private String pendingPickCategory = "Archivo";
+    private String pendingPickCategory = I18n.tr("File", "Archivo");
     private Button btnLimOff;
     private Button btnLim80;
     private Button btnLim90;
@@ -478,27 +478,27 @@ public class MainActivity extends Activity {
         btnTransferScan.setOnClickListener(v -> {
             CompanionLanServer.getInstance(this).ensureStarted();
             CompanionLanServer.getInstance(this).sendDiscoveryBurstNow();
-            Toast.makeText(this, "📡 Buscando PC MonitorTelefono en tu Wi-Fi...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.tr("📡 Searching for PC MonitorTelefono in your Wi-Fi...", "📡 Buscando PC MonitorTelefono en tu Wi-Fi..."), Toast.LENGTH_SHORT).show();
             refreshTransferUi();
         });
         btnTransferManualIp.setOnClickListener(v -> showManualPcConnectDialog());
         btnTransferCopyWeb.setOnClickListener(v -> {
             String ip = MonitorForegroundService.getWifiIpv4();
             if (ip == null || ip.isEmpty()) {
-                Toast.makeText(this, "Conecta el móvil a una red Wi-Fi primero", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("Connect the mobile to a Wi-Fi network first", "Conecta el móvil a una red Wi-Fi primero"), Toast.LENGTH_SHORT).show();
                 return;
             }
             String url = "http://" + ip + ":" + TransferStore.PHONE_HTTP_PORT;
-            copyToClipboard("Web PC URL", url, "URL Web PC copiada: " + url);
+            copyToClipboard("Web PC URL", url, I18n.tr("Web PC URL copied: ", "URL Web PC copiada: ") + url);
         });
-        btnTransferSend.setOnClickListener(v -> launchTransferFilePicker("*/*", "Archivo"));
+        btnTransferSend.setOnClickListener(v -> launchTransferFilePicker("*/*", I18n.tr("File", "Archivo")));
         btnTransferReceive.setOnClickListener(v -> showReceiveGuideDialog());
         btnCatPhotos.setOnClickListener(v -> launchTransferFilePicker("image/*", "Foto"));
         btnCatVideos.setOnClickListener(v -> launchTransferFilePicker("video/*", "Video"));
-        btnCatAudio.setOnClickListener(v -> launchTransferFilePicker("audio/*", "Música"));
+        btnCatAudio.setOnClickListener(v -> launchTransferFilePicker("audio/*", I18n.tr("Music", "Música")));
         btnCatApks.setOnClickListener(v -> showInstalledAppsApkPicker());
         btnCatDocs.setOnClickListener(v -> launchTransferFilePicker("application/*", "Documento"));
-        btnCatAllFiles.setOnClickListener(v -> launchTransferFilePicker("*/*", "Archivo"));
+        btnCatAllFiles.setOnClickListener(v -> launchTransferFilePicker("*/*", I18n.tr("File", "Archivo")));
         btnTransferClearHistory.setOnClickListener(v -> {
             TransferStore.clearHistory(this);
             refreshTransferUi();
@@ -526,10 +526,10 @@ public class MainActivity extends Activity {
             if (isChecked) {
                 ensureNotificationPermission(true);
                 startMonitorServiceSafe();
-                Toast.makeText(this, "Monitor en segundo plano activado", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("Background Monitor Activated", "Monitor en segundo plano activado"), Toast.LENGTH_SHORT).show();
             } else {
                 stopService(new Intent(this, MonitorForegroundService.class));
-                Toast.makeText(this, "Monitor en segundo plano detenido", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("Background Monitor Deactivated", "Monitor en segundo plano detenido"), Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -537,7 +537,7 @@ public class MainActivity extends Activity {
 
         btnCopyIp.setOnClickListener(v -> {
             if (currentIp.isEmpty() || currentIp.equals("--")) {
-                Toast.makeText(this, "Conéctate a una red Wi-Fi primero", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("Connect to a Wi-Fi network first", "Conéctate a una red Wi-Fi primero"), Toast.LENGTH_SHORT).show();
                 return;
             }
             copyToClipboard("Wi-Fi IP", currentIp, "IP copiada: " + currentIp);
@@ -553,7 +553,7 @@ public class MainActivity extends Activity {
 
         btnCopySpecs.setOnClickListener(v -> {
             if (!lastFullSpecsSummary.isEmpty()) {
-                copyToClipboard("Ficha Técnica", lastFullSpecsSummary, "Ficha técnica copiada al portapapeles");
+                copyToClipboard(I18n.tr("Technical Sheet", "Ficha Técnica"), lastFullSpecsSummary, I18n.tr("Technical Sheet copied to clipboard", "Ficha técnica copiada al portapapeles"));
             }
         });
 
@@ -571,7 +571,7 @@ public class MainActivity extends Activity {
         btnResetHistory.setOnClickListener(v -> {
             TelemetryHistoryStore.resetSession();
             updateHistoryCard();
-            Toast.makeText(this, "Historial de sesión reiniciado", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.tr("Session History Reset", "Historial de sesión reiniciado"), Toast.LENGTH_SHORT).show();
         });
 
         swClipNotify.setChecked(prefs.getBoolean(PcClipboardReceiver.PREF_CLIP_NOTIFY, true));
@@ -590,34 +590,34 @@ public class MainActivity extends Activity {
         btnCopyLastClip.setOnClickListener(v -> {
             String lastText = prefs.getString(PcClipboardReceiver.PREF_LAST_CLIP_TEXT, "");
             if (lastText == null || lastText.isEmpty()) {
-                Toast.makeText(this, "Aún no se ha recibido texto desde la PC", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("No text received from the PC yet", "Aún no se ha recibido texto desde la PC"), Toast.LENGTH_SHORT).show();
                 return;
             }
-            copyToClipboard("MonitorTelefono PC", lastText, "Texto recibido copiado al portapapeles");
+            copyToClipboard(I18n.tr("MonitorPhone PC", "MonitorTelefono PC"), lastText, I18n.tr("Text received copied to clipboard", "Texto recibido copiado al portapapeles"));
         });
 
         btnOpenLastUrl.setOnClickListener(v -> {
             String lastText = prefs.getString(PcClipboardReceiver.PREF_LAST_CLIP_TEXT, "");
             String url = PcClipboardReceiver.normalizeUrlOrNull(lastText);
             if (url == null) {
-                Toast.makeText(this, "El último texto recibido no es un enlace web", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("The last received text is not a web link", "El último texto recibido no es un enlace web"), Toast.LENGTH_SHORT).show();
                 return;
             }
             if (!PcClipboardReceiver.openUrlSafe(this, url)) {
-                Toast.makeText(this, "No se pudo abrir el navegador", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("Could not open the browser", "No se pudo abrir el navegador"), Toast.LENGTH_SHORT).show();
             }
         });
     }
 
     private void showThemeDialog() {
         final String[] options = new String[]{
-                "✨ Studio Oscuro (Azul moderno)",
-                "🌙 OLED Carbón (Negro puro)",
-                "☀ Claro (Modo día)",
-                "🌌 Aurora (Índigo / Esmeralda)"
+                I18n.tr("✨ Dark Studio (Modern Blue)", "✨ Studio Oscuro (Azul moderno)"),
+                I18n.tr("🌙 OLED Carbon (Pure Black)", "🌙 OLED Carbón (Negro puro)"),
+                I18n.tr("☀ Clear (Day Mode)", "☀ Claro (Modo día)"),
+                I18n.tr("🌌 Aurora (Indigo / Emerald)", "🌌 Aurora (Índigo / Esmeralda)")
         };
         new AlertDialog.Builder(this)
-                .setTitle("Seleccionar tema visual")
+                .setTitle(I18n.tr("Select Visual Theme", "Seleccionar tema visual"))
                 .setSingleChoiceItems(options, Math.min(themeMode, 3), (dialog, which) -> {
                     themeMode = which;
                     prefs.edit().putInt(PREF_THEME, themeMode).apply();
@@ -636,7 +636,7 @@ public class MainActivity extends Activity {
             ensureNotificationPermission(true);
             Toast.makeText(this, "Alarma de carga fijada al " + pct + "%", Toast.LENGTH_SHORT).show();
         } else {
-            Toast.makeText(this, "Alarma de límite de carga desactivada", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.tr("Battery and Temperature Alerts Disabled", "Alarma de límite de carga desactivada"), Toast.LENGTH_SHORT).show();
         }
         styleLimitButtons();
     }
@@ -700,7 +700,7 @@ public class MainActivity extends Activity {
         boxIp.setBackground(makeRounded(ipBoxBg, borderCol, 12));
         boxLastClip.setBackground(makeRounded(ipBoxBg, borderCol, 12));
 
-        btnThemeToggle.setText(themeMode == 0 ? "✨ Studio" : themeMode == 1 ? "🌙 OLED" : themeMode == 2 ? "☀ Claro" : "🌌 Aurora");
+        btnThemeToggle.setText(themeMode == 0 ? "✨ Studio" : themeMode == 1 ? "🌙 OLED" : themeMode == 2 ? I18n.tr("☀ Clear", "☀ Claro") : "🌌 Aurora");
         btnThemeToggle.setBackground(makeRounded(neutralBtnBg, borderCol, 10));
         btnThemeToggle.setTextColor(neutralBtnFg);
 
@@ -904,7 +904,7 @@ public class MainActivity extends Activity {
         }
         NotificationChannel chPc = new NotificationChannel(
                 CHANNEL_PC_ALERTS,
-                "Conexión con la PC",
+                I18n.tr("PC Connection", "Conexión con la PC"),
                 NotificationManager.IMPORTANCE_HIGH
         );
         chPc.setDescription("Notifica cuando MonitorTelefono se conecta o desconecta.");
@@ -912,10 +912,10 @@ public class MainActivity extends Activity {
 
         NotificationChannel chBat = new NotificationChannel(
                 CHANNEL_BAT_ALERTS,
-                "Alertas de batería y temperatura",
+                I18n.tr("Battery and Temperature Alerts", "Alertas de batería y temperatura"),
                 NotificationManager.IMPORTANCE_HIGH
         );
-        chBat.setDescription("Avisa cuando la batería alcanza el límite elegido o sube la temperatura.");
+        chBat.setDescription(I18n.tr("Alert when battery reaches the chosen limit or temperature increases.", "Avisa cuando la batería alcanza el límite elegido o sube la temperatura."));
         nm.createNotificationChannel(chBat);
         PcClipboardReceiver.ensureChannel(this);
     }
@@ -948,10 +948,10 @@ public class MainActivity extends Activity {
         }
         String pcLabel = lastPcName.isEmpty() ? "PC" : lastPcName;
         String viaLabel = lastPcTransport.isEmpty() ? "ADB" : lastPcTransport;
-        String title = connected ? "PC conectada" : "PC desconectada";
+        String title = connected ? I18n.tr("PC connected", "PC conectada") : I18n.tr("PC disconnected", "PC desconectada");
         String body = connected
-                ? String.format(Locale.getDefault(), "Conectado a %s (%s)", pcLabel, viaLabel)
-                : String.format(Locale.getDefault(), "Se perdió la conexión con %s", pcLabel);
+                ? String.format(Locale.getDefault(), I18n.tr("Connected to %s (%s)", "Conectado a %s (%s)"), pcLabel, viaLabel)
+                : String.format(Locale.getDefault(), I18n.tr("Lost connection with %s", "Se perdió la conexión con %s"), pcLabel);
         postHighNotification(NOTIF_ID_PC_STATUS, CHANNEL_PC_ALERTS, title, body, connected ? "#2EE59D" : "#FF5C7C");
     }
 
@@ -1001,16 +1001,16 @@ public class MainActivity extends Activity {
         if (lanActive) {
             tvPcStatus.setText(String.format(
                     Locale.getDefault(),
-                    "● Conectado (%s · Wi-Fi Directo)",
+                    I18n.tr("● Connected (%s · Wi-Fi Direct)", "● Conectado (%s · Wi-Fi Directo)"),
                     TransferStore.getPairedPcName()
             ));
             tvPcStatus.setTextColor(Color.parseColor(themeMode == 2 ? "#047857" : "#00E5A0"));
             tvPcStatus.setBackgroundResource(R.drawable.bg_pill_connected);
-            tvPcSummary.setText("Enlace directo activo sin Opciones de Desarrollador · Listo para transferir archivos");
+            tvPcSummary.setText(I18n.tr("Active direct link without Developer Options · Ready to transfer files", "Enlace directo activo sin Opciones de Desarrollador · Listo para transferir archivos"));
         } else if (adbActive) {
             tvPcStatus.setText(String.format(
                     Locale.getDefault(),
-                    "● Conectado (%s · %s)",
+                    I18n.tr("● Connected (%s · %s)", "● Conectado (%s · %s)"),
                     lastPcName,
                     lastPcTransport
             ));
@@ -1019,27 +1019,27 @@ public class MainActivity extends Activity {
             long ageSecs = ageMs >= 0 ? (ageMs / 1000L) : -1L;
             tvPcSummary.setText(NativeCore.safeFormatPcSummary(true, lastPcName, lastPcTransport, ageSecs));
         } else if (usbPlugged) {
-            tvPcStatus.setText("● USB conectado · O usa Wi-Fi Directo");
+            tvPcStatus.setText(I18n.tr("● USB connected · Use Wi-Fi Direct", "● USB conectado · O usa Wi-Fi Directo"));
             tvPcStatus.setTextColor(Color.parseColor(themeMode == 2 ? "#B45309" : "#FFB84D"));
             tvPcStatus.setBackgroundResource(R.drawable.bg_pill_waiting);
-            tvPcSummary.setText("Abre MonitorTelefono en tu PC (no necesitas Opciones de desarrollador para Wi-Fi Directo).");
+            tvPcSummary.setText(I18n.tr("Open MonitorTelefono on your PC (no need for Developer Options for Wi-Fi Direct).", "Abre MonitorTelefono en tu PC (no necesitas Opciones de desarrollador para Wi-Fi Directo)."));
         } else {
-            tvPcStatus.setText("● Listo para conectar (PIN " + TransferStore.getOrCreatePin(this) + ")");
+            tvPcStatus.setText(I18n.tr("● Ready to connect (PIN ", "● Listo para conectar (PIN ") + TransferStore.getOrCreatePin(this) + ")");
             tvPcStatus.setTextColor(Color.parseColor(themeMode == 2 ? "#0284C7" : "#38BDF8"));
             tvPcStatus.setBackgroundResource(R.drawable.bg_pill_waiting);
-            tvPcSummary.setText("Abre MonitorTelefono en tu PC en el mismo Wi-Fi y conecta en 1 toque desde Transferir.");
+            tvPcSummary.setText(I18n.tr("Open MonitorTelefono on your PC in the same Wi-Fi and connect in one tap from Transfer.", "Abre MonitorTelefono en tu PC en el mismo Wi-Fi y conecta en 1 toque desde Transferir."));
         }
     }
 
     private void updateMetrics() {
         currentIp = MonitorForegroundService.getWifiIpv4();
-        tvWifiIp.setText(currentIp.isEmpty() ? "Sin Wi-Fi" : (currentIp + "  ·  PIN " + TransferStore.getOrCreatePin(this)));
+        tvWifiIp.setText(currentIp.isEmpty() ? I18n.tr("No Wi-Fi", "Sin Wi-Fi") : (currentIp + "  ·  PIN " + TransferStore.getOrCreatePin(this)));
         if (activeTab == 1) {
             refreshTransferUi();
         }
 
         int adbEnabled = Settings.Global.getInt(getContentResolver(), Settings.Global.ADB_ENABLED, 0);
-        tvAdbStatus.setText("USB ADB: " + (adbEnabled == 1 ? "Activo" : "Inactivo"));
+        tvAdbStatus.setText("USB ADB: " + (adbEnabled == 1 ? I18n.tr("Active", "Activo") : I18n.tr("Inactive", "Inactivo")));
         tvAdbStatus.setTextColor(Color.parseColor(adbEnabled == 1
                 ? (themeMode == 2 ? "#047857" : "#2EE59D")
                 : (themeMode == 2 ? "#475569" : "#A7B5DC")));
@@ -1049,7 +1049,7 @@ public class MainActivity extends Activity {
         int pct = 0;
         float tempC = 0.0f;
         float voltageV = 0.0f;
-        String batHealthStr = "Buena";
+        String batHealthStr = I18n.tr("Good", "Buena");
         String batTech = "Li-poly";
         String realCapStr = "-- mAh";
         String wattsStr = "0.0 W";
@@ -1069,15 +1069,15 @@ public class MainActivity extends Activity {
             int status = batIntent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
             boolean isCharging = (status == BatteryManager.BATTERY_STATUS_CHARGING
                     || status == BatteryManager.BATTERY_STATUS_FULL && plugged != 0);
-            String statusStr = (status == BatteryManager.BATTERY_STATUS_CHARGING) ? "Cargando"
-                    : (status == BatteryManager.BATTERY_STATUS_FULL) ? "Completa" : "En uso";
+            String statusStr = (status == BatteryManager.BATTERY_STATUS_CHARGING) ? I18n.tr("Loading", "Cargando")
+                    : (status == BatteryManager.BATTERY_STATUS_FULL) ? I18n.tr("Complete", "Completa") : "En uso";
             String techExtra = batIntent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY);
             if (techExtra != null && !techExtra.isEmpty()) {
                 batTech = techExtra;
             }
             int healthCode = batIntent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_GOOD);
             batHealthStr = (healthCode == BatteryManager.BATTERY_HEALTH_OVERHEAT) ? "Sobrecalentada"
-                    : (healthCode == BatteryManager.BATTERY_HEALTH_DEAD) ? "Degradada" : "Buena";
+                    : (healthCode == BatteryManager.BATTERY_HEALTH_DEAD) ? "Degradada" : I18n.tr("Good", "Buena");
 
             long currentRaw = 0L;
             long counterUah = 0L;
@@ -1103,11 +1103,11 @@ public class MainActivity extends Activity {
             }
             TelemetryHistoryStore.recordSample(pct, tempC, wattsStr, isCharging);
 
-            tvBattery.setText(String.format(Locale.getDefault(), "Batería (%s · %.2f V)", statusStr, voltageV));
+            tvBattery.setText(String.format(Locale.getDefault(), I18n.tr("Battery (%s · %.2f V)", "Batería (%s · %.2f V)"), statusStr, voltageV));
             tvBatteryPct.setText(String.format(Locale.getDefault(), "%d%%", pct));
             tvBatteryPower.setText(String.format(
                     Locale.getDefault(),
-                    "Potencia: %s (%s) · Actual: %s · Real: %s",
+                    I18n.tr("Power: %s (%s) · Current: %s · Real: %s", "Potencia: %s (%s) · Actual: %s · Real: %s"),
                     wattsStr,
                     maStr,
                     storedMahStr,
@@ -1115,7 +1115,7 @@ public class MainActivity extends Activity {
             ));
             pbBattery.setProgress(pct);
 
-            tvTempLabel.setText(String.format(Locale.getDefault(), "Temperatura: %.1f °C", tempC));
+            tvTempLabel.setText(String.format(Locale.getDefault(), I18n.tr("Temperature: %.1f °C", "Temperatura: %.1f °C"), tempC));
             pbTemp.setProgress(Math.min(55, Math.max(0, Math.round(tempC))));
 
             int thermalState = NativeCore.safeEvaluateThermalState(tempC);
@@ -1137,8 +1137,8 @@ public class MainActivity extends Activity {
                     postHighNotification(
                             NOTIF_ID_BAT_LIMIT,
                             CHANNEL_BAT_ALERTS,
-                            "Límite de carga alcanzado (" + pct + "%)",
-                            "La batería llegó al límite configurado (" + batLimitPct + "%).",
+                            I18n.tr("Battery limit reached (", "Límite de carga alcanzado (") + pct + "%)",
+                            I18n.tr("Battery reached the configured limit (", "La batería llegó al límite configurado (") + batLimitPct + "%).",
                             "#2EE59D"
                     );
                 }
@@ -1147,8 +1147,8 @@ public class MainActivity extends Activity {
                     postHighNotification(
                             NOTIF_ID_BAT_LIMIT + 1,
                             CHANNEL_BAT_ALERTS,
-                            "Alerta térmica (" + String.format(Locale.getDefault(), "%.1f °C", tempC) + ")",
-                            "La temperatura superó 42 °C. Evita exigir el equipo mientras carga.",
+                            I18n.tr("Thermal Alert (", "Alerta térmica (") + String.format(Locale.getDefault(), "%.1f °C", tempC) + ")",
+                            I18n.tr("Temperature exceeded 42 °C. Avoid using the device while charging.", "La temperatura superó 42 °C. Evita exigir el equipo mientras carga."),
                             "#FFB84D"
                     );
                 }
@@ -1167,7 +1167,7 @@ public class MainActivity extends Activity {
             totalMb = mi.totalMem / (1024L * 1024L);
             availMb = mi.availMem / (1024L * 1024L);
             int usedPct = totalMb > 0 ? (int) (((totalMb - availMb) * 100L) / totalMb) : 0;
-            tvRam.setText(String.format(Locale.getDefault(), "RAM libre: %d MB / %d MB", availMb, totalMb));
+            tvRam.setText(String.format(Locale.getDefault(), I18n.tr("Free RAM: %d MB / %d MB", "RAM libre: %d MB / %d MB"), availMb, totalMb));
             tvRamPct.setText(String.format(Locale.getDefault(), "%d%%", usedPct));
             pbRam.setProgress(usedPct);
         }
@@ -1179,7 +1179,7 @@ public class MainActivity extends Activity {
         double totalGb = totalBytes / (1024.0 * 1024.0 * 1024.0);
         double availGb = availBytes / (1024.0 * 1024.0 * 1024.0);
         int stoUsedPct = totalBytes > 0 ? (int) (((totalBytes - availBytes) * 100L) / totalBytes) : 0;
-        tvStorage.setText(String.format(Locale.getDefault(), "Almacenamiento libre: %.1f GB / %.1f GB", availGb, totalGb));
+        tvStorage.setText(String.format(Locale.getDefault(), I18n.tr("Free storage: %.1f GB / %.1f GB", "Almacenamiento libre: %.1f GB / %.1f GB"), availGb, totalGb));
         tvStoragePct.setText(String.format(Locale.getDefault(), "%d%%", stoUsedPct));
         pbStorage.setProgress(stoUsedPct);
 
@@ -1197,7 +1197,7 @@ public class MainActivity extends Activity {
     private void updateHistoryCard() {
         TelemetryHistoryStore.Snapshot snap = TelemetryHistoryStore.getSnapshot();
         if (snap.totalSamples == 0) {
-            tvHistoryStats.setText("Registrando muestras térmicas y de carga en memoria...");
+            tvHistoryStats.setText(I18n.tr("Recording thermal and charge samples in memory...", "Registrando muestras térmicas y de carga en memoria..."));
             tvHistorySparklines.setText("🌡 --\n⚡ --");
             return;
         }
@@ -1208,17 +1208,17 @@ public class MainActivity extends Activity {
                     : "";
             chargeInfo = String.format(
                     Locale.getDefault(),
-                    "⚡ Carga media: %.1f W · Pico: %.1f W%s",
+                    I18n.tr("⚡ Average charge: %.1f W · Peak: %.1f W%s", "⚡ Carga media: %.1f W · Pico: %.1f W%s"),
                     snap.avgChargeWatts,
                     snap.peakChargeWatts,
                     rateSuffix
             );
         } else {
-            chargeInfo = "⚡ Carga en sesión: sin muestras de carga activa";
+            chargeInfo = I18n.tr("⚡ Charge in session: no active charge samples", "⚡ Carga en sesión: sin muestras de carga activa");
         }
         String summary = String.format(
                 Locale.getDefault(),
-                "Sesión: %s (%d muestras · buffer circular %d)\n🌡 Térmico: mín %.1f °C · media %.1f °C · pico %.1f °C (%s)\n%s",
+                I18n.tr("Session: %s (%d samples · circular buffer %d)\n🌡 Thermal: min %.1f °C · avg %.1f °C · peak %.1f °C (%s)\n%s", "Sesión: %s (%d muestras · buffer circular %d)\n🌡 Térmico: mín %.1f °C · media %.1f °C · pico %.1f °C (%s)\n%s"),
                 snap.formatDuration(),
                 snap.totalSamples,
                 TelemetryHistoryStore.CAPACITY,
@@ -1243,16 +1243,16 @@ public class MainActivity extends Activity {
         boolean isUrl = prefs.getBoolean(PcClipboardReceiver.PREF_LAST_CLIP_URL, false);
 
         if (lastText == null || lastText.isEmpty() || lastTs <= 0L) {
-            tvLastClipMeta.setText("Sin envíos recientes desde MonitorTelefono");
-            tvLastClipContent.setText("Envía texto o URLs desde la PC vía ADB (PC_CLIPBOARD / PC_OPEN_URL) para copiarlos o abrirlos al instante.");
+            tvLastClipMeta.setText(I18n.tr("No recent sends from MonitorTelefono", "Sin envíos recientes desde MonitorTelefono"));
+            tvLastClipContent.setText(I18n.tr("Send text or URLs from the PC via ADB (PC_CLIPBOARD / PC_OPEN_URL) to copy them or open them instantly.", "Envía texto o URLs desde la PC vía ADB (PC_CLIPBOARD / PC_OPEN_URL) para copiarlos o abrirlos al instante."));
             btnOpenLastUrl.setAlpha(0.55f);
             return;
         }
         String timeStr = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date(lastTs));
         tvLastClipMeta.setText(String.format(
                 Locale.getDefault(),
-                "%s recibido a las %s (copiado al portapapeles)",
-                isUrl ? "🌐 Enlace" : "📋 Texto",
+                I18n.tr("%s received at %s (copied to clipboard)", "%s recibido a las %s (copiado al portapapeles)"),
+                isUrl ? I18n.tr("🌐 Link", "🌐 Enlace") : "📋 Texto",
                 timeStr
         ));
         tvLastClipContent.setText(lastText);
@@ -1304,10 +1304,10 @@ public class MainActivity extends Activity {
                 int linkMbps = wi.getLinkSpeed();
                 int freqMhz = wi.getFrequency();
                 String band = freqMhz >= 4900 ? "5 GHz" : (freqMhz >= 2400 ? "2.4 GHz" : "--");
-                String sigLabel = rssi >= -60 ? "Excelente" : (rssi >= -72 ? "Buena" : "Débil");
+                String sigLabel = rssi >= -60 ? "Excelente" : (rssi >= -72 ? I18n.tr("Good", "Buena") : I18n.tr("Weak", "Débil"));
                 tvWifiDetails.setText(String.format(
                         Locale.getDefault(),
-                        "Señal: %d dBm (%s) · Enlace: %d Mbps (%s)\nIP Móvil: %s · Router: %s",
+                        I18n.tr("Signal: %d dBm (%s) · Link: %d Mbps (%s)\nMobile IP: %s · Router: %s", "Señal: %d dBm (%s) · Enlace: %d Mbps (%s)\nIP Móvil: %s · Router: %s"),
                         rssi,
                         sigLabel,
                         Math.max(0, linkMbps),
@@ -1318,7 +1318,7 @@ public class MainActivity extends Activity {
                 return;
             }
         }
-        tvWifiDetails.setText("Wi-Fi desconectado · Conéctate a la misma red que tu PC para usar ADB inalámbrico.");
+        tvWifiDetails.setText(I18n.tr("Wi-Fi disconnected · Connect to the same network as your PC to use ADB over Wi-Fi.", "Wi-Fi desconectado · Conéctate a la misma red que tu PC para usar ADB inalámbrico."));
     }
 
     private String formatRate(double kbs) {
@@ -1351,7 +1351,7 @@ public class MainActivity extends Activity {
         tvHwSocName.setText(socName);
         tvHwCpuMeta.setText(String.format(
                 Locale.getDefault(),
-                "Núcleos: %s · Promedio actual: %s (Máx %s)\nClústeres: %s\nGobernador: %s · ABIs: %s",
+                I18n.tr("Cores: %s · Current average: %s (Max %s)\nClusters: %s\nGovernor: %s · ABIs: %s", "Núcleos: %s · Promedio actual: %s (Máx %s)\nClústeres: %s\nGobernador: %s · ABIs: %s"),
                 cores,
                 avgGhz,
                 maxGhz,
@@ -1397,13 +1397,13 @@ public class MainActivity extends Activity {
 
         String dispSysText = String.format(
                 Locale.getDefault(),
-                "• Dispositivo: %s %s (%s)\n"
-                        + "• Pantalla: %d × %d px · %s · %d dpi · %s\n"
-                        + "• Batería física: %s · %s · Salud: %s (%.2f V)\n"
-                        + "• Memoria / Disco: %d MB RAM · %.1f GB libres de %.1f GB\n"
-                        + "• Sistema: Android %s (SDK %d) · Parche %s\n"
-                        + "• Compilación: %s\n"
-                        + "• Kernel: %s · Activo: %s",
+                I18n.tr("• Device: %s %s (%s)\n", "• Dispositivo: %s %s (%s)\n")
+                        + I18n.tr("• Screen: %d × %d px · %s · %d dpi · %s\n", "• Pantalla: %d × %d px · %s · %d dpi · %s\n")
+                        + I18n.tr("• Physical battery: %s · %s · Health: %s (%.2f V)\n", "• Batería física: %s · %s · Salud: %s (%.2f V)\n")
+                        + I18n.tr("• Memory / Disk: %d MB RAM · %.1f GB free of %.1f GB\n", "• Memoria / Disco: %d MB RAM · %.1f GB libres de %.1f GB\n")
+                        + I18n.tr("• System: Android %s (SDK %d) · Patch %s\n", "• Sistema: Android %s (SDK %d) · Parche %s\n")
+                        + I18n.tr("• Build: %s\n", "• Compilación: %s\n")
+                        + I18n.tr("• Kernel: %s · Active: %s", "• Kernel: %s · Activo: %s"),
                 Build.MANUFACTURER,
                 Build.MODEL,
                 Build.DEVICE,
@@ -1487,7 +1487,7 @@ public class MainActivity extends Activity {
                 Locale.getDefault(),
                 "Sensores detectados en el equipo: %d\n"
                         + "%s Huella  ·  %s NFC  ·  %s Bluetooth LE  ·  %s USB OTG  ·  %s Infrarrojos IR\n"
-                        + "%s Acelerómetro  ·  %s Giroscopio  ·  %s Brújula  ·  %s Luz  ·  %s Proximidad  ·  %s Podómetro",
+                        + I18n.tr("%s Accelerometer  ·  %s Gyroscope  ·  %s Compass  ·  %s Light  ·  %s Proximity  ·  %s Pedometer", "%s Acelerómetro  ·  %s Giroscopio  ·  %s Brújula  ·  %s Luz  ·  %s Proximidad  ·  %s Podómetro"),
                 totalSensors,
                 hasFp ? "✓" : "✕",
                 hasNfc ? "✓" : "✕",
@@ -1516,7 +1516,7 @@ public class MainActivity extends Activity {
         final String host = target;
         pingRunning = true;
         btnRunPing.setEnabled(false);
-        tvPingResult.setText("⏳ Midiendo latencia hacia " + host + "...");
+        tvPingResult.setText(I18n.tr("⏳ Measuring latency to ", "⏳ Midiendo latencia hacia ") + host + "...");
 
         new Thread(() -> {
             String summary = runPingCommand(host);
@@ -1548,9 +1548,9 @@ public class MainActivity extends Activity {
                 String[] slash = statsPart.split("/");
                 double avgMs = slash.length >= 2 ? Double.parseDouble(slash[1]) : 10.0;
                 String quality = avgMs <= 12.0
-                        ? "Excelente (ideal para scrcpy 60 FPS sin retraso)"
-                        : (avgMs <= 35.0 ? "Buena (estable para Wi-Fi ADB)" : "Latencia alta (acércate al router)");
-                return String.format(Locale.getDefault(), "✓ %s → Promedio: %.1f ms · %s", host, avgMs, quality);
+                        ? I18n.tr("Excellent (ideal for scrcpy 60 FPS without delay)", "Excelente (ideal para scrcpy 60 FPS sin retraso)")
+                        : (avgMs <= 35.0 ? I18n.tr("Good (stable for Wi-Fi ADB)", "Buena (estable para Wi-Fi ADB)") : I18n.tr("High latency (get closer to the router)", "Latencia alta (acércate al router)"));
+                return String.format(Locale.getDefault(), I18n.tr("✓ %s → Average: %.1f ms · %s", "✓ %s → Promedio: %.1f ms · %s"), host, avgMs, quality);
             }
         } catch (Exception ignored) {
         }
@@ -1565,7 +1565,7 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {
         }
-        return "✕ Sin respuesta de " + host + ". Verifica la IP o que ambos estén en la misma red Wi-Fi.";
+        return I18n.tr("✕ No response from ", "✕ Sin respuesta de ") + host + I18n.tr(". Check the IP or that both are on the same Wi-Fi network.", ". Verifica la IP o que ambos estén en la misma red Wi-Fi.");
     }
 
     private void cleanBackgroundRam() {
@@ -1602,8 +1602,8 @@ public class MainActivity extends Activity {
             long afterMb = miAfter.availMem / (1024L * 1024L);
             long diff = Math.max(0L, afterMb - beforeMb);
             String msg = diff > 5
-                    ? String.format(Locale.getDefault(), "✓ +%d MB recuperados · Libre ahora: %d MB", diff, afterMb)
-                    : String.format(Locale.getDefault(), "✓ Memoria optimizada (%d apps revisadas) · Libre: %d MB", touchedCount, afterMb);
+                    ? String.format(Locale.getDefault(), I18n.tr("✓ +%d MB recovered · Free now: %d MB", "✓ +%d MB recuperados · Libre ahora: %d MB"), diff, afterMb)
+                    : String.format(Locale.getDefault(), I18n.tr("✓ Memory optimized (%d apps reviewed) · Free: %d MB", "✓ Memoria optimizada (%d apps revisadas) · Libre: %d MB"), touchedCount, afterMb);
             tvRamCleanResult.setText(msg);
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
             updateMetrics();
@@ -1619,9 +1619,9 @@ public class MainActivity extends Activity {
         try {
             Intent i = new Intent(Intent.ACTION_GET_CONTENT);
             i.setType("*/*");
-            startActivity(Intent.createChooser(i, "Ver archivos"));
+            startActivity(Intent.createChooser(i, I18n.tr("View files", "Ver archivos")));
         } catch (Exception e) {
-            Toast.makeText(this, "Abre la app Archivos → Descargas", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.tr("Open Files app → Downloads", "Abre la app Archivos → Descargas"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -1629,7 +1629,7 @@ public class MainActivity extends Activity {
         try {
             startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
         } catch (Exception e) {
-            Toast.makeText(this, "Activa primero 'Opciones de desarrollador' en Sobre el teléfono", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, I18n.tr("Activate 'Developer Options' in About Phone first", "Activa primero 'Opciones de desarrollador' en Sobre el teléfono"), Toast.LENGTH_LONG).show();
             try {
                 startActivity(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS));
             } catch (Exception ignored) {
@@ -1690,14 +1690,14 @@ public class MainActivity extends Activity {
             if (stream != null) {
                 selectTab(1);
                 CompanionLanServer.getInstance(this).sendUrisToPcAsync(Collections.singletonList(stream), "Compartido");
-                Toast.makeText(this, "↑ Enviando archivo compartido al PC...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("↑ Sending shared file to PC...", "↑ Enviando archivo compartido al PC..."), Toast.LENGTH_SHORT).show();
             }
         } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
             ArrayList<Uri> streams = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
             if (streams != null && !streams.isEmpty()) {
                 selectTab(1);
                 CompanionLanServer.getInstance(this).sendUrisToPcAsync(streams, "Compartido");
-                Toast.makeText(this, "↑ Enviando " + streams.size() + " archivo(s) al PC...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("↑ Sending ", "↑ Enviando ") + streams.size() + I18n.tr(" file(s) to PC...", " archivo(s) al PC..."), Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -1709,9 +1709,9 @@ public class MainActivity extends Activity {
         i.setType(mime);
         i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         try {
-            startActivityForResult(Intent.createChooser(i, "Seleccionar " + category + " para enviar a PC"), REQ_PICK_FILES_TRANSFER);
+            startActivityForResult(Intent.createChooser(i, I18n.tr("Select ", "Seleccionar ") + category + I18n.tr(" to send to PC", " para enviar a PC")), REQ_PICK_FILES_TRANSFER);
         } catch (Exception e) {
-            Toast.makeText(this, "No se pudo abrir el selector de archivos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.tr("Failed to open the file selector", "No se pudo abrir el selector de archivos"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -1731,7 +1731,7 @@ public class MainActivity extends Activity {
             }
             if (!uris.isEmpty()) {
                 CompanionLanServer.getInstance(this).sendUrisToPcAsync(uris, pendingPickCategory);
-                Toast.makeText(this, "↑ Enviando " + uris.size() + " elemento(s) al PC...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.tr("↑ Sending ", "↑ Enviando ") + uris.size() + I18n.tr(" %s on PC...", " elemento(s) al PC..."), Toast.LENGTH_SHORT).show();
                 refreshTransferUi();
             }
         }
@@ -1744,21 +1744,21 @@ public class MainActivity extends Activity {
         box.setPadding(pad, pad / 2, pad, pad / 2);
 
         EditText etIp = new EditText(this);
-        etIp.setHint("IP de tu PC (ej. 192.168.1.25)");
+        etIp.setHint(I18n.tr("Your PC's IP address (e.g., 192.168.1.25)", "IP de tu PC (ej. 192.168.1.25)"));
         etIp.setText(TransferStore.getLastSavedPcIp(this));
         etIp.setSingleLine(true);
         box.addView(etIp);
 
         EditText etPin = new EditText(this);
-        etPin.setHint("PIN de 4 dígitos de la PC (opcional)");
+        etPin.setHint(I18n.tr("4-digit PC PIN (optional)", "PIN de 4 dígitos de la PC (opcional)"));
         etPin.setSingleLine(true);
         box.addView(etPin);
 
         new AlertDialog.Builder(this)
-                .setTitle("Conectar a PC por Wi-Fi Directo")
-                .setMessage("No necesitas Opciones de Desarrollador. Escribe la IP que muestra MonitorTelefono en tu PC:")
+                .setTitle(I18n.tr("Connect to PC via Wi-Fi Direct", "Conectar a PC por Wi-Fi Directo"))
+                .setMessage(I18n.tr("No need for Developer Options. Enter the IP shown by MonitorTelefono on your PC:", "No necesitas Opciones de Desarrollador. Escribe la IP que muestra MonitorTelefono en tu PC:"))
                 .setView(box)
-                .setPositiveButton("⚡ Conectar", (d, w) -> {
+                .setPositiveButton(I18n.tr("⚡ Connect", "⚡ Conectar"), (d, w) -> {
                     String raw = etIp.getText().toString().trim();
                     String ip = raw;
                     int port = TransferStore.PC_HTTP_PORT;
@@ -1774,7 +1774,7 @@ public class MainActivity extends Activity {
                         updatePcStatusText(lastUsbPlugged);
                     });
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(I18n.tr("Cancel", "Cancelar"), null)
                 .show();
     }
 
@@ -1782,14 +1782,14 @@ public class MainActivity extends Activity {
         String ip = MonitorForegroundService.getWifiIpv4();
         String webUrl = (ip == null || ip.isEmpty()) ? "Conecta al Wi-Fi" : ("http://" + ip + ":" + TransferStore.PHONE_HTTP_PORT);
         String msg = TransferStore.isPcConnected()
-                ? "✅ Conectado a " + TransferStore.getPairedPcName() + ".\n\nArrastra archivos en MonitorTelefono PC (o usa el botón Enviar en la PC) y se guardarán automáticamente en:\nDescargas / MonitorCompanero\n\nTambién puedes abrir desde cualquier navegador:\n" + webUrl
-                : "Este móvil ya está listo para recibir archivos sin Opciones de Desarrollador.\n\n1. Abre MonitorTelefono en tu PC y pulsa '⚡ Conexión Simple' o '⇄ Transferir'.\n2. O abre esta dirección en el navegador de tu PC:\n" + webUrl;
+                ? I18n.tr("✅ Connected to ", "✅ Conectado a ") + TransferStore.getPairedPcName() + I18n.tr(".\n\nDrag files in MonitorTelefono PC (or use the Send button on the PC) and they will be automatically saved to:\nDownloads / MonitorCompanero\n\nYou can also open from any browser:\n", ".\n\nArrastra archivos en MonitorTelefono PC (o usa el botón Enviar en la PC) y se guardarán automáticamente en:\nDescargas / MonitorCompanero\n\nTambién puedes abrir desde cualquier navegador:\n") + webUrl
+                : I18n.tr("This mobile is already ready to receive files without Developer Options.\n\n1. Open MonitorTelefono on your PC and press '⚡ Simple Connection' or '⇄ Transfer'.\n2. Or open this address in your PC's browser:\n", "Este móvil ya está listo para recibir archivos sin Opciones de Desarrollador.\n\n1. Abre MonitorTelefono en tu PC y pulsa '⚡ Conexión Simple' o '⇄ Transferir'.\n2. O abre esta dirección en el navegador de tu PC:\n") + webUrl;
         new AlertDialog.Builder(this)
-                .setTitle("↓ Modo Recibir (PC ➔ Móvil)")
+                .setTitle(I18n.tr("↓ Receive Mode (PC ➔ Mobile)", "↓ Modo Recibir (PC ➔ Móvil)"))
                 .setMessage(msg)
                 .setPositiveButton("📂 Ver recibidos", (d, w) -> openDownloadsFolder())
-                .setNeutralButton("📋 Copiar Web PC", (d, w) -> copyToClipboard("Web PC", webUrl, "Copiado: " + webUrl))
-                .setNegativeButton("Cerrar", null)
+                .setNeutralButton(I18n.tr("📋 Copy Web PC", "📋 Copiar Web PC"), (d, w) -> copyToClipboard("Web PC", webUrl, I18n.tr("Copied: ", "Copiado: ") + webUrl))
+                .setNegativeButton(I18n.tr("Close", "Cerrar"), null)
                 .show();
     }
 
@@ -1809,7 +1809,7 @@ public class MainActivity extends Activity {
             return la.compareToIgnoreCase(lb);
         });
         if (userApps.isEmpty()) {
-            Toast.makeText(this, "No se encontraron apps de usuario para compartir", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.tr("No user apps found to share", "No se encontraron apps de usuario para compartir"), Toast.LENGTH_SHORT).show();
             return;
         }
         String[] labels = new String[userApps.size()];
@@ -1820,9 +1820,9 @@ public class MainActivity extends Activity {
             labels[i] = pm.getApplicationLabel(ai) + " (" + TransferStore.formatSize(f.length()) + ")";
         }
         new AlertDialog.Builder(this)
-                .setTitle("📦 Enviar Apps APK al PC (" + userApps.size() + ")")
+                .setTitle(I18n.tr("📦 Send APKs to PC (", "📦 Enviar Apps APK al PC (") + userApps.size() + ")")
                 .setMultiChoiceItems(labels, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
-                .setPositiveButton("↑ Enviar seleccionadas", (dialog, which) -> {
+                .setPositiveButton(I18n.tr("↑ Send selected", "↑ Enviar seleccionadas"), (dialog, which) -> {
                     List<File> files = new ArrayList<>();
                     List<String> names = new ArrayList<>();
                     for (int i = 0; i < userApps.size(); i++) {
@@ -1834,11 +1834,11 @@ public class MainActivity extends Activity {
                     }
                     if (!files.isEmpty()) {
                         CompanionLanServer.getInstance(this).sendLocalFilesToPcAsync(files, names, "App APK");
-                        Toast.makeText(this, "↑ Enviando " + files.size() + " APK(s) al PC...", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, I18n.tr("↑ Sending ", "↑ Enviando ") + files.size() + I18n.tr(" APK(s) to PC...", " APK(s) al PC..."), Toast.LENGTH_SHORT).show();
                         refreshTransferUi();
                     }
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(I18n.tr("Cancel", "Cancelar"), null)
                 .show();
     }
 
@@ -1855,22 +1855,22 @@ public class MainActivity extends Activity {
         String ip = MonitorForegroundService.getWifiIpv4();
         tvTransferPinBadge.setText("PIN " + pin);
         tvTransferWebUrl.setText((ip == null || ip.isEmpty())
-                ? "Conecta a Wi-Fi o Hotspot para activar el modo Web y Radar"
+                ? I18n.tr("Connect to Wi-Fi or Hotspot to activate Web and Radar mode", "Conecta a Wi-Fi o Hotspot para activar el modo Web y Radar")
                 : ("Modo Web navegador: http://" + ip + ":" + TransferStore.PHONE_HTTP_PORT));
 
         boolean connected = TransferStore.isPcConnected();
         if (connected) {
-            tvTransferStatus.setText("● Conectado a " + TransferStore.getPairedPcName() + " (" + TransferStore.getPairedPcIp() + ")");
+            tvTransferStatus.setText(I18n.tr("● Connected to ", "● Conectado a ") + TransferStore.getPairedPcName() + " (" + TransferStore.getPairedPcIp() + ")");
             tvTransferStatus.setTextColor(Color.parseColor(light ? "#047857" : "#00E5A0"));
             tvTransferStatus.setBackgroundResource(R.drawable.bg_pill_connected);
         } else {
             List<TransferStore.DiscoveredPc> pcs = TransferStore.getDiscoveredPcs();
             if (!pcs.isEmpty()) {
-                tvTransferStatus.setText("📡 " + pcs.size() + " PC detectada en Wi-Fi · Toca Conectar");
+                tvTransferStatus.setText("📡 " + pcs.size() + I18n.tr(" PC detected in Wi-Fi · Tap Connect", " PC detectada en Wi-Fi · Toca Conectar"));
                 tvTransferStatus.setTextColor(Color.parseColor(light ? "#0284C7" : "#38BDF8"));
                 tvTransferStatus.setBackgroundResource(R.drawable.bg_pill_waiting);
             } else {
-                tvTransferStatus.setText("📡 Esperando PC en el mismo Wi-Fi (sin desarrollador)");
+                tvTransferStatus.setText(I18n.tr("📡 Waiting for PC in the same Wi-Fi (no developer mode)", "📡 Esperando PC en el mismo Wi-Fi (sin desarrollador)"));
                 tvTransferStatus.setTextColor(Color.parseColor(light ? "#B45309" : "#FFB84D"));
                 tvTransferStatus.setBackgroundResource(R.drawable.bg_pill_waiting);
             }
@@ -1887,7 +1887,7 @@ public class MainActivity extends Activity {
 
             TextView tv = new TextView(this);
             tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            tv.setText("💻 " + TransferStore.getPairedPcName() + "\n" + TransferStore.getPairedPcIp() + ":" + TransferStore.getPairedPcPort() + " · Listo PC ↔ Móvil");
+            tv.setText("💻 " + TransferStore.getPairedPcName() + "\n" + TransferStore.getPairedPcIp() + ":" + TransferStore.getPairedPcPort() + I18n.tr(" · Ready PC ↔ Mobile", " · Listo PC ↔ Móvil"));
             tv.setTextColor(textPrimary);
             tv.setTextSize(12.5f);
             row.addView(tv);
@@ -1927,7 +1927,7 @@ public class MainActivity extends Activity {
                 row.addView(tv);
 
                 Button btnConn = new Button(this);
-                btnConn.setText("⚡ Conectar");
+                btnConn.setText(I18n.tr("⚡ Connect", "⚡ Conectar"));
                 btnConn.setAllCaps(false);
                 btnConn.setTextSize(12f);
                 btnConn.setTextColor(Color.WHITE);
@@ -1969,7 +1969,7 @@ public class MainActivity extends Activity {
         List<TransferStore.TransferRecord> hist = TransferStore.getHistory();
         if (hist.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText("Aún no hay transferencias. Toca ↑ ENVIAR para mandar fotos, videos, apps o documentos a tu PC, o arrastra archivos desde la PC.");
+            empty.setText(I18n.tr("No transfers yet. Tap ↑ SEND to send photos, videos, apps, or documents to your PC, or drag files from the PC.", "Aún no hay transferencias. Toca ↑ ENVIAR para mandar fotos, videos, apps o documentos a tu PC, o arrastra archivos desde la PC."));
             empty.setTextColor(textMuted);
             empty.setTextSize(12f);
             transferHistoryContainer.addView(empty);

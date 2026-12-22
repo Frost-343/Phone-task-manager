@@ -41,12 +41,12 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="monitorcompanero" android:host="pair" />
             </intent-filter>
-            <intent-filter android:label="Enviar a PC (Monitor)">
+            <intent-filter android:label="@string/share_to_pc">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
             </intent-filter>
-            <intent-filter android:label="Enviar a PC (Monitor)">
+            <intent-filter android:label="@string/share_to_pc">
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
@@ -89,7 +89,7 @@
             android:name=".MonitorAppWidget"
             android:enabled="true"
             android:exported="true"
-            android:label="Monitor Compañero">
+            android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.monitortelefono.companion.WIDGET_REFRESH" />

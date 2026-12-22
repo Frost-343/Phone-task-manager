@@ -133,7 +133,7 @@ public class PcClipboardReceiver extends BroadcastReceiver {
         try {
             ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("MonitorTelefono PC", text));
+                cm.setPrimaryClip(ClipData.newPlainText(I18n.tr("MonitorPhone PC", "MonitorTelefono PC"), text));
                 return true;
             }
         } catch (Exception ignored) {
@@ -163,10 +163,10 @@ public class PcClipboardReceiver extends BroadcastReceiver {
         }
         NotificationChannel ch = new NotificationChannel(
                 CHANNEL_CLIPBOARD,
-                "Portapapeles y enlaces desde PC",
+                I18n.tr("Clipboard and links from PC", "Portapapeles y enlaces desde PC"),
                 NotificationManager.IMPORTANCE_HIGH
         );
-        ch.setDescription("Notifica cuando MonitorTelefono envía texto o enlaces al teléfono.");
+        ch.setDescription(I18n.tr("Notify when MonitorTelefono sends text or links to the phone.", "Notifica cuando MonitorTelefono envía texto o enlaces al teléfono."));
         nm.createNotificationChannel(ch);
     }
 
@@ -197,8 +197,8 @@ public class PcClipboardReceiver extends BroadcastReceiver {
 
         boolean isUrl = (normalizedUrl != null);
         String title = isUrl
-                ? (copied ? "Enlace recibido y copiado desde PC" : "Enlace recibido desde PC")
-                : (copied ? "Texto copiado desde PC" : "Texto recibido desde PC");
+                ? (copied ? I18n.tr("Link received and copied from PC", "Enlace recibido y copiado desde PC") : I18n.tr("Link received from PC", "Enlace recibido desde PC"))
+                : (copied ? I18n.tr("Text copied from PC", "Texto copiado desde PC") : I18n.tr("Text received from PC", "Texto recibido desde PC"));
         String preview = displayPayload.length() > 140
                 ? displayPayload.substring(0, 137) + "..."
                 : displayPayload;
@@ -225,7 +225,7 @@ public class PcClipboardReceiver extends BroadcastReceiver {
             );
             Notification.Action openAction = new Notification.Action.Builder(
                     R.drawable.ic_stat_monitor,
-                    "Abrir enlace",
+                    I18n.tr("Open link", "Abrir enlace"),
                     piBrowser
             ).build();
             builder.addAction(openAction);
