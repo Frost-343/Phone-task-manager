@@ -84,6 +84,20 @@ Complete history of versions, improvements, redesigns, and fixes throughout the 
 
 ## Companion App — Android (`android-companion`)
 
+### [0.5.0-beta] — Full UI/UX Rebuild, Modular Architecture, and Stability Fixes
+- **Redesigned mobile UI for clarity and ease of use** (`res/layout/activity_main.xml`, `res/drawable/bg_hero_cta.xml`, `bg_transfer_*.xml`):
+  - Rebuilt layout from 1,610 to ~730 lines with spacious modern cards, tactile `<ripple>` feedback across all buttons, and 4 user-friendly tabs (**🏠 Home**, **⇄ Transfer**, **📱 Device**, **⚙ Tools**).
+  - Two-row header layout preventing version pill (`BETA 0.5.0`) compression on wide custom system fonts, plus a new **Quick Start Guide (`?`)** button.
+  - New **2×2 Phone Status grid** (Battery, calibrated 20–55 °C Temperature bar, RAM with 1-tap `⚡ Clean`, and Storage) for 1-glance readability.
+  - Refreshed home screen widget (`widget_monitor.xml`, `MonitorAppWidget.java`, `bg_widget.xml`) now also reflecting active Wi-Fi Direct PC connections.
+- **Modularization & theme/dialog fixes** (`ThemeManager.java`, `AppDialogs.java`, `MainActivity.java`):
+  - Extracted centralized 4-theme manager (`ThemeManager.java`) fixing invisible white-on-white status/navigation bar icons in **Light Mode** (API 26–34) and applying matching alert dialog themes.
+  - Extracted dialogs into `AppDialogs.java` with a 3-step Quick Start Guide, safe manual `IP:port` parsing, and asynchronous installed-APK listing on a background thread (preventing UI freezes).
+- **Networking, telemetry, and localization fixes** (`CompanionLanServer.java`, `MonitorForegroundService.java`, `CompanionWebUi.java`, `res/values*/strings.xml`):
+  - Fixed `setReuseAddress(true)` ordering before `bind()` on `ServerSocket` and `DatagramSocket` for reliable restarts.
+  - Fixed `plugged != 0` battery-full detection, skipped unnecessary CPU/network polling on inactive tabs, and rewrote EN/ES strings in plain language without jargon, hardcoded Spanish, or literal `%s` placeholders.
+  - Updated `build_apk.ps1` (`versionCode=7`, `versionName="0.5.0-beta"`) to also copy signed builds to `releases/MonitorCompanero_Beta_0.5.0.apk`.
+
 ### [0.4.0-beta] — Mobile Redesign and Direct Wi-Fi Transfer without Developer Options
 - **Direct Wi-Fi LAN engine** (`CompanionLanServer.java`, `TransferStore.java`, `CompanionWebUi.java`):
   - Automatic UDP radar discovery (`:45678`) and embedded HTTP server (`:8765`) with `/api/pair`, `/api/telemetry`, `/api/upload` (64 KB streaming to `MediaStore.Downloads/MonitorCompanero`), `/api/shared`, `/api/download`, `/api/clipboard`, and `/api/open-url` APIs.
