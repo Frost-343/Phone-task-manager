@@ -146,6 +146,7 @@ Los binarios compilados (`Phone task manager.exe` y `MonitorCompanero_Beta_*.apk
 
 ## 📚 Documentación
 
+- [Notas de parches y cambios (CHANGELOG)](CHANGELOG.md)
 - [Guía paso a paso para conectar el teléfono (Markdown)](docs/GUIA_CONECTAR_TELEFONO.md)
 - [Guía original en texto plano (TXT)](docs/GUIA_CONECTAR_TELEFONO.txt)
 
