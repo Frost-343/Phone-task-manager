@@ -1,0 +1,164 @@
+<div align="center">
+
+<img src="android-companion/res/mipmap-xxxhdpi/ic_launcher.png" alt="Phone Task Manager Icon" width="110" height="110" />
+
+# Phone Task Manager
+
+**Suite multiplataforma para monitorear, administrar y transferir archivos entre tu PC con Windows y tu teléfono Android.**
+
+Conéctate por **USB**, **Wi-Fi ADB** o **Wi-Fi directo sin Opciones de Desarrollador** usando la app compañera.
+
+<p>
+  <a href="README.md"><img src="https://img.shields.io/badge/Language-English-64748B?style=flat-square" alt="English" /></a>
+  <a href="README.es.md"><img src="https://img.shields.io/badge/Idioma-Espa%C3%B1ol-2563EB?style=flat-square" alt="Español" /></a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Windows-Escritorio_Rust-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
+  <img src="https://img.shields.io/badge/Desktop-Beta_0.7.0-2563EB?style=flat-square&logo=rust&logoColor=white" alt="Desktop Beta 0.7.0" />
+  <img src="https://img.shields.io/badge/Companion-Beta_0.4.0-10B981?style=flat-square" alt="Companion Beta 0.4.0" />
+  <img src="https://img.shields.io/badge/Idiomas-ES%20%7C%20EN-475569?style=flat-square" alt="Idiomas ES | EN" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-Apache_2.0-F59E0B?style=flat-square" alt="Licencia Apache 2.0" /></a>
+</p>
+
+[Características](#-características-principales) ·
+[Modos de conexión](#-modos-de-conexión) ·
+[Arquitectura](#-arquitectura) ·
+[Estructura](#-estructura-del-repositorio) ·
+[Compilación](#-compilación) ·
+[Documentación](#-documentación) ·
+[Licencia](#-licencia)
+
+</div>
+
+---
+
+## ¿Qué es Phone Task Manager?
+
+**Phone Task Manager** reúne en una sola aplicación nativa para Windows (construida en **Rust + egui/eframe**) un monitor de rendimiento en tiempo real, gestor de procesos, explorador/transferencia de archivos, espejo de pantalla con **scrcpy** y herramientas de diagnóstico/optimización para dispositivos Android.
+
+No necesitas instalar **ADB** ni **scrcpy** por separado: la aplicación incluye y verifica sus herramientas internas automáticamente al abrirse.
+
+> [!NOTE]
+> Ninguna función borra tus fotos, chats ni archivos personales. Dentro de la aplicación también tienes una **guía interactiva** accesible en cualquier momento.
+
+---
+
+## ✨ Características principales
+
+| Área | Qué puedes hacer |
+| :--- | :--- |
+| **📊 Rendimiento en vivo** | Panel Bento con Salud/100, gráficas de **CPU** (total, kernel y por núcleo en MHz), **GPU/FPS VSYNC**, **RAM / Swap / ZRAM**, **batería** (Watts, °C, % y mAh), **almacenamiento** y **red** con exportación a CSV. |
+| **⚙️ Procesos** | Lista en vivo con % CPU, % RAM y PID, nombres amigables multi-marca (Xiaomi, Honor, Samsung, Tecno, Infinix, etc.) y cierre individual o por lotes protegiendo servicios críticos. |
+| **📱 Ficha del dispositivo** | Nombre comercial real, capa OEM, SoC/procesador, GPU OpenGL, resolución/DPI/HDR, capacidad real estimada de batería, ciclos, parche de seguridad, SELinux y exportación de reporte. |
+| **🖥️ Pantalla (scrcpy)** | Espejo fluido a **60 FPS** con control de ratón/teclado, vista previa interactiva y capturas guardadas localmente en `Pictures\MonitorTelefono`. |
+| **⇄ Archivos y Transferencia Wi-Fi** | Explorador de `/sdcard` y envío rápido de fotos, videos, documentos y enlaces por **drag & drop** desde Windows, incluso sin cables ni Opciones de Desarrollador. |
+| **📦 Aplicaciones y APK** | Inventario de apps de usuario y sistema, respaldo de `.APK` a la PC, abrir, congelar/habilitar, desinstalar con doble confirmación e **instalación inteligente de APK** (`-r -d -g`). |
+| **🩺 Logcat / Crashes** | Detección de fallos críticos (`FATAL EXCEPTION` / `ANR`), auto-refresco, filtro por nivel/texto, copia rápida y exportación a `.log`. |
+| **🚀 Optimización** | Perfiles *Gaming / Fluido / Ahorro*, limpieza segura de RAM y caché, selector universal de **60/90/120/144 Hz**, escala de resolución, DNS privado (AdGuard / Cloudflare / Google), modo Doze e inspector de espacio. |
+| **📋 Portapapeles e interfaz** | Puente de portapapeles PC ↔ Android, alertas inteligentes de temperatura y carga, temas (*Clásico / Oscuro / Claro*) e interfaz bilingüe (**Español / Inglés**). |
+
+---
+
+## 🔌 Modos de conexión
+
+Elige el método que mejor se adapte a lo que necesitas hacer:
+
+| Método | Opciones de Desarrollador | Requisitos | Ideal para |
+| :--- | :---: | :--- | :--- |
+| **Wi-Fi Directo (App compañera)** | ❌ No requiere | Misma red Wi-Fi + *Monitor Compañero* | Enviar/recibir archivos, fotos, APKs, enlaces y ver batería/temperatura al instante. |
+| **Cable USB** | ✅ Sí | Cable USB de datos | Máxima estabilidad, espejo de pantalla 60 FPS, procesos y optimización completa. |
+| **Código QR inalámbrico** | ✅ Sí | Android 11+ y misma red Wi-Fi | Todas las herramientas avanzadas sin cables y sin escribir IP ni contraseña. |
+| **Código de 6 dígitos** | ✅ Sí | Android 11+ y misma red Wi-Fi | Emparejar inalámbricamente cuando prefieres ingresar IP:puerto manualmente. |
+| **USB → Wi-Fi (puerto 5555)** | ✅ Sí | Android 8–15 (cable solo la 1.ª vez) | Enlazar por USB en 1 clic y luego desconectar el cable. |
+
+> [!TIP]
+> ¿Primera vez conectando tu teléfono? Revisa la [Guía paso a paso para conectar el teléfono](docs/GUIA_CONECTAR_TELEFONO.md), que incluye ajustes específicos para **Xiaomi/Redmi/POCO**, **Samsung**, **Honor/Huawei** y **Tecno/Infinix**.
+
+---
+
+## 🧩 Arquitectura
+
+<p align="center">
+  <img src="docs/architecture.svg" alt="Arquitectura de Phone Task Manager" width="100%" />
+</p>
+
+---
+
+## 📁 Estructura del repositorio
+
+```text
+Phone-task-manager/
+├── version_nativa_rust/      # App de escritorio nativa (Rust + egui/eframe · Beta 0.7.0)
+│   ├── src/                  # UI, motor ADB, parsers, transferencia LAN, i18n y guía
+│   └── compilar_rust.bat     # Script de compilación para Windows
+├── android-companion/        # App compañera Android (Java + Rust JNI · Beta 0.4.0)
+│   ├── src/                  # Actividades, servicio en primer plano, tile y widget
+│   ├── rust/                 # Núcleo nativo en Rust compilado por JNI
+│   ├── res/                  # Layouts, drawables, íconos y recursos
+│   └── build_apk.ps1         # Script de compilación y firma del APK
+├── version_nativa_csharp/    # Versión C#/WPF anterior + recursos embebidos compartidos
+├── docs/                     # Guías y documentación de usuario
+│   ├── GUIA_CONECTAR_TELEFONO.md
+│   └── GUIA_CONECTAR_TELEFONO.txt
+├── releases/                 # (Local · ignorada en Git) Binarios .exe y .apk
+├── _backups/                 # (Local · ignorada en Git) Respaldos comprimidos (.rar)
+├── adb/                      # (Local · ignorada en Git) Binarios ADB en ejecución
+└── scrcpy/                   # (Local · ignorada en Git) Binarios scrcpy en ejecución
+```
+
+> [!WARNING]
+> No muevas ni elimines `version_nativa_csharp/app.ico` ni `version_nativa_csharp/runtime_tools.zip`: el proyecto `version_nativa_rust` los referencia en tiempo de compilación (`app.rc`, `build.rs` y `src/runtime_tools.rs`).
+
+---
+
+## 🛠️ Compilación
+
+### 1. App de escritorio (Windows · Rust)
+
+**Requisitos:**
+- Rust con target `stable-x86_64-pc-windows-gnu`
+- MSYS2/MinGW (`windres`)
+
+```bat
+cd version_nativa_rust
+compilar_rust.bat
+```
+
+El ejecutable compilado se copia automáticamente a `version_nativa_rust\dist\Phone task manager.exe` y `releases\Phone task manager.exe`.
+
+### 2. App compañera (Android · Java + Rust JNI)
+
+**Requisitos:**
+- JDK 11 o superior
+- Android SDK (`build-tools 35.0.0`, `platforms/android-34`)
+- Cargo / Rust
+- Android NDK *(opcional, para recompilar las librerías nativas `libmonitor_core.so`)*
+
+```powershell
+cd android-companion
+.\build_apk.ps1
+```
+
+---
+
+## 📦 Releases
+
+Los binarios compilados (`Phone task manager.exe` y `MonitorCompanero_Beta_*.apk`) se generan localmente en la carpeta `releases/` y **no** se versionan en Git. Para distribuirlos, súbelos como adjuntos en la sección **Releases** de GitHub.
+
+---
+
+## 📚 Documentación
+
+- [Notas de parches y cambios (CHANGELOG)](CHANGELOG.md)
+- [Guía paso a paso para conectar el teléfono (Markdown)](docs/GUIA_CONECTAR_TELEFONO.md)
+- [Guía original en texto plano (TXT)](docs/GUIA_CONECTAR_TELEFONO.txt)
+
+---
+
+## 📄 Licencia
+
+Este proyecto se distribuye bajo la licencia **Apache License 2.0**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+
+> **Componentes de terceros:** Las herramientas incluidas en `version_nativa_csharp/runtime_tools.zip` (**ADB / Android Platform Tools** y **scrcpy**) mantienen sus propias licencias de terceros (Apache License 2.0) y pertenecen a sus respectivos autores.
