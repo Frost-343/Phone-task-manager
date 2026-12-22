@@ -75,22 +75,9 @@ Elige el método que mejor se adapte a lo que necesitas hacer:
 
 ## 🧩 Arquitectura
 
-```mermaid
-flowchart LR
-    subgraph PC["PC con Windows"]
-        Desktop["Phone Task Manager<br/>(Rust + egui/eframe · 0.7.0-beta)"]
-        Tools["ADB & scrcpy<br/>(incluidos en runtime_tools.zip)"]
-        Desktop --> Tools
-    end
-
-    subgraph Phone["Teléfono Android 8.0+"]
-        Companion["Monitor Compañero<br/>(Java + Rust JNI · 0.4.0-beta)"]
-        System["Sistema Android<br/>(Métricas, apps, /sdcard, Logcat)"]
-    end
-
-    Desktop <-->|"Wi-Fi LAN (HTTP 8765/8766 · UDP 45678)"| Companion
-    Tools <-->|"USB / Wi-Fi ADB (mDNS / QR)"| System
-```
+<p align="center">
+  <img src="docs/architecture.svg" alt="Arquitectura de Phone Task Manager" width="100%" />
+</p>
 
 ---
 
