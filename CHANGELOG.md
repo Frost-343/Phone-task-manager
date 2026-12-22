@@ -89,7 +89,10 @@ Complete history of versions, improvements, redesigns, and fixes throughout the 
   - Rebuilt layout from 1,610 to ~730 lines with spacious modern cards, tactile `<ripple>` feedback across all buttons, and 4 user-friendly tabs (**🏠 Home**, **⇄ Transfer**, **📱 Device**, **⚙ Tools**).
   - Two-row header layout preventing version pill (`BETA 0.5.0`) compression on wide custom system fonts, plus a new **Quick Start Guide (`?`)** button.
   - New **2×2 Phone Status grid** (Battery, calibrated 20–55 °C Temperature bar, RAM with 1-tap `⚡ Clean`, and Storage) for 1-glance readability.
-  - Refreshed home screen widget (`widget_monitor.xml`, `MonitorAppWidget.java`, `bg_widget.xml`) now also reflecting active Wi-Fi Direct PC connections.
+  - **Glassmorphic home screen widget redesign** (`widget_monitor.xml`, `widget_monitor_info.xml`, `MonitorAppWidget.java`, `bg_widget*.xml`, `bg_pill_wifi_ready.xml`, `ic_widget_refresh.xml`, `progress_widget_temp.xml`):
+    - Translucent dark glass card (`24 dp` corners) with a clean header featuring a vector monitor badge, compact `Phone Monitor` title (no truncation), color-matched cyan `● Wi-Fi Ready` pill, and circular vector refresh button.
+    - Frosted `LAN` + `ADB` connection strip and an expandable 2-column telemetry grid (Battery `%` / `W` + horizontal progress bar, and Temperature `°C` / thermal status + gradient progress bar) eliminating empty vertical space and fixing the duplicate `⚡` icon.
+    - Added `targetCellWidth="4"` / `targetCellHeight="2"` sizing metadata and active Wi-Fi Direct PC link indicators.
 - **Modularization & theme/dialog fixes** (`ThemeManager.java`, `AppDialogs.java`, `MainActivity.java`):
   - Extracted centralized 4-theme manager (`ThemeManager.java`) fixing invisible white-on-white status/navigation bar icons in **Light Mode** (API 26–34) and applying matching alert dialog themes.
   - Extracted dialogs into `AppDialogs.java` with a 3-step Quick Start Guide, safe manual `IP:port` parsing, and asynchronous installed-APK listing on a background thread (preventing UI freezes).

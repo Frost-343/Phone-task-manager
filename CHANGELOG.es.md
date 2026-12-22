@@ -89,7 +89,10 @@ Historial completo de versiones, mejoras, rediseños y correcciones aplicadas du
   - Layout reconstruido de 1.610 a ~730 líneas con tarjetas limpias, respuesta táctil `<ripple>` en todos los botones y 4 pestañas claras (**🏠 Inicio**, **⇄ Transferir**, **📱 Equipo**, **⚙ Ajustes**).
   - Cabecera en 2 filas que evita el aplastamiento de la píldora `BETA 0.5.0` en fuentes anchas del sistema, más botón directo de **Guía Rápida (`?`)**.
   - Nuevo **tablero 2×2 de Estado del Teléfono** (Batería, Temperatura calibrada 20–55 °C, RAM con `⚡ Limpiar` en 1 toque y Espacio libre) legible de un vistazo.
-  - Widget de escritorio renovado (`widget_monitor.xml`, `MonitorAppWidget.java`, `bg_widget.xml`) reflejando también el enlace Wi-Fi Directo con la PC.
+  - **Rediseño estético glassmórfico del widget de pantalla de inicio** (`widget_monitor.xml`, `widget_monitor_info.xml`, `MonitorAppWidget.java`, `bg_widget*.xml`, `bg_pill_wifi_ready.xml`, `ic_widget_refresh.xml`, `progress_widget_temp.xml`):
+    - Tarjeta oscura translúcida tipo cristal (`24 dp` de radio) con cabecera limpia: icono vectorial en *badge* cyan, título compacto `Phone Monitor` (sin truncado), *pill* cyan dedicado para `● Wi-Fi Listo` y botón circular con icono vectorial de refresco.
+    - Banda esmerilada de red `LAN` + `ADB` y tablero expandible de 2 tarjetas de telemetría (Batería `%` / `W` + barra de progreso horizontal, y Temperatura `°C` / estado térmico + barra de progreso con gradiente), eliminando espacios verticales muertos y corrigiendo el doble icono `⚡`.
+    - Añadidos metadatos de tamaño `targetCellWidth="4"` / `targetCellHeight="2"` e indicadores activos de enlace Wi-Fi Directo con la PC.
 - **Modularización y corrección de temas/diálogos** (`ThemeManager.java`, `AppDialogs.java`, `MainActivity.java`):
   - Nuevo `ThemeManager.java` para los 4 temas visuales, corrigiendo los iconos invisibles en barra de estado y navegación en **Modo Claro** (API 26–34) y unificando el tema de los diálogos.
   - Nuevo `AppDialogs.java` con Guía Rápida de 3 pasos, validación segura de `IP:puerto` manual y carga asíncrona de APKs instaladas en segundo plano (sin congelar la UI).
