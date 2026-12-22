@@ -281,7 +281,7 @@ public class MonitorForegroundService extends Service {
         String activeTransport = lanLinked ? I18n.tr("Wi-Fi Direct", "Wi-Fi Directo") : lastPcTransport;
         String title = anyConnected
                 ? String.format(Locale.getDefault(), I18n.tr("● PC Connected (%s · %s)", "● PC Conectada (%s · %s)"), activePcName, activeTransport)
-                : "Monitor Compañero · Beta 0.4.0";
+                : "Phone Task Manager Companion · Beta 0.5.0";
 
         Notification.Action stopAction = new Notification.Action.Builder(
                 R.drawable.ic_stat_monitor,

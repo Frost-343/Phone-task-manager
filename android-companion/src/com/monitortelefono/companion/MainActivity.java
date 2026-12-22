@@ -1448,7 +1448,7 @@ public class MainActivity extends Activity {
         );
         tvHwDisplaySystem.setText(dispSysText);
 
-        lastFullSpecsSummary = "=== Monitor Compañero Beta 0.2.9 ===\n"
+        lastFullSpecsSummary = "=== Phone Task Manager Companion Beta 0.5.0 ===\n"
                 + "Procesador: " + socName + " (" + clusters + ")\n"
                 + dispSysText + "\n"
                 + tvHwSensors.getText().toString();

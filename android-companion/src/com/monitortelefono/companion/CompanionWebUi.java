@@ -13,7 +13,7 @@ public final class CompanionWebUi {
                 + "<head>\n"
                 + "<meta charset=\"UTF-8\">\n"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
-                + I18n.tr("<title>Monitor Compañero · Web Transfer</title>\n", "<title>Monitor Compañero · Transferencia Web</title>\n")
+                + I18n.tr("<title>Phone Task Manager Companion · Web Transfer</title>\n", "<title>Phone Task Manager Companion · Transferencia Web</title>\n")
                 + "<style>\n"
                 + "*{box-sizing:border-box;margin:0;padding:0}\n"
                 + "body{background:#090E1A;color:#F1F5FF;font-family:-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:20px}\n"
@@ -47,7 +47,7 @@ public final class CompanionWebUi {
                 + "<div class=\"wrap\">\n"
                 + "  <div class=\"hero\">\n"
                 + "    <div>\n"
-                + I18n.tr("      <h1>⇄ Monitor Compañero · Web Transfer</h1>\n", "      <h1>⇄ Monitor Compañero · Transferencia Web</h1>\n")
+                + I18n.tr("      <h1>⇄ Phone Task Manager Companion · Web Transfer</h1>\n", "      <h1>⇄ Phone Task Manager Companion · Transferencia Web</h1>\n")
                 + "      <div class=\"sub\">" + safeName + " · " + safeIp + ":" + port + " · PIN " + safePin + I18n.tr(" · No Developer Options</div>\n", " · Sin Opciones de Desarrollador</div>\n")
                 + "    </div>\n"
                 + I18n.tr("    <div class=\"pill\" id=\"telPill\">Loading telemetry...</div>\n", "    <div class=\"pill\" id=\"telPill\">Cargando telemetría...</div>\n")

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" formatted="false">Monitor Companion</string>
+    <string name="app_name" formatted="false">Phone Task Manager Companion</string>
     <string name="widget_desc" formatted="false">Live Wi-Fi IP, PC connection status, temperature and battery power</string>
-    <string name="share_to_pc" formatted="false">Send to PC (Monitor)</string>
+    <string name="share_to_pc" formatted="false">Send to PC (Phone Task Manager)</string>
 
     <!-- Header -->
-    <string name="header_title" formatted="false">Monitor Companion</string>
+    <string name="header_title" formatted="false">Phone Task Manager Companion</string>
     <string name="header_loading_device" formatted="false">Loading phone info...</string>
     <string name="header_version_badge" formatted="false">BETA 0.5.0</string>
 
@@ -100,8 +100,8 @@
     <string name="btn_wifi_settings" formatted="false">📶 Wi-Fi Settings</string>
     <string name="btn_dev_settings" formatted="false">⚙ Developer Options (Optional / USB)</string>
     <string name="btn_quick_guide" formatted="false">❓ How to connect (Quick Guide)</string>
-    <string name="tip_widget" formatted="false">💡 Tip: Add the Monitor Companion widget to your home screen for 1-glance battery &amp; Wi-Fi IP.</string>
-    <string name="footer_version" formatted="false">Monitor Companion · Beta 0.5.0 · Rust JNI · by Frost_343</string>
+    <string name="tip_widget" formatted="false">💡 Tip: Add the Phone Task Manager Companion widget to your home screen for 1-glance battery &amp; Wi-Fi IP.</string>
+    <string name="footer_version" formatted="false">Phone Task Manager Companion · Beta 0.5.0 · Rust JNI · by Frost_343</string>
 
     <!-- Widget -->
     <string name="widget_waiting" formatted="false">● Waiting</string>

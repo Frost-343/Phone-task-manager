@@ -50,7 +50,7 @@ public class MonitorTileService extends TileService {
             tile.setLabel("IP " + ip);
             tile.setState(Tile.STATE_ACTIVE);
         } else {
-            tile.setLabel(I18n.tr("Phone Task Manager / Monitor Compañero", "Monitor Compañero"));
+            tile.setLabel(I18n.tr("Phone Task Manager Companion", "Phone Task Manager Companion"));
             tile.setState(adb == 1 ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         }
         if (Build.VERSION.SDK_INT >= 29) {
