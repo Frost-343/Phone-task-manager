@@ -162,3 +162,6 @@ Los binarios compilados (`Phone task manager.exe` y `MonitorCompanero_Beta_*.apk
 Este proyecto se distribuye bajo la licencia **Apache License 2.0**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
 
 > **Componentes de terceros:** Las herramientas incluidas en `version_nativa_csharp/runtime_tools.zip` (**ADB / Android Platform Tools** y **scrcpy**) mantienen sus propias licencias de terceros (Apache License 2.0) y pertenecen a sus respectivos autores.
+
+> [!NOTE]
+> **Aviso (Disclaimer):** Se utilizó **Antigravity** como herramienta de desarrollo asistido por IA durante la creación y el mantenimiento de este proyecto.
