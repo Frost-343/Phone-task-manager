@@ -144,6 +144,7 @@ public class MainActivity extends Activity {
     private ProgressBar pbRam;
     private ProgressBar pbStorage;
 
+    private Button btnLangToggle;
     private Button btnThemeToggle;
     private Button btnTabPanel;
     private Button btnTabTransfer;
@@ -288,6 +289,11 @@ public class MainActivity extends Activity {
     };
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(I18n.wrapContext(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
@@ -420,6 +426,7 @@ public class MainActivity extends Activity {
         pbRam = findViewById(R.id.pbRam);
         pbStorage = findViewById(R.id.pbStorage);
 
+        btnLangToggle = findViewById(R.id.btnLangToggle);
         btnThemeToggle = findViewById(R.id.btnThemeToggle);
         btnTabPanel = findViewById(R.id.btnTabPanel);
         btnTabTransfer = findViewById(R.id.btnTabTransfer);
@@ -504,6 +511,7 @@ public class MainActivity extends Activity {
             refreshTransferUi();
         });
 
+        btnLangToggle.setOnClickListener(v -> showLanguageDialog());
         btnThemeToggle.setOnClickListener(v -> showThemeDialog());
 
         swAlerts.setChecked(alertsEnabled);
@@ -609,6 +617,27 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void showLanguageDialog() {
+        String current = I18n.getLanguageMode(this);
+        int checked = "en".equals(current) ? 0 : "es".equals(current) ? 1 : 2;
+        final String[] options = new String[]{
+                "🇺🇸  English",
+                "🇪🇸  Español",
+                I18n.tr("📱  System default", "📱  Idioma del sistema")
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(I18n.tr("🌐 Select Language", "🌐 Seleccionar idioma"))
+                .setSingleChoiceItems(options, checked, (dialog, which) -> {
+                    String next = which == 0 ? "en" : which == 1 ? "es" : "auto";
+                    dialog.dismiss();
+                    if (!next.equals(current)) {
+                        I18n.setLanguage(this, next);
+                        recreate();
+                    }
+                })
+                .show();
+    }
+
     private void showThemeDialog() {
         final String[] options = new String[]{
                 I18n.tr("✨ Dark Studio (Modern Blue)", "✨ Studio Oscuro (Azul moderno)"),
@@ -634,7 +663,7 @@ public class MainActivity extends Activity {
         prefs.edit().putInt(PREF_BAT_LIMIT_PCT, pct).apply();
         if (pct > 0) {
             ensureNotificationPermission(true);
-            Toast.makeText(this, "Alarma de carga fijada al " + pct + "%", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.tr("Charge alarm set to ", "Alarma de carga fijada al ") + pct + "%", Toast.LENGTH_SHORT).show();
         } else {
             Toast.makeText(this, I18n.tr("Battery and Temperature Alerts Disabled", "Alarma de límite de carga desactivada"), Toast.LENGTH_SHORT).show();
         }
@@ -699,6 +728,10 @@ public class MainActivity extends Activity {
         }
         boxIp.setBackground(makeRounded(ipBoxBg, borderCol, 12));
         boxLastClip.setBackground(makeRounded(ipBoxBg, borderCol, 12));
+
+        btnLangToggle.setText(I18n.shortLabel());
+        btnLangToggle.setBackground(makeRounded(neutralBtnBg, borderCol, 10));
+        btnLangToggle.setTextColor(neutralBtnFg);
 
         btnThemeToggle.setText(themeMode == 0 ? "✨ Studio" : themeMode == 1 ? "🌙 OLED" : themeMode == 2 ? I18n.tr("☀ Clear", "☀ Claro") : "🌌 Aurora");
         btnThemeToggle.setBackground(makeRounded(neutralBtnBg, borderCol, 10));

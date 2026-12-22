@@ -2,12 +2,14 @@ package com.monitortelefono.companion;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import java.util.Locale;
 
 /**
  * Lightweight runtime EN/ES localization helper for Monitor Companion.
- * Defaults to the Android system language (Spanish if locale starts with "es",
- * English otherwise), with optional SharedPreferences override ("en" / "es" / "auto").
+ * Supports explicit "en" / "es" selection or "auto" (follows Android system locale),
+ * updating both Android XML @string resources (via wrapContext) and Java I18n.tr() calls.
  */
 public final class I18n {
     private static final String PREF_NAME = "monitor_prefs";
@@ -19,7 +21,9 @@ public final class I18n {
 
     public static void init(Context ctx) {
         if (ctx == null) return;
-        SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        SharedPreferences sp = ctx.getApplicationContext() != null
+                ? ctx.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                : ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         cachedOverride = sp.getString(KEY_LANG, "auto");
     }
 
@@ -29,8 +33,8 @@ public final class I18n {
                 : "auto";
         cachedOverride = normalized;
         if (ctx != null) {
-            ctx.getApplicationContext()
-                    .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+            app.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
                     .edit()
                     .putString(KEY_LANG, normalized)
                     .apply();
@@ -44,11 +48,32 @@ public final class I18n {
         return cachedOverride == null ? "auto" : cachedOverride;
     }
 
+    public static Context wrapContext(Context base) {
+        if (base == null) return null;
+        init(base);
+        String ov = cachedOverride;
+        Locale target;
+        if ("es".equals(ov)) {
+            target = new Locale("es");
+        } else if ("en".equals(ov)) {
+            target = Locale.ENGLISH;
+        } else {
+            // System locale
+            target = Resources.getSystem().getConfiguration().getLocales().get(0);
+            if (target == null) target = Locale.getDefault();
+        }
+        Locale.setDefault(target);
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.setLocale(target);
+        return base.createConfigurationContext(config);
+    }
+
     public static boolean isSpanish() {
         String ov = cachedOverride;
         if ("es".equals(ov)) return true;
         if ("en".equals(ov)) return false;
-        String lang = Locale.getDefault().getLanguage();
+        Locale sys = Resources.getSystem().getConfiguration().getLocales().get(0);
+        String lang = (sys != null ? sys : Locale.getDefault()).getLanguage();
         return lang != null && lang.toLowerCase(Locale.ROOT).startsWith("es");
     }
 
@@ -57,6 +82,10 @@ public final class I18n {
             init(ctx);
         }
         return isSpanish();
+    }
+
+    public static String shortLabel() {
+        return isSpanish() ? "🌐 ES" : "🌐 EN";
     }
 
     public static String tr(String en, String es) {
