@@ -15,7 +15,7 @@ use egui_extras::{Column, TableBuilder};
 use crate::adb::{format_rate_kbps, is_wireless_serial, normalize_remote_path, AdbEngine};
 use crate::companion_lan::CompanionLanEngine;
 use crate::i18n::{
-    current_lang, load_saved_lang, load_saved_skip_lang_picker, save_lang_pref,
+    current_lang, is_en, load_saved_lang, load_saved_skip_lang_picker, save_lang_pref,
     save_skip_lang_picker, set_current_lang, tr, AppLang,
 };
 use crate::models::{
@@ -785,10 +785,14 @@ impl MonitorApp {
         apply_theme_visuals(ctx, new_theme);
         save_theme_pref(new_theme);
         self.show_toast(
-            format!(
-                "Tema cambiado a {} (preferencia guardada).",
-                new_theme.label()
-            ),
+            if is_en() {
+                format!("Theme changed to {} (saved preference).", new_theme.label())
+            } else {
+                format!(
+                    "Tema cambiado a {} (preferencia guardada).",
+                    new_theme.label()
+                )
+            },
             pal().win_green,
             3500,
         );
@@ -803,12 +807,22 @@ impl MonitorApp {
         save_refresh_pref(interval);
         self.show_toast(
             if current_lang() == AppLang::En {
-                format!("⏱ Refresh speed set to {} (preference saved).", interval.label())
-            } else {
                 format!(
-                    "⏱ Velocidad de actualización ajustada a {} (preferencia guardada).",
+                    "⏱ Refresh speed set to {} (preference saved).",
                     interval.label()
                 )
+            } else {
+                if is_en() {
+                    format!(
+                        "⏱ Update speed adjusted to {} (saved preference).",
+                        interval.label()
+                    )
+                } else {
+                    format!(
+                        "⏱ Velocidad de actualización ajustada a {} (preferencia guardada).",
+                        interval.label()
+                    )
+                }
             },
             pal().win_green,
             3500,
@@ -856,7 +870,15 @@ impl MonitorApp {
     }
 
     fn load_remote_dir(&mut self, ctx: egui::Context, path: String) {
-        self.show_toast(format!("Abriendo '{path}'..."), pal().win_amber, 0);
+        self.show_toast(
+            if is_en() {
+                format!("Opening '{path}'...")
+            } else {
+                format!("Abriendo '{path}'...")
+            },
+            pal().win_amber,
+            0,
+        );
         let eng = Arc::clone(&self.engine);
         let tx = self.tx.clone();
         thread::spawn(move || {
@@ -953,7 +975,8 @@ impl MonitorApp {
                 UiEvent::Toast(res, open_if_path) => {
                     self.busy_action = false;
                     if !res.ok {
-                        self.engine.record_error("Acción", &res.message);
+                        self.engine
+                            .record_error(tr("Action", "Acción"), &res.message);
                     }
                     self.show_toast(
                         &res.message,
@@ -973,7 +996,8 @@ impl MonitorApp {
                 UiEvent::BatchStopped(res, stopped) => {
                     self.busy_action = false;
                     if !res.ok {
-                        self.engine.record_error("Procesos", &res.message);
+                        self.engine
+                            .record_error(tr("Processes", "Procesos"), &res.message);
                     }
                     for pkg in stopped {
                         self.checked_proc_packages.remove(&pkg);
@@ -993,7 +1017,8 @@ impl MonitorApp {
                     self.folders = list;
                     self.folders_msg = msg.clone();
                     if !ok {
-                        self.engine.record_error("Almacenamiento", &msg);
+                        self.engine
+                            .record_error(tr("Storage", "Almacenamiento"), &msg);
                     }
                     self.show_toast(
                         msg,
@@ -1007,7 +1032,7 @@ impl MonitorApp {
                     self.checked_remote_paths.clear();
                     self.files_loaded_once = true;
                     if !ok {
-                        self.engine.record_error("Archivos", &msg);
+                        self.engine.record_error(tr("Files", "Archivos"), &msg);
                     }
                     self.show_toast(
                         msg,
@@ -1037,7 +1062,8 @@ impl MonitorApp {
                 UiEvent::FileOpFinished(res) => {
                     self.busy_action = false;
                     if !res.ok {
-                        self.engine.record_error("Archivos", &res.message);
+                        self.engine
+                            .record_error(tr("Files", "Archivos"), &res.message);
                     }
                     self.show_toast(
                         &res.message,
@@ -1058,7 +1084,7 @@ impl MonitorApp {
                     if ok {
                         self.device_specs = specs;
                     } else {
-                        self.engine.record_error("Dispositivo", &msg);
+                        self.engine.record_error(tr("Device", "Dispositivo"), &msg);
                     }
                     self.show_toast(
                         msg,

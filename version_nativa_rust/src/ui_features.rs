@@ -32,7 +32,7 @@ impl MonitorApp {
             [Pos2::new(c.x + d, c.y - d), Pos2::new(c.x - d, c.y + d)],
             Stroke::new(1.35_f32, close_fg),
         );
-        if close_resp.on_hover_text("Cerrar").clicked() {
+        if close_resp.on_hover_text(tr("Close", "Cerrar")).clicked() {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
 
@@ -70,9 +70,9 @@ impl MonitorApp {
         }
         if max_resp
             .on_hover_text(if is_maximized {
-                "Restaurar tamaño"
+                tr("Restore size", "Restaurar tamaño")
             } else {
-                "Maximizar"
+                tr("Maximize", "Maximizar")
             })
             .clicked()
         {
@@ -90,7 +90,10 @@ impl MonitorApp {
             [Pos2::new(nc.x - 4.8, nc.y), Pos2::new(nc.x + 4.8, nc.y)],
             Stroke::new(1.35_f32, pal().text),
         );
-        if min_resp.on_hover_text("Minimizar").clicked() {
+        if min_resp
+            .on_hover_text(tr("Minimize", "Minimizar"))
+            .clicked()
+        {
             ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
         }
 
@@ -193,7 +196,10 @@ impl MonitorApp {
         let Some((service_name, password, width, modules)) = generate_adb_qr_session(next_id)
         else {
             self.show_toast(
-                "No se pudo generar la matriz del código QR.",
+                tr(
+                    "Failed to generate QR matrix.",
+                    "No se pudo generar la matriz del código QR.",
+                ),
                 pal().win_red,
                 4000,
             );
@@ -204,8 +210,11 @@ impl MonitorApp {
         self.qr_width = width;
         self.qr_modules = modules;
         self.qr_busy_pairing = false;
-        self.qr_status_msg =
-            "⏳ Esperando que escanees el QR desde Depuración inalámbrica...".to_string();
+        self.qr_status_msg = tr(
+            "⏳ Waiting for you to scan the QR from Bluetooth debugging...",
+            "⏳ Esperando que escanees el QR desde Depuración inalámbrica...",
+        )
+        .to_string();
         self.show_qr_window = true;
         self.show_pair_window = false;
 
@@ -234,7 +243,11 @@ impl MonitorApp {
                     if let Some(pair_addr) = parse_mdns_pairing_addr(&mdns_out, &service_name) {
                         let _ = tx.send(UiEvent::QrStatus(
                             next_id,
-                            format!("📡 Teléfono detectado ({pair_addr}) · Vinculando TLS..."),
+                            if is_en() {
+                                format!("📡 Phone detected ({pair_addr}) · Establishing TLS...")
+                            } else {
+                                format!("📡 Teléfono detectado ({pair_addr}) · Vinculando TLS...")
+                            },
                             true,
                         ));
                         ctx.request_repaint();
@@ -250,9 +263,11 @@ impl MonitorApp {
                                 let _ = tx.send(UiEvent::DevicesLoaded(devs));
                                 let _ = tx.send(UiEvent::QrFinished(
                                     next_id,
-                                    ActionResult::ok(format!(
-                                        "✅ Conectado por código QR a {connected_target}"
-                                    )),
+                                    ActionResult::ok(if is_en() {
+                                        format!("✅ Connected to {connected_target} via QR code")
+                                    } else {
+                                        format!("✅ Conectado por código QR a {connected_target}")
+                                    }),
                                 ));
                                 ctx.request_repaint();
                                 return;
@@ -260,7 +275,11 @@ impl MonitorApp {
                             Err(err_msg) => {
                                 let _ = tx.send(UiEvent::QrStatus(
                                     next_id,
-                                    format!("⚠ Reintentando vinculación: {err_msg}"),
+                                    if is_en() {
+                                        format!("⚠ Retrying connection: {err_msg}")
+                                    } else {
+                                        format!("⚠ Reintentando vinculación: {err_msg}")
+                                    },
                                     false,
                                 ));
                                 ctx.request_repaint();
@@ -271,7 +290,7 @@ impl MonitorApp {
                 if tick == 109 {
                     let _ = tx.send(UiEvent::QrStatus(
                         next_id,
-                        "⌛ Tiempo de espera agotado. Pulsa '↻ Nuevo QR' para volver a intentar."
+                        tr("⌛ Timeout reached. Press '↻ New QR' to try again.", "⌛ Tiempo de espera agotado. Pulsa '↻ Nuevo QR' para volver a intentar.")
                             .to_string(),
                         false,
                     ));
@@ -331,7 +350,7 @@ impl MonitorApp {
             })
         else {
             self.show_toast(
-                "El portapapeles de Windows está vacío (copia un texto o escríbelo en el cuadro).",
+                tr("Windows clipboard is empty (copy some text or type it in the box).", "El portapapeles de Windows está vacío (copia un texto o escríbelo en el cuadro)."),
                 pal().win_amber,
                 4000,
             );
@@ -345,7 +364,10 @@ impl MonitorApp {
             let tx = self.tx.clone();
             self.busy_action = true;
             self.show_toast(
-                "📤 Enviando portapapeles vía Wi-Fi Directo...",
+                tr(
+                    "📤 Sending clipboard via Wi-Fi Direct...",
+                    "📤 Enviando portapapeles vía Wi-Fi Directo...",
+                ),
                 pal().win_amber,
                 0,
             );
@@ -357,9 +379,15 @@ impl MonitorApp {
             return;
         }
         let label = if auto_paste {
-            "📲 Copiando y pegando portapapeles de PC en el teléfono..."
+            tr(
+                "📲 Copying and pasting clipboard from PC to phone...",
+                "📲 Copiando y pegando portapapeles de PC en el teléfono...",
+            )
         } else {
-            "📤 Enviando portapapeles de Windows al teléfono..."
+            tr(
+                "📤 Sending clipboard from Windows to phone...",
+                "📤 Enviando portapapeles de Windows al teléfono...",
+            )
         };
         self.spawn_action(ctx, label, move |e| e.set_phone_clipboard(&txt, auto_paste));
     }
@@ -370,7 +398,10 @@ impl MonitorApp {
         }
         self.busy_action = true;
         self.show_toast(
-            "📥 Leyendo portapapeles del teléfono...",
+            tr(
+                "📥 Reading clipboard from phone...",
+                "📥 Leyendo portapapeles del teléfono...",
+            ),
             pal().win_amber,
             0,
         );
@@ -383,21 +414,26 @@ impl MonitorApp {
                 match lan.fetch_clipboard_from_phone() {
                     Ok(txt) if !txt.is_empty() => {
                         let _ = tx.send(UiEvent::PhoneClipboardLoaded(
-                            ActionResult::ok("📥 Portapapeles recibido del móvil (Wi-Fi Directo)."),
+                            ActionResult::ok(tr(
+                                "📥 Clipboard received from the phone (Wi-Fi Direct).",
+                                "📥 Portapapeles recibido del móvil (Wi-Fi Directo).",
+                            )),
                             Some(txt),
                         ));
                     }
                     Ok(_) => {
                         let _ = tx.send(UiEvent::PhoneClipboardLoaded(
-                            ActionResult::err("El portapapeles del móvil está vacío o la app está en segundo plano."),
+                            ActionResult::err(tr("The phone's clipboard is empty or the app is in the background.", "El portapapeles del móvil está vacío o la app está en segundo plano.")),
                             None,
                         ));
                     }
                     Err(e) => {
                         let _ = tx.send(UiEvent::PhoneClipboardLoaded(
-                            ActionResult::err(format!(
-                                "Error leyendo portapapeles Wi-Fi Directo: {e}"
-                            )),
+                            ActionResult::err(if is_en() {
+                                format!("Error reading Wi-Fi Direct clipboard: {e}")
+                            } else {
+                                format!("Error leyendo portapapeles Wi-Fi Directo: {e}")
+                            }),
                             None,
                         ));
                     }
@@ -442,7 +478,10 @@ impl MonitorApp {
 
         let Some(raw) = candidate else {
             self.show_toast(
-                "Escribe una dirección URL o copia un enlace en Windows primero.",
+                tr(
+                    "Write a URL or copy a link first on Windows.",
+                    "Escribe una dirección URL o copia un enlace en Windows primero.",
+                ),
                 pal().win_amber,
                 4000,
             );
@@ -459,7 +498,11 @@ impl MonitorApp {
                     let tx = self.tx.clone();
                     self.busy_action = true;
                     self.show_toast(
-                        format!("🌐 Abriendo {clean_url} vía Wi-Fi Directo..."),
+                        if is_en() {
+                            format!("🌐 Opening {clean_url} via Wi-Fi Direct...")
+                        } else {
+                            format!("🌐 Abriendo {clean_url} vía Wi-Fi Directo...")
+                        },
                         pal().win_amber,
                         0,
                     );
@@ -472,7 +515,11 @@ impl MonitorApp {
                 }
                 self.spawn_action(
                     ctx,
-                    &format!("🌐 Abriendo {clean_url} en el teléfono..."),
+                    &(if is_en() {
+                        format!("🌐 Opening {clean_url} on the phone...")
+                    } else {
+                        format!("🌐 Abriendo {clean_url} en el teléfono...")
+                    }),
                     move |e| e.open_url_on_phone(&clean_url),
                 );
             }
@@ -493,10 +540,17 @@ impl MonitorApp {
             if let Some(t) = stats.temp_c {
                 if t >= self.alert_temp_limit_c && !self.alert_temp_latched {
                     self.alert_temp_latched = true;
-                    let msg = format!(
-                        "🔥 Alerta térmica: la batería alcanzó {t:.1} °C (umbral {:.0} °C).",
-                        self.alert_temp_limit_c
-                    );
+                    let msg = if is_en() {
+                        format!(
+                            "🔥 Thermal Alert: Battery reached {t:.1} °C (threshold {:.0} °C).",
+                            self.alert_temp_limit_c
+                        )
+                    } else {
+                        format!(
+                            "🔥 Alerta térmica: la batería alcanzó {t:.1} °C (umbral {:.0} °C).",
+                            self.alert_temp_limit_c
+                        )
+                    };
                     self.active_alert_banner = Some((msg.clone(), true));
                     self.show_toast(msg, pal().win_red, 9000);
                     ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(
@@ -510,15 +564,25 @@ impl MonitorApp {
             self.alert_temp_latched = false;
         }
 
-        let is_charging = stats.battery_status == "Cargando" || stats.battery_status == "Completa";
+        let is_charging = matches!(
+            stats.battery_status.as_str(),
+            "Cargando" | "Completa" | "Charging" | "Full"
+        );
         if self.alert_bat_enabled && is_charging {
             if let Some(lvl) = stats.battery_level {
                 if lvl >= self.alert_bat_limit_pct && !self.alert_bat_latched {
                     self.alert_bat_latched = true;
-                    let msg = format!(
+                    let msg = if is_en() {
+                        format!(
+                        "🔋 Charge Target Reached: {lvl}% (limit {}%). You can now disconnect the charger.",
+                        self.alert_bat_limit_pct
+                    )
+                    } else {
+                        format!(
                         "🔋 Carga objetivo alcanzada: {lvl}% (límite {}%). Ya puedes desconectar el cargador.",
                         self.alert_bat_limit_pct
-                    );
+                    )
+                    };
                     self.active_alert_banner = Some((msg.clone(), false));
                     self.show_toast(msg, pal().win_green, 9000);
                     ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(
@@ -553,7 +617,10 @@ impl MonitorApp {
                     ui.label(RichText::new(&msg).size(12.0).strong().color(accent));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
-                            .add(win10_btn("✕ Entendido", pal().neutral_btn_bg))
+                            .add(win10_btn(
+                                tr("✕ Understand", "✕ Entendido"),
+                                pal().neutral_btn_bg,
+                            ))
                             .clicked()
                         {
                             self.active_alert_banner = None;
@@ -571,7 +638,7 @@ impl MonitorApp {
         // 1. Ventana de vinculación inalámbrica Android 11+ (adb pair)
         if self.show_pair_window {
             let mut open = self.show_pair_window;
-            egui::Window::new("🔐 Vincular por Wi-Fi sin Cable (Android 11+)")
+            egui::Window::new(tr("🔐 Link via Wi-Fi without Cable (Android 11+)", "🔐 Vincular por Wi-Fi sin Cable (Android 11+)"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
@@ -579,9 +646,9 @@ impl MonitorApp {
                 .show(ctx, |ui| {
                     ui.label(
                         RichText::new(
-                            "1. En el teléfono abre Ajustes → Opciones de desarrollador → Depuración inalámbrica.\n\
+                            tr("1. Open Settings → Developer Options → Wi-Fi Direct Debugging.\n\\n                             2. Tap 'Link device with link code'.\n\\n                             3. Enter the IP:Port from that pop-up window and the 6-digit code:", "1. En el teléfono abre Ajustes → Opciones de desarrollador → Depuración inalámbrica.\n\
                              2. Toca 'Vincular dispositivo con código de vinculación'.\n\
-                             3. Escribe la IP:Puerto de esa ventana emergente y el código de 6 dígitos:",
+                             3. Escribe la IP:Puerto de esa ventana emergente y el código de 6 dígitos:"),
                         )
                         .size(11.5)
                         .color(pal().muted),
@@ -650,7 +717,7 @@ impl MonitorApp {
                             let msg = if current_lang() == AppLang::En {
                                 format!("🔐 Pairing with {p_addr}...")
                             } else {
-                                format!("🔐 Vinculando con {p_addr}...")
+                                if is_en() { format!("🔐 Linking with {p_addr}...") } else { format!("🔐 Vinculando con {p_addr}...") }
                             };
                             self.spawn_action(
                                 ctx.clone(),
@@ -862,92 +929,92 @@ impl MonitorApp {
                 "🔔 Smart Health & Battery Alerts",
                 "🔔 Alertas Inteligentes de Salud y Batería",
             ))
-                .open(&mut open)
-                .collapsible(false)
-                .resizable(false)
-                .default_width(380.0)
-                .show(ctx, |ui| {
-                    ui.checkbox(
-                        &mut self.alert_temp_enabled,
-                        RichText::new(tr(
-                            "🔥 Alert when temperature exceeds safe limit",
-                            "🔥 Avisar si la temperatura supera el límite seguro",
-                        ))
-                        .size(12.2)
-                        .strong()
-                        .color(pal().text),
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .default_width(380.0)
+            .show(ctx, |ui| {
+                ui.checkbox(
+                    &mut self.alert_temp_enabled,
+                    RichText::new(tr(
+                        "🔥 Alert when temperature exceeds safe limit",
+                        "🔥 Avisar si la temperatura supera el límite seguro",
+                    ))
+                    .size(12.2)
+                    .strong()
+                    .color(pal().text),
+                );
+                ui.horizontal(|ui| {
+                    ui.add_space(18.0);
+                    ui.label(
+                        RichText::new(tr("Thermal threshold:", "Umbral térmico:"))
+                            .size(11.5)
+                            .color(pal().muted),
                     );
-                    ui.horizontal(|ui| {
-                        ui.add_space(18.0);
-                        ui.label(
-                            RichText::new(tr("Thermal threshold:", "Umbral térmico:"))
-                                .size(11.5)
-                                .color(pal().muted),
-                        );
-                        for lim in [38.0_f64, 40.0, 42.0, 45.0] {
-                            let sel = (self.alert_temp_limit_c - lim).abs() < 0.1;
-                            if compact_seg_btn(
-                                ui,
-                                &format!("{lim:.0} °C"),
-                                sel,
-                                pal().rust_orange,
-                                50.0,
-                            ) {
-                                self.alert_temp_limit_c = lim;
-                                self.alert_temp_latched = false;
-                            }
+                    for lim in [38.0_f64, 40.0, 42.0, 45.0] {
+                        let sel = (self.alert_temp_limit_c - lim).abs() < 0.1;
+                        if compact_seg_btn(
+                            ui,
+                            &format!("{lim:.0} °C"),
+                            sel,
+                            pal().rust_orange,
+                            50.0,
+                        ) {
+                            self.alert_temp_limit_c = lim;
+                            self.alert_temp_latched = false;
                         }
-                    });
-
-                    ui.add_space(8.0);
-                    ui.separator();
-                    ui.add_space(6.0);
-
-                    ui.checkbox(
-                        &mut self.alert_bat_enabled,
-                        RichText::new(tr(
-                            "🔋 Alert when optimal charge level is reached",
-                            "🔋 Avisar al alcanzar el nivel óptimo de carga",
-                        ))
-                        .size(12.2)
-                        .strong()
-                        .color(pal().text),
-                    );
-                    ui.horizontal(|ui| {
-                        ui.add_space(18.0);
-                        ui.label(
-                            RichText::new(tr("Charge target:", "Meta de carga:"))
-                                .size(11.5)
-                                .color(pal().muted),
-                        );
-                        for pct in [80_i32, 85, 95, 100] {
-                            let sel = self.alert_bat_limit_pct == pct;
-                            if compact_seg_btn(ui, &format!("{pct}%"), sel, pal().win_green, 46.0) {
-                                self.alert_bat_limit_pct = pct;
-                                self.alert_bat_latched = false;
-                            }
-                        }
-                    });
-
-                    ui.add_space(8.0);
-                    let cur_state = if stats.connected {
-                        format!(
-                            "{}: {:.1} °C · {} {}% ({})",
-                            tr("Current reading", "Lectura actual"),
-                            stats.temp_c.unwrap_or(0.0),
-                            tr("Battery", "Batería"),
-                            stats.battery_level.unwrap_or(0),
-                            stats.battery_status
-                        )
-                    } else {
-                        tr(
-                            "Waiting for device connection...",
-                            "Esperando conexión del dispositivo...",
-                        )
-                        .to_string()
-                    };
-                    ui.label(RichText::new(cur_state).size(11.2).color(pal().muted));
+                    }
                 });
+
+                ui.add_space(8.0);
+                ui.separator();
+                ui.add_space(6.0);
+
+                ui.checkbox(
+                    &mut self.alert_bat_enabled,
+                    RichText::new(tr(
+                        "🔋 Alert when optimal charge level is reached",
+                        "🔋 Avisar al alcanzar el nivel óptimo de carga",
+                    ))
+                    .size(12.2)
+                    .strong()
+                    .color(pal().text),
+                );
+                ui.horizontal(|ui| {
+                    ui.add_space(18.0);
+                    ui.label(
+                        RichText::new(tr("Charge target:", "Meta de carga:"))
+                            .size(11.5)
+                            .color(pal().muted),
+                    );
+                    for pct in [80_i32, 85, 95, 100] {
+                        let sel = self.alert_bat_limit_pct == pct;
+                        if compact_seg_btn(ui, &format!("{pct}%"), sel, pal().win_green, 46.0) {
+                            self.alert_bat_limit_pct = pct;
+                            self.alert_bat_latched = false;
+                        }
+                    }
+                });
+
+                ui.add_space(8.0);
+                let cur_state = if stats.connected {
+                    format!(
+                        "{}: {:.1} °C · {} {}% ({})",
+                        tr("Current reading", "Lectura actual"),
+                        stats.temp_c.unwrap_or(0.0),
+                        tr("Battery", "Batería"),
+                        stats.battery_level.unwrap_or(0),
+                        stats.battery_status
+                    )
+                } else {
+                    tr(
+                        "Waiting for device connection...",
+                        "Esperando conexión del dispositivo...",
+                    )
+                    .to_string()
+                };
+                ui.label(RichText::new(cur_state).size(11.2).color(pal().muted));
+            });
             self.show_alerts_window = open;
         }
 
@@ -1008,7 +1075,7 @@ impl MonitorApp {
 
                         let es_sel = cur == AppLang::Es;
                         let es_btn = egui::Button::new(
-                            RichText::new("🇪🇸  Español\n(Spanish)")
+                            RichText::new(tr("🇪🇸  Spanish\n(Spanish)", "🇪🇸  Español\n(Spanish)"))
                                 .size(13.5)
                                 .strong()
                                 .color(if es_sel { Color32::WHITE } else { pal().text }),
@@ -1115,7 +1182,7 @@ impl MonitorApp {
                             ui.label(
                                 RichText::new(tr(
                                     "🛡 100% Safe Mode: ADB & Scrcpy are built-in and no feature deletes your photos, chats or personal files.",
-                                    "🛡 Modo 100% Seguro: ADB y Scrcpy ya vienen integrados y ninguna función borra tus fotos, chats ni archivos.",
+                                    tr("🛡️ 100% Secure Mode: ADB and Scrcpy are already integrated, and no function deletes your photos, chats, or files.", "🛡 Modo 100% Seguro: ADB y Scrcpy ya vienen integrados y ninguna función borra tus fotos, chats ni archivos."),
                                 ))
                                 .size(11.0)
                                 .color(pal().muted),
@@ -1251,7 +1318,7 @@ impl MonitorApp {
                                                             .add(win10_btn(
                                                                 tr(
                                                                     "➔ Go to Wi-Fi Transfer",
-                                                                    "➔ Ir a Transferir Wi-Fi",
+                                                                    tr("➔ Go to Transfer Wi-Fi", "➔ Ir a Transferir Wi-Fi"),
                                                                 ),
                                                                 pal().win_green,
                                                             ))
@@ -1296,7 +1363,7 @@ impl MonitorApp {
                                                             .add(win10_btn(
                                                                 tr(
                                                                     "➔ Go to Processes",
-                                                                    "➔ Ir a Procesos",
+                                                                    tr("➔ Go to Processes", "➔ Ir a Procesos"),
                                                                 ),
                                                                 pal().neutral_btn_bg,
                                                             ))
@@ -1311,7 +1378,7 @@ impl MonitorApp {
                                                             .add(win10_btn(
                                                                 tr(
                                                                     "➔ Go to Performance",
-                                                                    "➔ Ir a Rendimiento",
+                                                                    tr("➔ Go to Performance", "➔ Ir a Rendimiento"),
                                                                 ),
                                                                 pal().neutral_btn_bg,
                                                             ))
@@ -1409,7 +1476,7 @@ impl MonitorApp {
                                                             .add(win10_btn(
                                                                 tr(
                                                                     "➔ Go to Optimization",
-                                                                    "➔ Ir a Optimización",
+                                                                    tr("➔ Go to Optimization", "➔ Ir a Optimización"),
                                                                 ),
                                                                 pal().neutral_btn_bg,
                                                             ))
@@ -1539,10 +1606,17 @@ impl MonitorApp {
                         hovered.len()
                     )
                 } else {
-                    format!(
+                    if is_en() {
+                        format!(
+                        "⇄ Direct Wi-Fi Transfer: release {} file(s) to send them to the phone without ADB",
+                        hovered.len()
+                    )
+                    } else {
+                        format!(
                         "⇄ Transferencia Wi-Fi Directo: suelta {} archivo(s) para enviarlos al móvil sin ADB",
                         hovered.len()
                     )
+                    }
                 }
             } else if any_apk && hovered.len() == 1 {
                 tr(
@@ -1554,7 +1628,11 @@ impl MonitorApp {
                 if current_lang() == AppLang::En {
                     format!("📦 Drop here: installs APK / Split APK packages and sends the rest to {dest_dir}")
                 } else {
-                    format!("📦 Suelta aquí: instalará los paquetes APK / Split APKs y enviará el resto a {dest_dir}")
+                    if is_en() {
+                        format!("📦 Drop here: installs APK / Split APKs and sends the rest to {dest_dir}")
+                    } else {
+                        format!("📦 Suelta aquí: instalará los paquetes APK / Split APKs y enviará el resto a {dest_dir}")
+                    }
                 }
             } else if !self.smart_apk_install && any_pkg_file {
                 if current_lang() == AppLang::En {
@@ -1563,10 +1641,17 @@ impl MonitorApp {
                         hovered.len()
                     )
                 } else {
-                    format!(
+                    if is_en() {
+                        format!(
+                        "📂 Intelligent Installation APK Disabled: copies {} file(s) to {dest_dir}",
+                        hovered.len()
+                    )
+                    } else {
+                        format!(
                         "📂 Instalación inteligente APK desactivada: se copiarán {} archivo(s) a {dest_dir}",
                         hovered.len()
                     )
+                    }
                 }
             } else if current_lang() == AppLang::En {
                 format!(
@@ -1574,10 +1659,17 @@ impl MonitorApp {
                     hovered.len()
                 )
             } else {
-                format!(
-                    "📂 Suelta {} archivo(s) aquí para enviarlos por ADB Push a {dest_dir}",
-                    hovered.len()
-                )
+                if is_en() {
+                    format!(
+                        "📂 Drop {} file(s) here to send them via ADB Push to {dest_dir}",
+                        hovered.len()
+                    )
+                } else {
+                    format!(
+                        "📂 Suelta {} archivo(s) aquí para enviarlos por ADB Push a {dest_dir}",
+                        hovered.len()
+                    )
+                }
             };
 
             let screen = ctx.screen_rect();
@@ -1616,7 +1708,7 @@ impl MonitorApp {
                         if current_lang() == AppLang::En {
                             format!("⇄ Sending {n} file(s) to phone via Direct Wi-Fi...")
                         } else {
-                            format!("⇄ Enviando {n} archivo(s) al móvil por Wi-Fi Directo...")
+                            if is_en() { format!("⇄ Sending {n} file(s) to the phone via Direct Wi-Fi Transfer...") } else { format!("⇄ Enviando {n} archivo(s) al móvil por Wi-Fi Directo...") }
                         },
                         pal().win_green,
                         4000,
@@ -1648,11 +1740,23 @@ impl MonitorApp {
                 let apk_n = apks.len();
                 let oth_n = others.len();
                 let status_msg = if apk_n > 0 && oth_n == 0 {
-                    format!("📦 Instalando {apk_n} paquete(s) APK / Split por Drag & Drop...")
+                    if is_en() {
+                        format!("📦 Installing {apk_n} APK / Split by Drag & Drop...")
+                    } else {
+                        format!("📦 Instalando {apk_n} paquete(s) APK / Split por Drag & Drop...")
+                    }
                 } else if apk_n == 0 {
-                    format!("📂 Enviando {oth_n} elemento(s) a {target_dir}...")
+                    if is_en() {
+                        format!("📂 Sending {oth_n} element(s) to {target_dir}...")
+                    } else {
+                        format!("📂 Enviando {oth_n} elemento(s) a {target_dir}...")
+                    }
                 } else {
-                    format!("📦 Instalando {apk_n} paquete(s) APK/Split y enviando {oth_n} archivo(s)...")
+                    if is_en() {
+                        format!("📦 Installing {apk_n} APK/Split and sending {oth_n} file(s)...")
+                    } else {
+                        format!("📦 Instalando {apk_n} paquete(s) APK/Split y enviando {oth_n} archivo(s)...")
+                    }
                 };
 
                 self.busy_action = true;
@@ -1718,7 +1822,7 @@ impl MonitorApp {
                             RichText::new(if current_lang() == AppLang::En {
                                 format!("{} logged event(s)", entries.len())
                             } else {
-                                format!("{} evento(s) registrado(s)", entries.len())
+                                if is_en() { format!("{} event(s) logged", entries.len()) } else { format!("{} evento(s) registrado(s)", entries.len()) }
                             })
                                 .size(11.5)
                                 .strong()

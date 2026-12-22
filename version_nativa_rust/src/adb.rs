@@ -1,3 +1,4 @@
+use crate::i18n::{is_en, tr};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -336,9 +337,15 @@ impl AdbEngine {
             paused = g.history_paused;
         }
         ActionResult::ok(if paused {
-            "Grabación de historial en pausa."
+            tr(
+                "Recording history paused.",
+                "Grabación de historial en pausa.",
+            )
         } else {
-            "Grabación de historial reanudada."
+            tr(
+                "Recording history resumed.",
+                "Grabación de historial reanudada.",
+            )
         })
     }
 
@@ -346,7 +353,10 @@ impl AdbEngine {
         if let Ok(mut g) = self.inner.lock() {
             g.history.clear();
         }
-        ActionResult::ok("Historial de rendimiento reiniciado.")
+        ActionResult::ok(tr(
+            "Performance history reset.",
+            "Historial de rendimiento reiniciado.",
+        ))
     }
 
     pub fn get_history_snapshot(
@@ -547,9 +557,10 @@ impl AdbEngine {
                 });
 
                 let Some(serial) = serial else {
-                    eng.publish_disconnected(
+                    eng.publish_disconnected(tr(
+                        "Connect an Android phone via USB (Debug USB) or Wi-Fi ADB.",
                         "Conecta un teléfono Android por USB (Depuración USB) o Wi-Fi ADB.",
-                    );
+                    ));
                     thread::sleep(Duration::from_millis(1800));
                     continue;
                 };
@@ -703,7 +714,10 @@ done"
         cmd.creation_flags(CREATE_NO_WINDOW);
 
         let Ok(mut child) = cmd.spawn() else {
-            self.publish_disconnected("No se pudo ejecutar adb.exe.");
+            self.publish_disconnected(tr(
+                "Failed to execute adb.exe.",
+                "No se pudo ejecutar adb.exe.",
+            ));
             return;
         };
 
@@ -756,9 +770,13 @@ done"
             && cur_gen == my_gen
             && self.get_serial().as_deref() == Some(serial)
         {
-            self.publish_disconnected(&format!(
-                "Se perdió la conexión con {serial}. Esperando reconexión..."
-            ));
+            self.publish_disconnected(
+                &(if is_en() {
+                    format!("Lost connection with {serial}. Waiting for reconnection...")
+                } else {
+                    format!("Se perdió la conexión con {serial}. Esperando reconexión...")
+                }),
+            );
             self.set_serial(None);
         }
     }
@@ -885,30 +903,30 @@ done"
             power_text,
         );
         let bat_status = match status_code {
-            Some(2) => "Cargando",
-            Some(3) => "En uso",
-            Some(4) => "Sin carga",
-            Some(5) => "Completa",
-            _ => "Desconocido",
+            Some(2) => tr("Loading", "Cargando"),
+            Some(3) => tr("In use", "En uso"),
+            Some(4) => tr("Not loaded", "Sin carga"),
+            Some(5) => tr("Complete", "Completa"),
+            _ => tr("Unknown", "Desconocido"),
         }
         .to_string();
         let bat_health = match health_code {
-            Some(2) => "Buena",
-            Some(3) => "Sobrecalentada",
+            Some(2) => tr("Good", "Buena"),
+            Some(3) => tr("Overheated", "Sobrecalentada"),
             Some(4) => "Degradada",
-            Some(5) => "Sobretensión",
-            Some(7) => "Fría",
-            _ => "Buena",
+            Some(5) => tr("Overstrained", "Sobretensión"),
+            Some(7) => tr("Cold", "Fría"),
+            _ => tr("Good", "Buena"),
         }
         .to_string();
         let power_source = if ac_pow {
-            "Corriente CA"
+            tr("Current CA", "Corriente CA")
         } else if wl_pow {
-            "Inalámbrica"
+            tr("Wireless", "Inalámbrica")
         } else if usb_pow {
-            "Puerto USB"
+            tr("USB port", "Puerto USB")
         } else {
-            "Batería"
+            tr("Battery", "Batería")
         }
         .to_string();
 
@@ -1333,7 +1351,7 @@ done"
         cmd.creation_flags(CREATE_NO_WINDOW);
 
         let Ok(mut child) = cmd.spawn() else {
-            let msg = "No se pudo ejecutar adb.exe.".to_string();
+            let msg = tr("Failed to execute adb.exe.", "No se pudo ejecutar adb.exe.").to_string();
             self.record_error("ADB", &msg);
             return (-1, msg);
         };
@@ -1387,7 +1405,11 @@ done"
                         );
                         return (
                             -1,
-                            "Tiempo de espera agotado al comunicar con ADB.".to_string(),
+                            tr(
+                                "Timeout waiting to communicate with ADB.",
+                                "Tiempo de espera agotado al comunicar con ADB.",
+                            )
+                            .to_string(),
                         );
                     }
                     thread::sleep(Duration::from_millis(25));
@@ -1416,7 +1438,11 @@ done"
         cmd.creation_flags(CREATE_NO_WINDOW);
 
         let Ok(mut child) = cmd.spawn() else {
-            return (-1, Vec::new(), "No se pudo ejecutar adb.exe.".to_string());
+            return (
+                -1,
+                Vec::new(),
+                tr("Failed to execute adb.exe.", "No se pudo ejecutar adb.exe.").to_string(),
+            );
         };
 
         let out_pipe = child.stdout.take();
@@ -1488,9 +1514,9 @@ done"
             }
             .to_string();
             let state_es = match state.as_str() {
-                "device" => "Conectado",
-                "unauthorized" => "Autorizar en pantalla",
-                "offline" => "Sin conexión",
+                "device" => tr("Connected", "Conectado"),
+                "unauthorized" => tr("Authorize on screen", "Autorizar en pantalla"),
+                "offline" => tr("No connection", "Sin conexión"),
                 other => other,
             };
             let label = if state == "device" {

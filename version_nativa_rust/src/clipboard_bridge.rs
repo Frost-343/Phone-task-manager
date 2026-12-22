@@ -1,3 +1,4 @@
+use crate::i18n::{is_en, tr};
 use std::fs;
 use std::path::PathBuf;
 
@@ -130,7 +131,11 @@ pub fn normalize_launchable_url(raw: &str) -> Result<String, String> {
         .trim()
         .trim_matches(|c| matches!(c, '"' | '\'' | '<' | '>'));
     if trimmed.is_empty() {
-        return Err("Escribe o pega un enlace URL antes de abrirlo en el móvil.".to_string());
+        return Err(tr(
+            "Enter or paste a URL before opening it on the phone.",
+            "Escribe o pega un enlace URL antes de abrirlo en el móvil.",
+        )
+        .to_string());
     }
 
     let candidate = if trimmed.chars().any(char::is_whitespace) {
@@ -148,7 +153,11 @@ pub fn normalize_launchable_url(raw: &str) -> Result<String, String> {
                     || low.starts_with("tel:")
             })
             .ok_or_else(|| {
-                "El texto contiene espacios y no se detectó ningún enlace URL válido.".to_string()
+                tr(
+                    "The text contains spaces and no valid URL was detected.",
+                    "El texto contiene espacios y no se detectó ningún enlace URL válido.",
+                )
+                .to_string()
             })?
     } else {
         trimmed
@@ -179,7 +188,11 @@ pub fn normalize_launchable_url(raw: &str) -> Result<String, String> {
         return Ok(format!("https://{candidate}"));
     }
 
-    Err("Formato de enlace no válido (ejemplo: https://youtube.com o google.com).".to_string())
+    Err(tr(
+        "Invalid link format (example: https://youtube.com or google.com).",
+        "Formato de enlace no válido (ejemplo: https://youtube.com o google.com).",
+    )
+    .to_string())
 }
 
 fn local_clip_jar_cache_path() -> PathBuf {
@@ -215,31 +228,46 @@ impl AdbEngine {
             .map(|m| m.len() as usize != expected_len)
             .unwrap_or(true)
         {
-            fs::write(&local_jar, EMBEDDED_MT_CLIP_JAR)
-                .map_err(|e| format!("No se pudo preparar mt_clip.jar local: {e}"))?;
+            fs::write(&local_jar, EMBEDDED_MT_CLIP_JAR).map_err(|e| {
+                if is_en() {
+                    format!("Failed to prepare mt_clip.jar locally: {e}")
+                } else {
+                    format!("No se pudo preparar mt_clip.jar local: {e}")
+                }
+            })?;
         }
         let local_str = local_jar.to_string_lossy().to_string();
         let (p_code, p_out) =
             self.run_adb(&["push", &local_str, REMOTE_CLIP_JAR], Some(serial), 10_000);
         if p_code != 0 {
-            return Err(format!(
-                "No se pudo instalar puente de portapapeles en el teléfono: {}",
-                p_out.trim()
-            ));
+            return Err(if is_en() {
+                format!(
+                    "Failed to install clipboard bridge on the phone: {}",
+                    p_out.trim()
+                )
+            } else {
+                format!(
+                    "No se pudo instalar puente de portapapeles en el teléfono: {}",
+                    p_out.trim()
+                )
+            });
         }
         Ok(())
     }
 
     pub fn set_phone_clipboard(&self, text: &str, auto_paste: bool) -> ActionResult {
         let Some(serial) = self.ensure_serial_pub() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         if text.is_empty() {
-            return ActionResult::err("No hay texto para enviar al portapapeles del teléfono.");
+            return ActionResult::err(tr(
+                "No text to send to the phone's clipboard.",
+                "No hay texto para enviar al portapapeles del teléfono.",
+            ));
         }
         if text.len() > 24_576 {
             return ActionResult::err(
-                "El texto supera el límite seguro de 24 KB para transferencia directa de portapapeles.",
+                tr("The text exceeds the safe limit of 24 KB for direct clipboard transfer.", "El texto supera el límite seguro de 24 KB para transferencia directa de portapapeles."),
             );
         }
 
@@ -261,13 +289,17 @@ impl AdbEngine {
         if code == 0 && out.contains("MT_CLIP_OK") {
             let chars = text.chars().count();
             return if auto_paste {
-                ActionResult::ok(format!(
-                    "📲 Texto copiado y pegado en el teléfono ({chars} caracteres)."
-                ))
+                ActionResult::ok(if is_en() {
+                    format!("📲 Text copied and pasted on the phone ({chars} characters).")
+                } else {
+                    format!("📲 Texto copiado y pegado en el teléfono ({chars} caracteres).")
+                })
             } else {
-                ActionResult::ok(format!(
-                    "📤 Portapapeles enviado al teléfono ({chars} caracteres)."
-                ))
+                ActionResult::ok(if is_en() {
+                    format!("📤 Clipboard sent to the phone ({chars} characters).")
+                } else {
+                    format!("📤 Portapapeles enviado al teléfono ({chars} caracteres).")
+                })
             };
         }
 
@@ -275,19 +307,33 @@ impl AdbEngine {
             .lines()
             .find_map(|l| l.trim().strip_prefix("MT_CLIP_ERR:"))
             .unwrap_or_else(|| out.trim());
-        ActionResult::err(format!(
-            "No se pudo escribir en el portapapeles del móvil: {}",
-            if detail.is_empty() {
-                "servicio restringido por OEM"
-            } else {
-                detail
-            }
-        ))
+        ActionResult::err(if is_en() {
+            format!(
+                "Failed to write to the phone's clipboard: {}",
+                if detail.is_empty() {
+                    "servicio restringido por OEM"
+                } else {
+                    detail
+                }
+            )
+        } else {
+            format!(
+                "No se pudo escribir en el portapapeles del móvil: {}",
+                if detail.is_empty() {
+                    "servicio restringido por OEM"
+                } else {
+                    detail
+                }
+            )
+        })
     }
 
     pub fn get_phone_clipboard(&self) -> (ActionResult, Option<String>) {
         let Some(serial) = self.ensure_serial_pub() else {
-            return (ActionResult::err("No hay teléfono conectado."), None);
+            return (
+                ActionResult::err(tr("No phone connected.", "No hay teléfono conectado.")),
+                None,
+            );
         };
         if let Err(e) = self.ensure_remote_clip_helper(&serial) {
             return (ActionResult::err(e), None);
@@ -309,9 +355,15 @@ impl AdbEngine {
                         if !decoded.is_empty() {
                             let chars = decoded.chars().count();
                             return (
-                                ActionResult::ok(format!(
+                                ActionResult::ok(if is_en() {
+                                    format!(
+                                    "📥 Clipboard from the phone copied to Windows ({chars} characters)."
+                                )
+                                } else {
+                                    format!(
                                     "📥 Portapapeles del móvil copiado a Windows ({chars} caracteres)."
-                                )),
+                                )
+                                }),
                                 Some(decoded),
                             );
                         }
@@ -321,7 +373,7 @@ impl AdbEngine {
             if out.contains("MT_CLIP_EMPTY") {
                 return (
                     ActionResult::err(
-                        "El portapapeles del teléfono está vacío (o contiene contenido no textual).",
+                        tr("The phone's clipboard is empty (or contains non-textual content).", "El portapapeles del teléfono está vacío (o contiene contenido no textual)."),
                     ),
                     None,
                 );
@@ -333,17 +385,28 @@ impl AdbEngine {
             .find_map(|l| l.trim().strip_prefix("MT_CLIP_ERR:"))
             .unwrap_or_else(|| out.trim());
         (
-            ActionResult::err(format!(
+            ActionResult::err(if is_en() {
+                format!(
+                    "Failed to read clipboard from the phone (unlock the screen and try again): {}",
+                    if detail.is_empty() {
+                        "acceso denegado"
+                    } else {
+                        detail
+                    }
+                )
+            } else {
+                format!(
                 "No se pudo leer el portapapeles del móvil (desbloquea la pantalla e inténtalo de nuevo): {}",
                 if detail.is_empty() { "acceso denegado" } else { detail }
-            )),
+            )
+            }),
             None,
         )
     }
 
     pub fn open_url_on_phone(&self, raw_url: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial_pub() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let url = match normalize_launchable_url(raw_url) {
             Ok(u) => u,
@@ -362,7 +425,11 @@ impl AdbEngine {
                 && !out.contains("Error:")
                 && !out.to_ascii_lowercase().contains("unable to resolve")
             {
-                return ActionResult::ok(format!("🌐 Enlace abierto en el teléfono: {url}"));
+                return ActionResult::ok(if is_en() {
+                    format!("🌐 Link opened on the phone: {url}")
+                } else {
+                    format!("🌐 Enlace abierto en el teléfono: {url}")
+                });
             }
         }
 
@@ -372,12 +439,17 @@ impl AdbEngine {
             && !out.contains("Error:")
             && !out.to_ascii_lowercase().contains("unable to resolve")
         {
-            ActionResult::ok(format!("🌐 Enlace abierto en el teléfono: {url}"))
+            ActionResult::ok(if is_en() {
+                format!("🌐 Link opened on the phone: {url}")
+            } else {
+                format!("🌐 Enlace abierto en el teléfono: {url}")
+            })
         } else {
-            ActionResult::err(format!(
-                "No se pudo abrir el enlace en el teléfono: {}",
-                out.trim()
-            ))
+            ActionResult::err(if is_en() {
+                format!("Failed to open the link on the phone: {}", out.trim())
+            } else {
+                format!("No se pudo abrir el enlace en el teléfono: {}", out.trim())
+            })
         }
     }
 }

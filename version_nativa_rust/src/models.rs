@@ -1,4 +1,5 @@
 #![allow(dead_code)]
+use crate::i18n::{is_en, tr};
 
 #[derive(Clone, Debug)]
 pub struct DeviceEntry {
@@ -202,7 +203,11 @@ impl Default for PhoneStats {
     fn default() -> Self {
         Self {
             connected: false,
-            error: "Buscando dispositivo Android por USB o Wi-Fi...".to_string(),
+            error: tr(
+                "Searching for Android device via USB or Wi-Fi...",
+                "Buscando dispositivo Android por USB o Wi-Fi...",
+            )
+            .to_string(),
             timestamp: "--:--:--".to_string(),
             serial: String::new(),
             transport: String::new(),
@@ -392,119 +397,399 @@ impl DeviceSpecs {
     pub fn to_report_text(&self, live: &PhoneStats) -> String {
         let mut s = String::with_capacity(2048);
         s.push_str("============================================================\n");
-        s.push_str(&format!(
-            " INFORME TÉCNICO DEL DISPOSITIVO: {}\n",
-            self.market_name
-        ));
-        s.push_str(&format!(" Generado: {}\n", self.fetched_at));
+        s.push_str(
+            &(if is_en() {
+                format!("DEVICE TECHNICAL REPORT: {}\n", self.market_name)
+            } else {
+                format!(" INFORME TÉCNICO DEL DISPOSITIVO: {}\n", self.market_name)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!(" Generated: {}\n", self.fetched_at)
+            } else {
+                format!(" Generado: {}\n", self.fetched_at)
+            }),
+        );
         s.push_str("============================================================\n\n");
 
-        s.push_str("[IDENTIDAD DEL DISPOSITIVO]\n");
-        s.push_str(&format!("  Nombre comercial : {}\n", self.market_name));
-        s.push_str(&format!(
-            "  Fabricante / Marca: {} / {}\n",
-            self.manufacturer, self.brand
+        s.push_str(tr(
+            "[DEVICE IDENTIFICATION]\n",
+            "[IDENTIDAD DEL DISPOSITIVO]\n",
         ));
-        s.push_str(&format!("  Modelo técnico   : {}\n", self.model));
-        s.push_str(&format!("  Nombre clave     : {}\n", self.codename));
-        s.push_str(&format!("  Placa / Plataforma: {}\n", self.board_platform));
-        s.push_str(&format!("  N.º de serie HW  : {}\n", self.hardware_serial));
-        s.push_str(&format!(
-            "  Conexión ADB     : {}\n\n",
-            self.connection_endpoint
-        ));
+        s.push_str(
+            &(if is_en() {
+                format!("  Commercial Name: {}\n", self.market_name)
+            } else {
+                format!("  Nombre comercial : {}\n", self.market_name)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!(
+                    "  Manufacturer/Brand: {} / {}\n",
+                    self.manufacturer, self.brand
+                )
+            } else {
+                format!(
+                    "  Fabricante / Marca: {} / {}\n",
+                    self.manufacturer, self.brand
+                )
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Technical Model: {}\n", self.model)
+            } else {
+                format!("  Modelo técnico   : {}\n", self.model)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Key Name: {}\n", self.codename)
+            } else {
+                format!("  Nombre clave     : {}\n", self.codename)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Hardware Platform: {}\n", self.board_platform)
+            } else {
+                format!("  Placa / Plataforma: {}\n", self.board_platform)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  HW Serial Number: {}\n", self.hardware_serial)
+            } else {
+                format!("  N.º de serie HW  : {}\n", self.hardware_serial)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  ADB Connection: {}\n\n", self.connection_endpoint)
+            } else {
+                format!("  Conexión ADB     : {}\n\n", self.connection_endpoint)
+            }),
+        );
 
-        s.push_str("[PROCESADOR (CPU / SoC) Y GRÁFICOS (GPU)]\n");
-        s.push_str(&format!("  Procesador / SoC : {}\n", self.soc_name));
-        s.push_str(&format!("  Arquitectura     : {}\n", self.cpu_arch));
-        s.push_str(&format!("  ABIs soportadas  : {}\n", self.supported_abis));
-        s.push_str(&format!("  Núcleos          : {}\n", self.cores_count));
-        s.push_str(&format!("  Clústeres CPU    : {}\n", self.cpu_clusters));
-        s.push_str(&format!("  Gobernador CPU   : {}\n", self.cpu_governor));
-        s.push_str(&format!("  GPU / Render     : {}\n", self.gpu_renderer));
-        s.push_str(&format!("  OpenGL ES        : {}\n", self.opengl_version));
-        s.push_str(&format!("  Vulkan           : {}\n\n", self.vulkan_support));
+        s.push_str(tr(
+            "[PROCESSOR (CPU / SoC) AND GRAPHICS (GPU)]\n",
+            "[PROCESADOR (CPU / SoC) Y GRÁFICOS (GPU)]\n",
+        ));
+        s.push_str(
+            &(if is_en() {
+                format!("  Processor / SoC: {}\n", self.soc_name)
+            } else {
+                format!("  Procesador / SoC : {}\n", self.soc_name)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Architecture: {}\n", self.cpu_arch)
+            } else {
+                format!("  Arquitectura     : {}\n", self.cpu_arch)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Supported ABIs: {}\n", self.supported_abis)
+            } else {
+                format!("  ABIs soportadas  : {}\n", self.supported_abis)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  CPU Cores: {}\n", self.cores_count)
+            } else {
+                format!("  Núcleos          : {}\n", self.cores_count)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  CPU Clusters: {}\n", self.cpu_clusters)
+            } else {
+                format!("  Clústeres CPU    : {}\n", self.cpu_clusters)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  CPU Governor: {}\n", self.cpu_governor)
+            } else {
+                format!("  Gobernador CPU   : {}\n", self.cpu_governor)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  GPU / Rendering: {}\n", self.gpu_renderer)
+            } else {
+                format!("  GPU / Render     : {}\n", self.gpu_renderer)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  OpenGL ES: {}\n", self.opengl_version)
+            } else {
+                format!("  OpenGL ES        : {}\n", self.opengl_version)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Vulkan: {}\n\n", self.vulkan_support)
+            } else {
+                format!("  Vulkan           : {}\n\n", self.vulkan_support)
+            }),
+        );
 
-        s.push_str("[PANTALLA Y VISUALIZACIÓN]\n");
-        s.push_str(&format!(
-            "  Resolución física: {}\n",
-            self.screen_resolution
+        s.push_str(tr(
+            "[SCREEN AND VISUALIZATION]\n",
+            "[PANTALLA Y VISUALIZACIÓN]\n",
         ));
-        s.push_str(&format!(
-            "  Tamaño estimado  : {}\n",
-            self.screen_size_inches
-        ));
-        s.push_str(&format!("  Densidad         : {}\n", self.screen_density));
-        s.push_str(&format!("  Tasa de refresco : {}\n", self.refresh_rate));
-        s.push_str(&format!(
-            "  Soporte HDR      : {}\n\n",
-            self.hdr_capabilities
-        ));
+        s.push_str(
+            &(if is_en() {
+                format!("  Physical Resolution: {}\n", self.screen_resolution)
+            } else {
+                format!("  Resolución física: {}\n", self.screen_resolution)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Estimated size  : {}\n", self.screen_size_inches)
+            } else {
+                format!("  Tamaño estimado  : {}\n", self.screen_size_inches)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Density         : {}\n", self.screen_density)
+            } else {
+                format!("  Densidad         : {}\n", self.screen_density)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Refresh rate    : {}\n", self.refresh_rate)
+            } else {
+                format!("  Tasa de refresco : {}\n", self.refresh_rate)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  HDR support     : {}\n\n", self.hdr_capabilities)
+            } else {
+                format!("  Soporte HDR      : {}\n\n", self.hdr_capabilities)
+            }),
+        );
 
-        s.push_str("[MEMORIA Y ALMACENAMIENTO]\n");
-        s.push_str(&format!("  Memoria RAM total: {}\n", self.ram_total));
-        s.push_str(&format!("  Swap / ZRAM      : {}\n", self.zram_swap));
-        s.push_str(&format!("  Heap Dalvik/ART  : {}\n", self.dalvik_heap));
-        s.push_str(&format!("  Partición /data  : {}\n", self.storage_data));
-        s.push_str(&format!("  Partición sistema: {}\n", self.storage_system));
-        s.push_str(&format!("  Apps instaladas  : {}\n\n", self.installed_apps));
+        s.push_str(tr("[MEMORY AND STORAGE]\n", "[MEMORIA Y ALMACENAMIENTO]\n"));
+        s.push_str(
+            &(if is_en() {
+                format!("  Total RAM       : {}\n", self.ram_total)
+            } else {
+                format!("  Memoria RAM total: {}\n", self.ram_total)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Swap / ZRAM     : {}\n", self.zram_swap)
+            } else {
+                format!("  Swap / ZRAM      : {}\n", self.zram_swap)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Dalvik/ART Heap : {}\n", self.dalvik_heap)
+            } else {
+                format!("  Heap Dalvik/ART  : {}\n", self.dalvik_heap)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  /data partition : {}\n", self.storage_data)
+            } else {
+                format!("  Partición /data  : {}\n", self.storage_data)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  System partition: {}\n", self.storage_system)
+            } else {
+                format!("  Partición sistema: {}\n", self.storage_system)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Installed apps  : {}\n\n", self.installed_apps)
+            } else {
+                format!("  Apps instaladas  : {}\n\n", self.installed_apps)
+            }),
+        );
 
-        s.push_str("[BATERÍA Y ENERGÍA]\n");
-        s.push_str(&format!(
-            "  Capacidad diseño : {}\n",
-            self.battery_design_mah
-        ));
-        s.push_str(&format!(
-            "  Capacidad actual : {}\n",
-            self.battery_current_full_mah
-        ));
-        s.push_str(&format!(
-            "  Tecnología       : {}\n",
-            self.battery_technology
-        ));
-        s.push_str(&format!("  Ciclos de carga  : {}\n", self.battery_cycles));
+        s.push_str(tr("[BATTERY AND ENERGY]\n", "[BATERÍA Y ENERGÍA]\n"));
+        s.push_str(
+            &(if is_en() {
+                format!("  Design capacity : {}\n", self.battery_design_mah)
+            } else {
+                format!("  Capacidad diseño : {}\n", self.battery_design_mah)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Current capacity: {}\n", self.battery_current_full_mah)
+            } else {
+                format!("  Capacidad actual : {}\n", self.battery_current_full_mah)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Technology      : {}\n", self.battery_technology)
+            } else {
+                format!("  Tecnología       : {}\n", self.battery_technology)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Charge cycles   : {}\n", self.battery_cycles)
+            } else {
+                format!("  Ciclos de carga  : {}\n", self.battery_cycles)
+            }),
+        );
         if live.connected {
-            s.push_str(&format!(
-                "  Estado actual    : {}% · {} · {:.1} °C · {:.2} V\n\n",
-                live.battery_level.unwrap_or(0),
-                live.battery_status,
-                live.temp_c.unwrap_or(0.0),
-                live.voltage_v.unwrap_or(0.0)
-            ));
+            s.push_str(
+                &(if is_en() {
+                    format!(
+                        "  Current status  : {}% · {} · {:.1} °C · {:.2} V\n\n",
+                        live.battery_level.unwrap_or(0),
+                        live.battery_status,
+                        live.temp_c.unwrap_or(0.0),
+                        live.voltage_v.unwrap_or(0.0)
+                    )
+                } else {
+                    format!(
+                        "  Estado actual    : {}% · {} · {:.1} °C · {:.2} V\n\n",
+                        live.battery_level.unwrap_or(0),
+                        live.battery_status,
+                        live.temp_c.unwrap_or(0.0),
+                        live.voltage_v.unwrap_or(0.0)
+                    )
+                }),
+            );
         } else {
             s.push('\n');
         }
 
-        s.push_str("[SISTEMA OPERATIVO Y SEGURIDAD]\n");
-        s.push_str(&format!("  Versión Android  : {}\n", self.android_release));
-        s.push_str(&format!("  Capa / Interfaz  : {}\n", self.custom_ui));
-        s.push_str(&format!("  Parche seguridad : {}\n", self.security_patch));
-        s.push_str(&format!("  Compilación      : {}\n", self.build_id));
-        s.push_str(&format!("  Kernel Linux     : {}\n", self.kernel_version));
-        s.push_str(&format!("  Bootloader       : {}\n", self.bootloader_state));
-        s.push_str(&format!(
-            "  Seguridad        : {}\n",
-            self.encryption_selinux
+        s.push_str(tr(
+            "[OPERATING SYSTEM AND SECURITY]\n",
+            "[SISTEMA OPERATIVO Y SEGURIDAD]\n",
         ));
-        s.push_str(&format!("  Idioma / Región  : {}\n", self.locale_timezone));
+        s.push_str(
+            &(if is_en() {
+                format!("  Android version : {}\n", self.android_release)
+            } else {
+                format!("  Versión Android  : {}\n", self.android_release)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Skin / Interface: {}\n", self.custom_ui)
+            } else {
+                format!("  Capa / Interfaz  : {}\n", self.custom_ui)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Security patch  : {}\n", self.security_patch)
+            } else {
+                format!("  Parche seguridad : {}\n", self.security_patch)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Build           : {}\n", self.build_id)
+            } else {
+                format!("  Compilación      : {}\n", self.build_id)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Linux kernel    : {}\n", self.kernel_version)
+            } else {
+                format!("  Kernel Linux     : {}\n", self.kernel_version)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Bootloader      : {}\n", self.bootloader_state)
+            } else {
+                format!("  Bootloader       : {}\n", self.bootloader_state)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Security        : {}\n", self.encryption_selinux)
+            } else {
+                format!("  Seguridad        : {}\n", self.encryption_selinux)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Language / Region  : {}\n", self.locale_timezone)
+            } else {
+                format!("  Idioma / Región  : {}\n", self.locale_timezone)
+            }),
+        );
         s.push_str(&format!("  Fingerprint      : {}\n\n", self.fingerprint));
 
-        s.push_str("[CONECTIVIDAD Y SENSORES]\n");
-        s.push_str(&format!("  Operador SIM     : {}\n", self.sim_operator));
-        s.push_str(&format!(
-            "  Red móvil        : {}\n",
-            self.mobile_network_type
+        s.push_str(tr(
+            "[CONNECTIVITY AND SENSORS]\n",
+            "[CONECTIVIDAD Y SENSORES]\n",
         ));
-        s.push_str(&format!("  Banda base       : {}\n", self.baseband));
-        s.push_str(&format!("  IP Wi-Fi (wlan0) : {}\n", self.wifi_ip));
-        s.push_str(&format!("  MAC Wi-Fi        : {}\n", self.wifi_mac));
+        s.push_str(
+            &(if is_en() {
+                format!("  SIM Operator     : {}\n", self.sim_operator)
+            } else {
+                format!("  Operador SIM     : {}\n", self.sim_operator)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Mobile Network   : {}\n", self.mobile_network_type)
+            } else {
+                format!("  Red móvil        : {}\n", self.mobile_network_type)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Baseband         : {}\n", self.baseband)
+            } else {
+                format!("  Banda base       : {}\n", self.baseband)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Wi-Fi IP (wlan0) : {}\n", self.wifi_ip)
+            } else {
+                format!("  IP Wi-Fi (wlan0) : {}\n", self.wifi_ip)
+            }),
+        );
+        s.push_str(
+            &(if is_en() {
+                format!("  Wi-Fi MAC        : {}\n", self.wifi_mac)
+            } else {
+                format!("  MAC Wi-Fi        : {}\n", self.wifi_mac)
+            }),
+        );
         if !self.hardware_features.is_empty() {
-            s.push_str("  Características  :\n");
+            s.push_str(tr("  Features         :\n", "  Características  :\n"));
             for (name, ok) in &self.hardware_features {
                 s.push_str(&format!(
                     "    - {:<22}: {}\n",
                     name,
-                    if *ok { "Disponible" } else { "No detectado" }
+                    if *ok {
+                        tr("Available", "Disponible")
+                    } else {
+                        tr("Not detected", "No detectado")
+                    }
                 ));
             }
         }
@@ -575,7 +860,7 @@ impl AppTheme {
     pub fn label(self) -> &'static str {
         match self {
             Self::StudioDark => crate::i18n::tr("✨ Studio Dark", "✨ Studio Oscuro"),
-            Self::StudioAurora => "🌌 Studio Aurora",
+            Self::StudioAurora => tr("🌌 Aurora Studio", "🌌 Studio Aurora"),
             Self::StudioLight => crate::i18n::tr("☀ Studio Light", "☀ Studio Claro"),
         }
     }

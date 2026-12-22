@@ -4,9 +4,11 @@ use super::*;
 impl MonitorApp {
     /// Libera memoria RAM cerrando procesos en segundo plano de forma segura.
     pub(super) fn action_free_ram(&mut self, ctx: &egui::Context) {
-        self.spawn_action(ctx.clone(), "⚡ Liberando memoria RAM...", |e| {
-            e.free_ram()
-        });
+        self.spawn_action(
+            ctx.clone(),
+            tr("⚡ Freeing up RAM...", "⚡ Liberando memoria RAM..."),
+            |e| e.free_ram(),
+        );
     }
 
     /// Limpia cachés temporales de forma segura sin eliminar archivos personales.
@@ -63,7 +65,11 @@ impl MonitorApp {
         let msg = if current_lang() == AppLang::En {
             format!("Applying '{p}' profile...")
         } else {
-            format!("Aplicando perfil '{p}'...")
+            if is_en() {
+                format!("Applying profile '{p}'...")
+            } else {
+                format!("Aplicando perfil '{p}'...")
+            }
         };
         self.spawn_action(ctx.clone(), &msg, move |e| e.apply_performance_profile(&p));
     }
@@ -80,7 +86,11 @@ impl MonitorApp {
         } else if current_lang() == AppLang::En {
             format!("Setting display to {m} Hz...")
         } else {
-            format!("Configurando pantalla a {m} Hz...")
+            if is_en() {
+                format!("Setting screen to {m} Hz...")
+            } else {
+                format!("Configurando pantalla a {m} Hz...")
+            }
         };
         self.spawn_action(ctx.clone(), &msg, move |e| e.set_display_refresh_rate(&m));
     }
@@ -88,16 +98,23 @@ impl MonitorApp {
     /// Ajusta la escala de animaciones del sistema (`0.0`, `0.5`, `1.0`, etc.).
     pub(super) fn action_set_animation_scale(&mut self, ctx: &egui::Context, scale: &str) {
         let s = scale.to_string();
-        let msg = format!("Ajustando escala de animaciones a {s}x...");
+        let msg = if is_en() {
+            format!("Adjusting animation scale to {s}x...")
+        } else {
+            format!("Ajustando escala de animaciones a {s}x...")
+        };
         self.spawn_action(ctx.clone(), &msg, move |e| e.set_animation_scale(&s));
     }
 
     /// Activa o desactiva el modo Doze profundo.
     pub(super) fn action_set_doze_mode(&mut self, ctx: &egui::Context, force_idle: bool) {
         let msg = if force_idle {
-            "Activando modo Doze profundo..."
+            tr(
+                "Activating deep Doze mode...",
+                "Activando modo Doze profundo...",
+            )
         } else {
-            "Saliendo de modo Doze..."
+            tr("Exiting Doze mode...", "Saliendo de modo Doze...")
         };
         self.spawn_action(ctx.clone(), msg, move |e| e.set_doze_mode(force_idle));
     }
@@ -105,13 +122,21 @@ impl MonitorApp {
     /// Configura el DNS privado del dispositivo (`adguard`, `cloudflare`, `google`, `off`, etc.).
     pub(super) fn action_set_private_dns(&mut self, ctx: &egui::Context, provider: &str) {
         let p = provider.to_string();
-        let msg = format!("Configurando DNS privado ({p})...");
+        let msg = if is_en() {
+            format!("Setting private DNS ({p})...")
+        } else {
+            format!("Configurando DNS privado ({p})...")
+        };
         self.spawn_action(ctx.clone(), &msg, move |e| e.set_private_dns(&p));
     }
 
     /// Detiene una aplicación no crítica de forma segura.
     pub(super) fn action_stop_app(&mut self, ctx: &egui::Context, pkg: String) {
-        let msg = format!("Deteniendo {pkg}...");
+        let msg = if is_en() {
+            format!("Stopping {pkg}...")
+        } else {
+            format!("Deteniendo {pkg}...")
+        };
         self.spawn_action(ctx.clone(), &msg, move |e| e.stop_app_safe(&pkg));
     }
 
@@ -124,17 +149,27 @@ impl MonitorApp {
             .map(|d| d.serial.clone());
         if let Some(usb_ser) = usb {
             let ctx2 = ctx.clone();
-            self.spawn_action(ctx.clone(), "Activando ADB por Wi-Fi (5555)...", move |e| {
-                let res = e.enable_wifi_from_usb(&usb_ser);
-                if res.ok {
-                    e.restart_stream();
-                }
-                ctx2.request_repaint();
-                res
-            });
+            self.spawn_action(
+                ctx.clone(),
+                tr(
+                    "Enabling ADB over Wi-Fi (5555)...",
+                    "Activando ADB por Wi-Fi (5555)...",
+                ),
+                move |e| {
+                    let res = e.enable_wifi_from_usb(&usb_ser);
+                    if res.ok {
+                        e.restart_stream();
+                    }
+                    ctx2.request_repaint();
+                    res
+                },
+            );
         } else {
             self.show_toast(
-                "Conecta primero por USB para activar ADB Wi-Fi 5555.",
+                tr(
+                    "Connect first via USB to activate ADB Wi-Fi 5555.",
+                    "Conecta primero por USB para activar ADB Wi-Fi 5555.",
+                ),
                 pal().win_amber,
                 4500,
             );
@@ -145,7 +180,11 @@ impl MonitorApp {
     pub(super) fn action_connect_wireless(&mut self, ctx: &egui::Context, target: String) {
         self.spawn_action(
             ctx.clone(),
-            &format!("Conectando a {target}..."),
+            &(if is_en() {
+                format!("Connecting to {target}...")
+            } else {
+                format!("Conectando a {target}...")
+            }),
             move |e| {
                 let res = e.connect_wireless(&target);
                 if res.ok {
@@ -159,9 +198,11 @@ impl MonitorApp {
     /// Captura la pantalla del teléfono y guarda el PNG en `Pictures\MonitorTelefono`.
     pub(super) fn action_save_screenshot(&mut self, ctx: &egui::Context) {
         let folder = dirs_captures();
-        self.spawn_action(ctx.clone(), "📸 Capturando pantalla...", move |e| {
-            e.save_screenshot_to_pc(&folder)
-        });
+        self.spawn_action(
+            ctx.clone(),
+            tr("📸 Capturing screen...", "📸 Capturando pantalla..."),
+            move |e| e.save_screenshot_to_pc(&folder),
+        );
     }
 
     /// Lanza la ventana de espejo Scrcpy con las opciones activas del usuario.
@@ -188,8 +229,13 @@ impl MonitorApp {
     pub(super) fn action_clear_logcat(&mut self, ctx: &egui::Context) {
         self.logcat_entries.clear();
         self.logcat_crash_count = 0;
-        self.spawn_action(ctx.clone(), "🧹 Limpiando buffer Logcat...", |e| {
-            e.clear_logcat_buffer()
-        });
+        self.spawn_action(
+            ctx.clone(),
+            tr(
+                "🧹 Clearing Logcat buffer...",
+                "🧹 Limpiando buffer Logcat...",
+            ),
+            |e| e.clear_logcat_buffer(),
+        );
     }
 }

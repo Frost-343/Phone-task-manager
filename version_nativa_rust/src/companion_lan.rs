@@ -1,3 +1,4 @@
+use crate::i18n::{is_en, tr};
 use crate::models::{ActionResult, DeviceSpecs, PhoneStats};
 use chrono::Local;
 use eframe::egui;
@@ -315,7 +316,10 @@ impl CompanionLanEngine {
     pub fn connect_to_phone(self: &Arc<Self>, ip: String, port: u16, pin: String) -> ActionResult {
         let clean_ip = ip.trim().to_string();
         if clean_ip.is_empty() {
-            return ActionResult::err("Escribe la IP Wi-Fi que aparece en Monitor Compañero.");
+            return ActionResult::err(tr(
+                "Write the Wi-Fi IP address that appears in Companion Monitor.",
+                "Escribe la IP Wi-Fi que aparece en Monitor Compañero.",
+            ));
         }
         let target_port = if port == 0 { PHONE_HTTP_PORT } else { port };
         let (pc_name, pc_ip, pc_port, pc_pin) = {
@@ -375,16 +379,30 @@ impl CompanionLanEngine {
                 }
                 self.request_repaint();
                 self.refresh_phone_shared_files();
-                ActionResult::ok(format!(
-                    "✅ Conectado a {display} ({clean_ip}) sin Opciones de Desarrollador"
-                ))
+                ActionResult::ok(if is_en() {
+                    format!("✅ Connected to {display} ({clean_ip}) without Developer Options")
+                } else {
+                    format!("✅ Conectado a {display} ({clean_ip}) sin Opciones de Desarrollador")
+                })
             }
-            Ok((code, _)) => ActionResult::err(format!(
-                "El móvil respondió HTTP {code}. Verifica que Monitor Compañero esté abierto."
-            )),
-            Err(e) => ActionResult::err(format!(
+            Ok((code, _)) => ActionResult::err(if is_en() {
+                format!(
+                    "The mobile responded with HTTP {code}. Verify that Companion Monitor is open."
+                )
+            } else {
+                format!(
+                    "El móvil respondió HTTP {code}. Verifica que Monitor Compañero esté abierto."
+                )
+            }),
+            Err(e) => ActionResult::err(if is_en() {
+                format!(
+                "Could not connect to {clean_ip}:{target_port} ({e}). Verify that both are on the same Wi-Fi network."
+            )
+            } else {
+                format!(
                 "No se pudo conectar a {clean_ip}:{target_port} ({e}). Verifica que ambos estén en el mismo Wi-Fi."
-            )),
+            )
+            }),
         }
     }
 
@@ -401,12 +419,20 @@ impl CompanionLanEngine {
             let Some(peer) = peer else {
                 me.push_history(
                     TransferDir::PcToPhone,
-                    format!("{} archivo(s)", paths.len()),
+                    if is_en() {
+                        format!("{} file(s)", paths.len())
+                    } else {
+                        format!("{} archivo(s)", paths.len())
+                    },
                     0,
                     0.0,
                     None,
                     false,
-                    "Conecta primero un móvil por Wi-Fi Directo".to_string(),
+                    tr(
+                        "Connect a mobile via Wi-Fi Direct first",
+                        "Conecta primero un móvil por Wi-Fi Directo",
+                    )
+                    .to_string(),
                 );
                 return;
             };
@@ -438,7 +464,11 @@ impl CompanionLanEngine {
                             mbps,
                             Some(path.to_string_lossy().to_string()),
                             true,
-                            format!("Enviado a {} (Descargas/MonitorCompanero)", peer.name),
+                            if is_en() {
+                                format!("Sent to {} (Downloads/MonitorCompanero)", peer.name)
+                            } else {
+                                format!("Enviado a {} (Descargas/MonitorCompanero)", peer.name)
+                            },
                         );
                     }
                     Err(e) => {
@@ -543,10 +573,11 @@ impl CompanionLanEngine {
         }
         stream.flush().map_err(|e| e.to_string())?;
         if sent != file_size {
-            return Err(format!(
-                "Lectura local incompleta ({} / {} bytes)",
-                sent, file_size
-            ));
+            return Err(if is_en() {
+                format!("Incomplete local read ({} / {} bytes)", sent, file_size)
+            } else {
+                format!("Lectura local incompleta ({} / {} bytes)", sent, file_size)
+            });
         }
 
         let mut resp = String::new();
@@ -559,12 +590,23 @@ impl CompanionLanEngine {
         if status_ok && remote_bytes.map(|b| b == sent).unwrap_or(true) {
             Ok((sent, mbps))
         } else if let Some(rb) = remote_bytes {
-            Err(format!(
-                "El móvil recibió archivo incompleto ({} / {} bytes)",
-                rb, sent
-            ))
+            Err(if is_en() {
+                format!(
+                    "The mobile received an incomplete file ({} / {} bytes)",
+                    rb, sent
+                )
+            } else {
+                format!(
+                    "El móvil recibió archivo incompleto ({} / {} bytes)",
+                    rb, sent
+                )
+            })
         } else {
-            Err("El móvil no confirmó la recepción completa del archivo".to_string())
+            Err(tr(
+                "Mobile did not confirm full file reception.",
+                "El móvil no confirmó la recepción completa del archivo",
+            )
+            .to_string())
         }
     }
 
@@ -608,27 +650,45 @@ impl CompanionLanEngine {
             g.peer.clone()
         };
         let Some(peer) = peer else {
-            return Err("No hay móvil conectado por Wi-Fi Directo.".to_string());
+            return Err(tr(
+                "No mobile connected via Wi-Fi Direct.",
+                "No hay móvil conectado por Wi-Fi Directo.",
+            )
+            .to_string());
         };
         if let Some(parent) = dest.parent() {
             let _ = fs::create_dir_all(parent);
         }
         let target_path = format!("/api/download?id={}", url_encode(id));
         let addr = format!("{}:{}", peer.ip, peer.port);
-        let sock_addr: SocketAddr = addr
-            .parse()
-            .map_err(|_| "Dirección IP del móvil inválida".to_string())?;
-        let mut stream = TcpStream::connect_timeout(&sock_addr, Duration::from_secs(5))
-            .map_err(|e| format!("No se pudo conectar al móvil: {e}"))?;
+        let sock_addr: SocketAddr = addr.parse().map_err(|_| {
+            tr(
+                "Invalid mobile IP address.",
+                "Dirección IP del móvil inválida",
+            )
+            .to_string()
+        })?;
+        let mut stream =
+            TcpStream::connect_timeout(&sock_addr, Duration::from_secs(5)).map_err(|e| {
+                if is_en() {
+                    format!("Failed to connect to mobile: {e}")
+                } else {
+                    format!("No se pudo conectar al móvil: {e}")
+                }
+            })?;
         let _ = stream.set_nonblocking(false);
         let _ = stream.set_read_timeout(Some(Duration::from_secs(60)));
         let req = format!(
             "GET {target_path} HTTP/1.1\r\nHost: {}:{}\r\nConnection: close\r\n\r\n",
             peer.ip, peer.port
         );
-        stream
-            .write_all(req.as_bytes())
-            .map_err(|e| format!("Error enviando solicitud: {e}"))?;
+        stream.write_all(req.as_bytes()).map_err(|e| {
+            if is_en() {
+                format!("Error sending request: {e}")
+            } else {
+                format!("Error enviando solicitud: {e}")
+            }
+        })?;
         let mut reader = BufReader::with_capacity(65536, stream);
         let mut status_line = String::new();
         if reader.read_line(&mut status_line).is_err() || !status_line.contains("200") {
@@ -643,21 +703,36 @@ impl CompanionLanEngine {
                 break;
             }
         }
-        let mut out_file =
-            File::create(dest).map_err(|e| format!("No se pudo crear caché temporal: {e}"))?;
+        let mut out_file = File::create(dest).map_err(|e| {
+            if is_en() {
+                format!("Failed to create temporary cache: {e}")
+            } else {
+                format!("No se pudo crear caché temporal: {e}")
+            }
+        })?;
         let mut buf = vec![0u8; 65536];
         let mut total = 0u64;
         loop {
             match reader.read(&mut buf) {
                 Ok(0) => break,
                 Ok(n) => {
-                    out_file
-                        .write_all(&buf[..n])
-                        .map_err(|e| format!("Error escribiendo caché: {e}"))?;
+                    out_file.write_all(&buf[..n]).map_err(|e| {
+                        if is_en() {
+                            format!("Failed to write cache: {e}")
+                        } else {
+                            format!("Error escribiendo caché: {e}")
+                        }
+                    })?;
                     total += n as u64;
                 }
                 Err(ref e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
-                Err(e) => return Err(format!("Error descargando vista previa: {e}")),
+                Err(e) => {
+                    return Err(if is_en() {
+                        format!("Failed to download preview: {e}")
+                    } else {
+                        format!("Error descargando vista previa: {e}")
+                    })
+                }
             }
         }
         let _ = out_file.flush();
@@ -691,7 +766,11 @@ impl CompanionLanEngine {
                     0.0,
                     None,
                     false,
-                    "No se pudo conectar al móvil".to_string(),
+                    tr(
+                        "Failed to connect to mobile",
+                        "No se pudo conectar al móvil",
+                    )
+                    .to_string(),
                 );
                 return;
             };
@@ -714,7 +793,11 @@ impl CompanionLanEngine {
                     0.0,
                     None,
                     false,
-                    "Archivo no disponible en el móvil".to_string(),
+                    tr(
+                        "File not available on mobile",
+                        "Archivo no disponible en el móvil",
+                    )
+                    .to_string(),
                 );
                 return;
             }
@@ -807,11 +890,19 @@ impl CompanionLanEngine {
             } else {
                 let _ = fs::remove_file(&dest);
                 let reason = io_err.unwrap_or_else(|| {
-                    format!(
-                        "Descarga incompleta ({} / {})",
-                        format_bytes(received),
-                        format_bytes(content_len)
-                    )
+                    if is_en() {
+                        format!(
+                            "Incomplete download ({} / {})",
+                            format_bytes(received),
+                            format_bytes(content_len)
+                        )
+                    } else {
+                        format!(
+                            "Descarga incompleta ({} / {})",
+                            format_bytes(received),
+                            format_bytes(content_len)
+                        )
+                    }
                 });
                 me.push_history(
                     TransferDir::PhoneToPc,
@@ -830,7 +921,10 @@ impl CompanionLanEngine {
     pub fn send_clipboard_to_phone(&self, text: &str) -> ActionResult {
         let peer = self.inner.lock().unwrap().peer.clone();
         let Some(p) = peer else {
-            return ActionResult::err("No hay móvil conectado por Wi-Fi Directo.");
+            return ActionResult::err(tr(
+                "No mobile connected via Wi-Fi Direct.",
+                "No hay móvil conectado por Wi-Fi Directo.",
+            ));
         };
         match http_simple_request(
             &p.ip,
@@ -844,16 +938,31 @@ impl CompanionLanEngine {
             text.as_bytes(),
             Duration::from_secs(4),
         ) {
-            Ok((200, _)) => ActionResult::ok("📋 Portapapeles enviado al móvil vía Wi-Fi Directo."),
-            Ok((c, _)) => ActionResult::err(format!("Error HTTP {c} enviando portapapeles.")),
-            Err(e) => ActionResult::err(format!("Error de red: {e}")),
+            Ok((200, _)) => ActionResult::ok(tr(
+                "📋 Clipboard sent to mobile via Wi-Fi Direct.",
+                "📋 Portapapeles enviado al móvil vía Wi-Fi Directo.",
+            )),
+            Ok((c, _)) => ActionResult::err(if is_en() {
+                format!("HTTP {c} error sending clipboard.")
+            } else {
+                format!("Error HTTP {c} enviando portapapeles.")
+            }),
+            Err(e) => ActionResult::err(if is_en() {
+                format!("Network error: {e}")
+            } else {
+                format!("Error de red: {e}")
+            }),
         }
     }
 
     pub fn fetch_clipboard_from_phone(&self) -> Result<String, String> {
         let peer = self.inner.lock().unwrap().peer.clone();
         let Some(p) = peer else {
-            return Err("No hay móvil conectado por Wi-Fi Directo.".to_string());
+            return Err(tr(
+                "No mobile connected via Wi-Fi Direct.",
+                "No hay móvil conectado por Wi-Fi Directo.",
+            )
+            .to_string());
         };
         match http_simple_request(
             &p.ip,
@@ -873,7 +982,10 @@ impl CompanionLanEngine {
     pub fn open_url_on_phone(&self, url: &str) -> ActionResult {
         let peer = self.inner.lock().unwrap().peer.clone();
         let Some(p) = peer else {
-            return ActionResult::err("No hay móvil conectado por Wi-Fi Directo.");
+            return ActionResult::err(tr(
+                "No mobile connected via Wi-Fi Direct.",
+                "No hay móvil conectado por Wi-Fi Directo.",
+            ));
         };
         match http_simple_request(
             &p.ip,
@@ -887,11 +999,21 @@ impl CompanionLanEngine {
             url.as_bytes(),
             Duration::from_secs(4),
         ) {
-            Ok((200, _)) => {
-                ActionResult::ok(format!("🌐 Enlace abierto en {} (Wi-Fi Directo).", p.name))
-            }
-            Ok((c, _)) => ActionResult::err(format!("HTTP {c} abriendo enlace.")),
-            Err(e) => ActionResult::err(format!("Error de red: {e}")),
+            Ok((200, _)) => ActionResult::ok(if is_en() {
+                format!("🌐 Link opened in {} (Wi-Fi Direct).", p.name)
+            } else {
+                format!("🌐 Enlace abierto en {} (Wi-Fi Directo).", p.name)
+            }),
+            Ok((c, _)) => ActionResult::err(if is_en() {
+                format!("HTTP {c} opening link.")
+            } else {
+                format!("HTTP {c} abriendo enlace.")
+            }),
+            Err(e) => ActionResult::err(if is_en() {
+                format!("Network error: {e}")
+            } else {
+                format!("Error de red: {e}")
+            }),
         }
     }
 
@@ -1049,13 +1171,23 @@ impl CompanionLanEngine {
                     g.pc_pin.clone(),
                 )
             };
-            let json = format!(
+            let json = if is_en() {
+                format!(
+                "{{\"ok\":true, \"pcName\":\"{}\", \"ip\":\"{}\", \"port\":{}, \"pin\":{}, \"version\":\"0.7.0-beta\"}}",
+                esc_json(&pc_name),
+                esc_json(&pc_ip),
+                pc_port,
+                esc_json(&pc_pin)
+            )
+            } else {
+                format!(
                 "{{\"ok\":true,\"pcName\":\"{}\",\"ip\":\"{}\",\"port\":{},\"pin\":\"{}\",\"version\":\"0.7.0-beta\"}}",
                 esc_json(&pc_name),
                 esc_json(&pc_ip),
                 pc_port,
                 esc_json(&pc_pin)
-            );
+            )
+            };
             let _ = write_http_response(
                 &mut out_stream,
                 200,
@@ -1185,7 +1317,10 @@ impl CompanionLanEngine {
                         Ok(_) => {
                             let hex = size_line.split(';').next().unwrap_or("").trim();
                             let Ok(mut chunk_rem) = u64::from_str_radix(hex, 16) else {
-                                io_err = Some("Cabecera chunked inválida".to_string());
+                                io_err = Some(
+                                    tr("Invalid chunked header", "Cabecera chunked inválida")
+                                        .to_string(),
+                                );
                                 break;
                             };
                             if chunk_rem == 0 {
@@ -1199,7 +1334,11 @@ impl CompanionLanEngine {
                                 match reader.read(&mut buf[..want]) {
                                     Ok(0) => {
                                         io_err = Some(
-                                            "Conexión cerrada a mitad de un bloque".to_string(),
+                                            tr(
+                                                "Connection closed mid-chunk",
+                                                "Conexión cerrada a mitad de un bloque",
+                                            )
+                                            .to_string(),
                                         );
                                         break;
                                     }
@@ -1299,7 +1438,11 @@ impl CompanionLanEngine {
                     mbps,
                     Some(dest.to_string_lossy().to_string()),
                     true,
-                    format!("Guardado en {}", dest.display()),
+                    if is_en() {
+                        format!("Saved in {}", dest.display())
+                    } else {
+                        format!("Guardado en {}", dest.display())
+                    },
                 );
                 let resp = format!(
                     "{{\"ok\":true,\"savedName\":\"{}\",\"bytes\":{}}}",
@@ -1316,11 +1459,19 @@ impl CompanionLanEngine {
             } else {
                 let _ = fs::remove_file(&dest);
                 let err_msg = io_err.unwrap_or_else(|| {
-                    format!(
-                        "Archivo incompleto ({} / {})",
-                        format_bytes(received),
-                        format_bytes(total)
-                    )
+                    if is_en() {
+                        format!(
+                            "Incomplete file ({} / {})",
+                            format_bytes(received),
+                            format_bytes(total)
+                        )
+                    } else {
+                        format!(
+                            "Archivo incompleto ({} / {})",
+                            format_bytes(received),
+                            format_bytes(total)
+                        )
+                    }
                 });
                 self.push_history(
                     TransferDir::PhoneToPc,
@@ -1563,7 +1714,7 @@ fn telemetry_json_to_models(json: &str, peer: &CompanionPeer) -> (PhoneStats, De
     s.sdk_version = json_num(json, "sdk")
         .map(|v| format!("{}", v as i32))
         .unwrap_or_else(|| "--".to_string());
-    s.transport = "Wi-Fi Directo".to_string();
+    s.transport = tr("Wi-Fi Direct", "Wi-Fi Directo").to_string();
     s.timestamp = Local::now().format("%H:%M:%S").to_string();
     s.cores = json_num(json, "cpuCores").map(|v| v as i32);
     s.cpu_name = json_str(json, "soc").unwrap_or_else(|| "--".to_string());
@@ -1574,11 +1725,15 @@ fn telemetry_json_to_models(json: &str, peer: &CompanionPeer) -> (PhoneStats, De
     s.voltage_v = json_num(json, "voltageMv").map(|mv| mv / 1000.0);
     s.charge_current_ma = json_num(json, "currentMa").map(|v| v.round() as i32);
     s.charge_watts = json_num(json, "watts");
-    s.battery_status = json_str(json, "chargeStatus").unwrap_or_else(|| "En uso".to_string());
-    s.power_source = if s.battery_status.eq_ignore_ascii_case("Cargando") {
+    s.battery_status =
+        json_str(json, "chargeStatus").unwrap_or_else(|| tr("In use", "En uso").to_string());
+    s.power_source = if s
+        .battery_status
+        .eq_ignore_ascii_case(tr("Loading", "Cargando"))
+    {
         "Cargador".to_string()
     } else {
-        "Batería".to_string()
+        tr("Battery", "Batería").to_string()
     };
 
     let ram_used = json_num(json, "ramUsedMb").unwrap_or(0.0);
@@ -1636,16 +1791,17 @@ fn telemetry_json_to_models(json: &str, peer: &CompanionPeer) -> (PhoneStats, De
     }
     s.health_score = health.clamp(35, 100);
     s.health_label = if s.health_score >= 85 {
-        "Óptimo · Wi-Fi Directo".to_string()
+        tr("Optimal · Wi-Fi Direct", "Óptimo · Wi-Fi Directo").to_string()
     } else if s.health_score >= 65 {
-        "Estable · Wi-Fi Directo".to_string()
+        tr("Stable · Wi-Fi Direct", "Estable · Wi-Fi Directo").to_string()
     } else {
-        "Atención térmica/RAM".to_string()
+        tr("Thermal Alert/RAM", "Atención térmica/RAM").to_string()
     };
-    s.health_tips = vec![
-        "Conectado por Wi-Fi Directo sin Opciones de Desarrollador (Transferencia Wi-Fi activa)."
-            .to_string(),
-    ];
+    s.health_tips = vec![tr(
+        "Connected via Wi-Fi Direct without Developer Options (Wi-Fi transfer active).",
+        "Conectado por Wi-Fi Directo sin Opciones de Desarrollador (Transferencia Wi-Fi activa).",
+    )
+    .to_string()];
 
     let mut sp = DeviceSpecs::default();
     sp.loaded_for_serial = s.serial.clone();
@@ -1655,14 +1811,24 @@ fn telemetry_json_to_models(json: &str, peer: &CompanionPeer) -> (PhoneStats, De
     sp.model = model;
     sp.market_name = full_model;
     sp.codename = json_str(json, "device").unwrap_or_else(|| "—".to_string());
-    sp.connection_endpoint = format!("{}:{} (Wi-Fi Directo sin ADB)", peer.ip, peer.port);
+    sp.connection_endpoint = if is_en() {
+        format!("{}:{} (Wi-Fi Direct without ADB)", peer.ip, peer.port)
+    } else {
+        format!("{}:{} (Wi-Fi Directo sin ADB)", peer.ip, peer.port)
+    };
     sp.android_release = format!("Android {} (SDK {})", s.android_version, s.sdk_version);
     sp.soc_name = s.cpu_name.clone();
     sp.cpu_arch = s.cpu_abi.clone();
     sp.supported_abis = s.cpu_abi.clone();
     sp.cores_count = s
         .cores
-        .map(|c| format!("{c} núcleos"))
+        .map(|c| {
+            if is_en() {
+                format!("{c} cores")
+            } else {
+                format!("{c} núcleos")
+            }
+        })
         .unwrap_or_else(|| "—".to_string());
     sp.screen_resolution = json_str(json, "screenRes").unwrap_or_else(|| "—".to_string());
     sp.refresh_rate = s
@@ -1970,7 +2136,8 @@ fn parse_shared_files_json(json: &str) -> Vec<PhoneSharedFile> {
         let obj = &slice[..=end];
         if let (Some(id), Some(name)) = (json_str(obj, "id"), json_str(obj, "name")) {
             let size = json_num(obj, "size").unwrap_or(0.0).max(0.0) as u64;
-            let category = json_str(obj, "category").unwrap_or_else(|| "Archivo".to_string());
+            let category =
+                json_str(obj, "category").unwrap_or_else(|| tr("File", "Archivo").to_string());
             out.push(PhoneSharedFile {
                 id,
                 name,

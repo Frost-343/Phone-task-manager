@@ -591,7 +591,11 @@ impl MonitorApp {
                         .desired_width(136.0)
                         .hint_text("192.168.1.50:5555"),
                 );
-                ui.label(RichText::new("IP ADB:").size(10.8).color(pal().muted));
+                ui.label(
+                    RichText::new(tr("ADB IP:", "IP ADB:"))
+                        .size(10.8)
+                        .color(pal().muted),
+                );
             });
         });
     }
@@ -799,7 +803,11 @@ impl MonitorApp {
         ui.add_space(3.0);
 
         let crash_badge = if self.logcat_crash_count > 0 {
-            format!("📜  Logcat ({} 💥)", self.logcat_crash_count)
+            if is_en() {
+                format!("📜 Logcat ({} 💥)", self.logcat_crash_count)
+            } else {
+                format!("📜  Logcat ({} 💥)", self.logcat_crash_count)
+            }
         } else {
             tr("📜  Logcat Console", "📜  Consola Logcat").to_string()
         };
@@ -1078,12 +1086,9 @@ impl MonitorApp {
                         .color(pal().win_green),
                 );
                 ui.label(
-                    RichText::new(tr(
-                        "100% safe to stop",
-                        "Detenibles de forma 100% segura",
-                    ))
-                    .size(10.5)
-                    .color(pal().muted),
+                    RichText::new(tr("100% safe to stop", "Detenibles de forma 100% segura"))
+                        .size(10.5)
+                        .color(pal().muted),
                 );
             });
 
@@ -1235,7 +1240,11 @@ impl MonitorApp {
                             let stop_msg = if current_lang() == AppLang::En {
                                 format!("Stopping {} app(s)...", pkgs_stop.len())
                             } else {
-                                format!("Finalizando {} aplicación(es)...", pkgs_stop.len())
+                                if is_en() {
+                                    format!("Finalizing {} application(s)...", pkgs_stop.len())
+                                } else {
+                                    format!("Finalizando {} aplicación(es)...", pkgs_stop.len())
+                                }
                             };
                             self.show_toast(stop_msg, pal().win_amber, 0);
                             let eng = Arc::clone(&self.engine);
@@ -1252,7 +1261,10 @@ impl MonitorApp {
                         if ui
                             .add_enabled(
                                 !self.busy_action,
-                                studio_btn(tr("🧊 Hibernate batch", "🧊 Hibernar lote"), pal().win_purple),
+                                studio_btn(
+                                    tr("🧊 Hibernate batch", "🧊 Hibernar lote"),
+                                    pal().win_purple,
+                                ),
                             )
                             .clicked()
                         {
@@ -1538,7 +1550,7 @@ impl MonitorApp {
                                     let msg = if current_lang() == AppLang::En {
                                         format!("Stopping '{pkg}'...")
                                     } else {
-                                        format!("Finalizando '{pkg}'...")
+                                        if is_en() { format!("Terminating '{pkg}'...") } else { format!("Finalizando '{pkg}'...") }
                                     };
                                     self.spawn_action(
                                         ctx.clone(),
@@ -1578,7 +1590,7 @@ impl MonitorApp {
                                     let msg = if current_lang() == AppLang::En {
                                         format!("🚀 Compiling '{pkg}' (speed-profile)...")
                                     } else {
-                                        format!("🚀 Compilando '{pkg}' (speed-profile)...")
+                                        if is_en() { format!("🚀 Compiling '{pkg}' (speed-profile)...") } else { format!("🚀 Compilando '{pkg}' (speed-profile)...") }
                                     };
                                     self.spawn_action(
                                         ctx.clone(),
@@ -1591,7 +1603,7 @@ impl MonitorApp {
                                     ui.label(
                                         RichText::new(tr(
                                             "🔒 This process belongs to Android/Kernel and is shielded to prevent reboots or network loss.",
-                                            "🔒 Este proceso pertenece a Android/Kernel y está blindado para evitar reinicios o pérdida de red.",
+                                            tr("🔒 This process belongs to Android/Kernel and is protected to prevent reboots or loss of network.", "🔒 Este proceso pertenece a Android/Kernel y está blindado para evitar reinicios o pérdida de red."),
                                         ))
                                         .size(11.0)
                                         .color(pal().muted),
@@ -1673,7 +1685,7 @@ impl MonitorApp {
                                                         let msg = if current_lang() == AppLang::En {
                                                             format!("Stopping '{pkg}'...")
                                                         } else {
-                                                            format!("Finalizando '{pkg}'...")
+                                                            if is_en() { format!("Terminating '{pkg}'...") } else { format!("Finalizando '{pkg}'...") }
                                                         };
                                                         self.spawn_action(
                                                             ctx.clone(),
@@ -1738,7 +1750,11 @@ impl MonitorApp {
                         &format!("💿 {}%", stats.storage_pct),
                         pal().win_teal,
                     ),
-                    (PerfMetric::Network, tr("📡 Network", "📡 Red"), pal().win_amber),
+                    (
+                        PerfMetric::Network,
+                        tr("📡 Network", "📡 Red"),
+                        pal().win_amber,
+                    ),
                     (PerfMetric::Combined, "📈 Multi", pal().win_blue),
                 ] {
                     if ui
@@ -1778,13 +1794,19 @@ impl MonitorApp {
                         {
                             match std::fs::write(&path, csv) {
                                 Ok(_) => self.show_toast(
-                                    format!("{} {}", tr("CSV saved to", "CSV guardado en"), path.display()),
+                                    format!(
+                                        "{} {}",
+                                        tr("CSV saved to", "CSV guardado en"),
+                                        path.display()
+                                    ),
                                     pal().win_green,
                                     4500,
                                 ),
-                                Err(e) => {
-                                    self.show_toast(format!("{} {e}", tr("CSV error:", "Error CSV:")), pal().win_red, 4500)
-                                }
+                                Err(e) => self.show_toast(
+                                    format!("{} {e}", tr("CSV error:", "Error CSV:")),
+                                    pal().win_red,
+                                    4500,
+                                ),
                             }
                         }
                     }
@@ -1879,7 +1901,11 @@ impl MonitorApp {
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
-                            .add(studio_pill_toggle(tr("Details ➔", "Detalle ➔"), false, pal().win_blue))
+                            .add(studio_pill_toggle(
+                                tr("Details ➔", "Detalle ➔"),
+                                false,
+                                pal().win_blue,
+                            ))
                             .clicked()
                         {
                             self.perf_metric = PerfMetric::Cpu;
@@ -1896,7 +1922,11 @@ impl MonitorApp {
                     if let Some(ghz) = stats.cpu_cur_ghz {
                         studio_chip(ui, &format!("{ghz:.2} GHz"), pal().win_blue);
                     }
-                    studio_chip(ui, &format!("{} {:.0}%", tr("Peak", "Pico"), summary.cpu_max), pal().muted);
+                    studio_chip(
+                        ui,
+                        &format!("{} {:.0}%", tr("Peak", "Pico"), summary.cpu_max),
+                        pal().muted,
+                    );
                 });
                 let (sr, _) = ui.allocate_exact_size(
                     Vec2::new(ui.available_width(), (row_h - 150.0).max(60.0)),
@@ -1926,7 +1956,11 @@ impl MonitorApp {
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
-                            .add(studio_pill_toggle(tr("Details ➔", "Detalle ➔"), false, pal().rust_orange))
+                            .add(studio_pill_toggle(
+                                tr("Details ➔", "Detalle ➔"),
+                                false,
+                                pal().rust_orange,
+                            ))
                             .clicked()
                         {
                             self.perf_metric = PerfMetric::Gpu;
@@ -1966,7 +2000,10 @@ impl MonitorApp {
                 } else if !self.device_specs.gpu_renderer.is_empty() {
                     self.device_specs.gpu_renderer.as_str()
                 } else {
-                    tr("SurfaceFlinger / KGSL / Mali telemetry", "Telemetría SurfaceFlinger / KGSL / Mali")
+                    tr(
+                        "SurfaceFlinger / KGSL / Mali telemetry",
+                        "Telemetría SurfaceFlinger / KGSL / Mali",
+                    )
                 };
                 ui.add(
                     egui::Label::new(RichText::new(gpu_name).size(10.8).color(pal().muted))
@@ -1987,7 +2024,11 @@ impl MonitorApp {
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
-                            .add(studio_pill_toggle(tr("Details ➔", "Detalle ➔"), false, pal().win_purple))
+                            .add(studio_pill_toggle(
+                                tr("Details ➔", "Detalle ➔"),
+                                false,
+                                pal().win_purple,
+                            ))
                             .clicked()
                         {
                             self.perf_metric = PerfMetric::Memory;
@@ -2047,14 +2088,21 @@ impl MonitorApp {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     ui.label(
-                        RichText::new(tr("🔋 Power, Charging & Thermal", "🔋 Energía, Carga y Térmica"))
-                            .size(12.2)
-                            .strong()
-                            .color(pal().text),
+                        RichText::new(tr(
+                            "🔋 Power, Charging & Thermal",
+                            "🔋 Energía, Carga y Térmica",
+                        ))
+                        .size(12.2)
+                        .strong()
+                        .color(pal().text),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
-                            .add(studio_pill_toggle(tr("Details ➔", "Detalle ➔"), false, pal().win_green))
+                            .add(studio_pill_toggle(
+                                tr("Details ➔", "Detalle ➔"),
+                                false,
+                                pal().win_green,
+                            ))
                             .clicked()
                         {
                             self.perf_metric = PerfMetric::Battery;
@@ -2164,8 +2212,11 @@ impl MonitorApp {
                         if ui
                             .add_enabled(
                                 stats.connected && !self.busy_action,
-                                studio_btn(tr("🧹 Clear cache", "🧹 Limpiar caché"), pal().win_teal)
-                                    .min_size(Vec2::new(0.0, 23.0)),
+                                studio_btn(
+                                    tr("🧹 Clear cache", "🧹 Limpiar caché"),
+                                    pal().win_teal,
+                                )
+                                .min_size(Vec2::new(0.0, 23.0)),
                             )
                             .clicked()
                         {
@@ -2188,7 +2239,11 @@ impl MonitorApp {
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
-                            .add(studio_pill_toggle(tr("Traffic ➔", "Tráfico ➔"), false, pal().win_amber))
+                            .add(studio_pill_toggle(
+                                tr("Traffic ➔", "Tráfico ➔"),
+                                false,
+                                pal().win_amber,
+                            ))
                             .clicked()
                         {
                             self.perf_metric = PerfMetric::Network;
@@ -2210,11 +2265,13 @@ impl MonitorApp {
                     pal().win_amber,
                     10.0,
                 );
-                let tip = stats
-                    .health_tips
-                    .first()
-                    .cloned()
-                    .unwrap_or_else(|| format!("{}: {}", tr("Overall status", "Estado general"), stats.health_label));
+                let tip = stats.health_tips.first().cloned().unwrap_or_else(|| {
+                    format!(
+                        "{}: {}",
+                        tr("Overall status", "Estado general"),
+                        stats.health_label
+                    )
+                });
                 ui.add(
                     egui::Label::new(
                         RichText::new(format!("💡 {tip}"))
@@ -2258,7 +2315,10 @@ impl MonitorApp {
                             pal().win_blue,
                         );
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            ui.checkbox(&mut self.perf_cpu_show_kernel, tr("Show Kernel", "Mostrar Kernel"));
+                            ui.checkbox(
+                                &mut self.perf_cpu_show_kernel,
+                                tr("Show Kernel", "Mostrar Kernel"),
+                            );
                             if ui
                                 .add(studio_pill_toggle(
                                     tr("Per Core", "Por Núcleo"),
@@ -2322,7 +2382,10 @@ impl MonitorApp {
                 PerfMetric::Gpu => {
                     studio_section_title(
                         ui,
-                        tr("🎮 GPU Graphics & Frame Rate (FPS)", "🎮 Gráficos GPU & Tasa de Cuadros (FPS)"),
+                        tr(
+                            "🎮 GPU Graphics & Frame Rate (FPS)",
+                            "🎮 Gráficos GPU & Tasa de Cuadros (FPS)",
+                        ),
                         &format!(
                             "{}: {}",
                             tr("Renderer", "Renderizador"),
@@ -2375,7 +2438,10 @@ impl MonitorApp {
                 PerfMetric::Memory => {
                     studio_section_title(
                         ui,
-                        tr("💾 Physical RAM & ZRAM Swap", "💾 Memoria RAM Física y ZRAM Swap"),
+                        tr(
+                            "💾 Physical RAM & ZRAM Swap",
+                            "💾 Memoria RAM Física y ZRAM Swap",
+                        ),
                         &format!(
                             "{} {}% ({} MB {} {} MB)",
                             tr("Used", "Usada"),
@@ -2415,7 +2481,10 @@ impl MonitorApp {
                     ui.horizontal(|ui| {
                         studio_section_title(
                             ui,
-                            tr("🔋 Battery, Temperature & Charging Power", "🔋 Batería, Temperatura y Potencia de Carga"),
+                            tr(
+                                "🔋 Battery, Temperature & Charging Power",
+                                "🔋 Batería, Temperatura y Potencia de Carga",
+                            ),
                             &format!(
                                 "{}: {} · {}: {:.2} V",
                                 tr("Status", "Estado"),
@@ -2528,7 +2597,10 @@ impl MonitorApp {
                 PerfMetric::Storage => {
                     studio_section_title(
                         ui,
-                        tr("💿 Internal Storage Inspector (/data & /sdcard)", "💿 Inspector de Almacenamiento Interno (/data & /sdcard)"),
+                        tr(
+                            "💿 Internal Storage Inspector (/data & /sdcard)",
+                            "💿 Inspector de Almacenamiento Interno (/data & /sdcard)",
+                        ),
                         &format!(
                             "{} {}% · {} {} {} {} ({} {})",
                             tr("Occupied", "Ocupado"),
@@ -2550,7 +2622,10 @@ impl MonitorApp {
                         nice_rate_ceiling_kbps(summary.rx_peak_kbps.max(summary.tx_peak_kbps));
                     studio_section_title(
                         ui,
-                        tr("📡 Real-Time Network Traffic", "📡 Tráfico de Red en Tiempo Real"),
+                        tr(
+                            "📡 Real-Time Network Traffic",
+                            "📡 Tráfico de Red en Tiempo Real",
+                        ),
                         &format!(
                             "{} {} (Total {:.2} MB) · {} {} (Total {:.2} MB)",
                             tr("Download", "Descarga"),
@@ -2600,8 +2675,14 @@ impl MonitorApp {
                     ui.horizontal(|ui| {
                         studio_section_title(
                             ui,
-                            tr("📈 Multi-Series Overlay Monitor", "📈 Monitor Multi-Serie Superpuesto"),
-                            tr("Simultaneous subsystem correlation (0-100%)", "Correlación simultánea de subsistemas (0-100%)"),
+                            tr(
+                                "📈 Multi-Series Overlay Monitor",
+                                "📈 Monitor Multi-Serie Superpuesto",
+                            ),
+                            tr(
+                                "Simultaneous subsystem correlation (0-100%)",
+                                "Correlación simultánea de subsistemas (0-100%)",
+                            ),
                             pal().win_blue,
                         );
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -2699,14 +2780,22 @@ impl MonitorApp {
         studio_subcard().show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 if ui
-                    .add(studio_btn(tr("⬅ Back to Bento Panel", "⬅ Volver al Panel Bento"), pal().neutral_btn_bg))
+                    .add(studio_btn(
+                        tr("⬅ Back to Bento Panel", "⬅ Volver al Panel Bento"),
+                        pal().neutral_btn_bg,
+                    ))
                     .clicked()
                 {
                     self.perf_metric = PerfMetric::Overview;
                 }
                 studio_chip(
                     ui,
-                    &format!("{}: {} ({})", tr("Samples", "Muestras"), summary.count, summary.duration_str),
+                    &format!(
+                        "{}: {} ({})",
+                        tr("Samples", "Muestras"),
+                        summary.count,
+                        summary.duration_str
+                    ),
                     pal().win_blue,
                 );
                 studio_chip(
@@ -2732,7 +2821,11 @@ impl MonitorApp {
                     pal().win_purple,
                 );
                 if let Some(tmax) = summary.temp_max {
-                    studio_chip(ui, &format!("{} {tmax:.1}°C", tr("Max temp", "Temp máx")), pal().win_amber);
+                    studio_chip(
+                        ui,
+                        &format!("{} {tmax:.1}°C", tr("Max temp", "Temp máx")),
+                        pal().win_amber,
+                    );
                 }
             });
         });
@@ -2781,7 +2874,10 @@ impl MonitorApp {
 
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui
-                        .add(studio_btn(tr("💾 Export .TXT", "💾 Exportar .TXT"), pal().win_teal))
+                        .add(studio_btn(
+                            tr("💾 Export .TXT", "💾 Exportar .TXT"),
+                            pal().win_teal,
+                        ))
                         .clicked()
                     {
                         let report = self.device_specs.to_report_text(stats);
@@ -2792,7 +2888,11 @@ impl MonitorApp {
                         {
                             match std::fs::write(&path, report) {
                                 Ok(_) => self.show_toast(
-                                    format!("{} {}", tr("Spec sheet saved to", "Ficha guardada en"), path.display()),
+                                    format!(
+                                        "{} {}",
+                                        tr("Spec sheet saved to", "Ficha guardada en"),
+                                        path.display()
+                                    ),
                                     pal().win_green,
                                     4000,
                                 ),
@@ -2803,7 +2903,10 @@ impl MonitorApp {
                         }
                     }
                     if ui
-                        .add(studio_btn(tr("📋 Copy specs", "📋 Copiar ficha"), pal().neutral_btn_bg))
+                        .add(studio_btn(
+                            tr("📋 Copy specs", "📋 Copiar ficha"),
+                            pal().neutral_btn_bg,
+                        ))
                         .clicked()
                     {
                         ctx.copy_text(self.device_specs.to_report_text(stats));
@@ -2960,9 +3063,13 @@ impl MonitorApp {
                 if !sp.fetched_at.is_empty() {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.label(
-                            RichText::new(format!("{}: {}", tr("Read at", "Lectura"), sp.fetched_at))
-                                .size(10.8)
-                                .color(pal().muted),
+                            RichText::new(format!(
+                                "{}: {}",
+                                tr("Read at", "Lectura"),
+                                sp.fetched_at
+                            ))
+                            .size(10.8)
+                            .color(pal().muted),
                         );
                     });
                 }
@@ -2983,49 +3090,100 @@ impl MonitorApp {
                         tr("🪪 Device Identity", "🪪 Identidad del Dispositivo"),
                         pal().win_blue,
                         vec![
-                            (tr("Commercial name", "Nombre comercial"), &sp_clone.market_name),
-                            (tr("Manufacturer / Brand", "Fabricante / Marca"), &sp_clone.manufacturer),
+                            (
+                                tr("Commercial name", "Nombre comercial"),
+                                &sp_clone.market_name,
+                            ),
+                            (
+                                tr("Manufacturer / Brand", "Fabricante / Marca"),
+                                &sp_clone.manufacturer,
+                            ),
                             (tr("Technical model", "Modelo técnico"), &sp_clone.model),
-                            (tr("Codename / Board", "Codename / Placa"), &sp_clone.codename),
-                            (tr("Base platform", "Plataforma base"), &sp_clone.board_platform),
-                            (tr("Serial number", "N.º de serie"), &sp_clone.hardware_serial),
-                            (tr("ADB endpoint", "Endpoint ADB"), &sp_clone.connection_endpoint),
+                            (
+                                tr("Codename / Board", "Codename / Placa"),
+                                &sp_clone.codename,
+                            ),
+                            (
+                                tr("Base platform", "Plataforma base"),
+                                &sp_clone.board_platform,
+                            ),
+                            (
+                                tr("Serial number", "N.º de serie"),
+                                &sp_clone.hardware_serial,
+                            ),
+                            (
+                                tr("ADB endpoint", "Endpoint ADB"),
+                                &sp_clone.connection_endpoint,
+                            ),
                         ],
                     ),
                     (
-                        tr("🧠 Processor (SoC) & GPU Graphics", "🧠 Procesador (SoC) y Gráficos GPU"),
+                        tr(
+                            "🧠 Processor (SoC) & GPU Graphics",
+                            "🧠 Procesador (SoC) y Gráficos GPU",
+                        ),
                         pal().rust_orange,
                         vec![
                             (tr("Commercial SoC", "SoC comercial"), &sp_clone.soc_name),
                             (tr("Architecture", "Arquitectura"), &sp_clone.cpu_arch),
-                            (tr("Supported ABIs", "ABIs soportadas"), &sp_clone.supported_abis),
+                            (
+                                tr("Supported ABIs", "ABIs soportadas"),
+                                &sp_clone.supported_abis,
+                            ),
                             (tr("Cores", "Núcleos"), &sp_clone.cores_count),
-                            (tr("Cluster topology", "Topología clústeres"), &sp_clone.cpu_clusters),
+                            (
+                                tr("Cluster topology", "Topología clústeres"),
+                                &sp_clone.cpu_clusters,
+                            ),
                             (tr("CPU governor", "Gobernador CPU"), &sp_clone.cpu_governor),
                             ("GPU Renderer", &sp_clone.gpu_renderer),
                             ("OpenGL ES", &sp_clone.opengl_version),
-                            (tr("Vulkan support", "Soporte Vulkan"), &sp_clone.vulkan_support),
+                            (
+                                tr("Vulkan support", "Soporte Vulkan"),
+                                &sp_clone.vulkan_support,
+                            ),
                         ],
                     ),
                     (
-                        tr("🖥 Display & HDR Capabilities", "🖥 Pantalla y Capacidades HDR"),
+                        tr(
+                            "🖥 Display & HDR Capabilities",
+                            "🖥 Pantalla y Capacidades HDR",
+                        ),
                         pal().win_teal,
                         vec![
                             (tr("Resolution", "Resolución"), &sp_clone.screen_resolution),
                             (tr("DPI density", "Densidad DPI"), &sp_clone.screen_density),
-                            (tr("Estimated diagonal", "Diagonal estimada"), &sp_clone.screen_size_inches),
-                            (tr("Refresh rates", "Tasas de refresco"), &sp_clone.refresh_rate),
-                            (tr("HDR formats", "Formatos HDR"), &sp_clone.hdr_capabilities),
+                            (
+                                tr("Estimated diagonal", "Diagonal estimada"),
+                                &sp_clone.screen_size_inches,
+                            ),
+                            (
+                                tr("Refresh rates", "Tasas de refresco"),
+                                &sp_clone.refresh_rate,
+                            ),
+                            (
+                                tr("HDR formats", "Formatos HDR"),
+                                &sp_clone.hdr_capabilities,
+                            ),
                         ],
                     ),
                     (
                         tr("🔋 Physical Battery", "🔋 Batería Física"),
                         pal().win_green,
                         vec![
-                            (tr("Design capacity", "Capacidad diseño"), &sp_clone.battery_design_mah),
-                            (tr("Current full charge", "Carga completa actual"), &sp_clone.battery_current_full_mah),
+                            (
+                                tr("Design capacity", "Capacidad diseño"),
+                                &sp_clone.battery_design_mah,
+                            ),
+                            (
+                                tr("Current full charge", "Carga completa actual"),
+                                &sp_clone.battery_current_full_mah,
+                            ),
                             (tr("Technology", "Tecnología"), &sp_clone.battery_technology),
-                            (tr("Charge cycles", "Ciclos de carga"), &sp_clone.battery_cycles),
+                            (
+                                tr("Charge cycles", "Ciclos de carga"),
+                                &sp_clone.battery_cycles,
+                            ),
                         ],
                     ),
                 ];
@@ -3038,35 +3196,71 @@ impl MonitorApp {
                             (tr("Physical RAM", "RAM Física"), &sp_clone.ram_total),
                             ("ZRAM / Swap", &sp_clone.zram_swap),
                             ("Dalvik Heap", &sp_clone.dalvik_heap),
-                            (tr("/data partition", "Partición /data"), &sp_clone.storage_data),
-                            (tr("/system partition", "Partición /system"), &sp_clone.storage_system),
-                            (tr("Installed packages", "Paquetes instalados"), &sp_clone.installed_apps),
+                            (
+                                tr("/data partition", "Partición /data"),
+                                &sp_clone.storage_data,
+                            ),
+                            (
+                                tr("/system partition", "Partición /system"),
+                                &sp_clone.storage_system,
+                            ),
+                            (
+                                tr("Installed packages", "Paquetes instalados"),
+                                &sp_clone.installed_apps,
+                            ),
                         ],
                     ),
                     (
-                        tr("🛡 Operating System, Kernel & Security", "🛡 Sistema Operativo, Kernel y Seguridad"),
+                        tr(
+                            "🛡 Operating System, Kernel & Security",
+                            "🛡 Sistema Operativo, Kernel y Seguridad",
+                        ),
                         pal().win_blue,
                         vec![
-                            (tr("Android version", "Versión Android"), &sp_clone.android_release),
+                            (
+                                tr("Android version", "Versión Android"),
+                                &sp_clone.android_release,
+                            ),
                             (tr("OEM layer", "Capa OEM"), &sp_clone.custom_ui),
-                            (tr("Security patch", "Parche seguridad"), &sp_clone.security_patch),
-                            (tr("Build compilation", "Compilación Build"), &sp_clone.build_id),
+                            (
+                                tr("Security patch", "Parche seguridad"),
+                                &sp_clone.security_patch,
+                            ),
+                            (
+                                tr("Build compilation", "Compilación Build"),
+                                &sp_clone.build_id,
+                            ),
                             ("Linux Kernel", &sp_clone.kernel_version),
                             ("Bootloader", &sp_clone.bootloader_state),
-                            (tr("SELinux / Encryption", "SELinux / Cifrado"), &sp_clone.encryption_selinux),
-                            (tr("Locale / Timezone", "Idioma / Zona"), &sp_clone.locale_timezone),
+                            (
+                                tr("SELinux / Encryption", "SELinux / Cifrado"),
+                                &sp_clone.encryption_selinux,
+                            ),
+                            (
+                                tr("Locale / Timezone", "Idioma / Zona"),
+                                &sp_clone.locale_timezone,
+                            ),
                             ("Fingerprint", &sp_clone.fingerprint),
                         ],
                     ),
                     (
-                        tr("📡 Connectivity, Radio & Network", "📡 Conectividad, Radio y Red"),
+                        tr(
+                            "📡 Connectivity, Radio & Network",
+                            "📡 Conectividad, Radio y Red",
+                        ),
                         pal().win_amber,
                         vec![
                             (tr("SIM carrier", "Operador SIM"), &sp_clone.sim_operator),
-                            (tr("Mobile network type", "Tipo red móvil"), &sp_clone.mobile_network_type),
-                            (tr("Baseband / Modem", "Baseband / Módem"), &sp_clone.baseband),
+                            (
+                                tr("Mobile network type", "Tipo red móvil"),
+                                &sp_clone.mobile_network_type,
+                            ),
+                            (
+                                tr("Baseband / Modem", "Baseband / Módem"),
+                                &sp_clone.baseband,
+                            ),
                             (tr("Local Wi-Fi IP", "IP Wi-Fi local"), &sp_clone.wifi_ip),
-                            ("MAC Wi-Fi", &sp_clone.wifi_mac),
+                            (tr("Wi-Fi MAC Address", "MAC Wi-Fi"), &sp_clone.wifi_mac),
                         ],
                     ),
                 ];
@@ -3091,8 +3285,14 @@ impl MonitorApp {
                                 ui.set_width(ui.available_width());
                                 studio_section_title(
                                     ui,
-                                    tr("🧩 Sensors & Physical Modules Matrix", "🧩 Matriz de Sensores y Módulos Físicos"),
-                                    tr("Direct detection from device PackageManager", "Detección directa desde PackageManager del dispositivo"),
+                                    tr(
+                                        "🧩 Sensors & Physical Modules Matrix",
+                                        "🧩 Matriz de Sensores y Módulos Físicos",
+                                    ),
+                                    tr(
+                                        "Direct detection from device PackageManager",
+                                        "Detección directa desde PackageManager del dispositivo",
+                                    ),
                                     pal().win_green,
                                 );
                                 ui.add_space(8.0);
@@ -3190,7 +3390,11 @@ impl MonitorApp {
                                 .sense(Sense::click()),
                             );
                             if resp
-                                .on_hover_text(format!("{val_txt}\n\nClic para copiar valor"))
+                                .on_hover_text(if is_en() {
+                                    format!("{val_txt}\n\nClick to copy value")
+                                } else {
+                                    format!("{val_txt}\n\nClic para copiar valor")
+                                })
                                 .clicked()
                             {
                                 ctx.copy_text(val_txt.to_string());
@@ -3210,7 +3414,10 @@ impl MonitorApp {
         }
         self.folders_busy = true;
         self.show_toast(
-            "🔍 Inspeccionando carpetas de /sdcard en modo solo lectura...",
+            tr(
+                "🔍 Inspecting /sdcard folders in read-only mode...",
+                "🔍 Inspeccionando carpetas de /sdcard en modo solo lectura...",
+            ),
             pal().win_amber,
             0,
         );
@@ -3245,8 +3452,8 @@ impl MonitorApp {
                                 "Connecting logical core telemetry...",
                                 "Conectando telemetría de núcleos lógicos...",
                             ))
-                                .size(13.0)
-                                .color(pal().muted),
+                            .size(13.0)
+                            .color(pal().muted),
                         );
                     });
                     return;
@@ -3317,7 +3524,7 @@ impl MonitorApp {
                                         } else if core.max_mhz > min_cluster_mhz + 150 {
                                             "Perf"
                                         } else {
-                                            "Efic"
+                                            tr("Effic", "Efic")
                                         }
                                     } else {
                                         "Core"
@@ -3359,7 +3566,7 @@ impl MonitorApp {
                                     } else if core.cur_mhz > 0 {
                                         format!("{} MHz", core.cur_mhz)
                                     } else {
-                                        "Reposo / DVFS".to_string()
+                                        tr("Rest / DVFS", "Reposo / DVFS").to_string()
                                     };
                                     p.text(
                                         Pos2::new(c_rect.left() + 8.0, c_rect.bottom() - 5.0),
@@ -3554,7 +3761,7 @@ impl MonitorApp {
                             } else {
                                 tr(
                                     "Click \"🔍 Analyze /sdcard\" to see which folders (DCIM, Download, Android, WhatsApp, Movies...) take the most space.",
-                                    "Pulsa «🔍 Analizar /sdcard» para ver qué carpetas (DCIM, Download, Android, WhatsApp, Movies...) ocupan más espacio.",
+                                    tr("Press «🔍 Analyze /sdcard» to see which folders (DCIM, Download, Android, WhatsApp, Movies...) occupy more space.", "Pulsa «🔍 Analizar /sdcard» para ver qué carpetas (DCIM, Download, Android, WhatsApp, Movies...) ocupan más espacio."),
                                 )
                             };
                             ui.label(RichText::new(hint).size(11.5).color(pal().muted));

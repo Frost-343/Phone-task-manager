@@ -45,6 +45,11 @@ pub fn current_lang() -> AppLang {
     AppLang::from_code(ACTIVE_LANG.load(Ordering::Relaxed))
 }
 
+#[inline]
+pub fn is_en() -> bool {
+    current_lang() == AppLang::En
+}
+
 pub fn set_current_lang(lang: AppLang) {
     ACTIVE_LANG.store(lang.to_code(), Ordering::Relaxed);
 }

@@ -260,8 +260,8 @@ impl MonitorApp {
                                 (tr("◀ Back", "◀ Atrás"), 4),
                                 (tr("⌂ Home", "⌂ Inicio"), 3),
                                 (tr("▢ Recents", "▢ Recientes"), 187),
-                                ("🔉 Vol -", 25),
-                                ("🔊 Vol +", 24),
+                                (tr("🔉 Volume -", "🔉 Vol -"), 25),
+                                (tr("🔊 Volume +", "🔊 Vol +"), 24),
                                 ("⏻ Power", 26),
                             ] {
                                 if ui.add(studio_btn(lbl, pal().neutral_btn_bg)).clicked() {
@@ -750,7 +750,7 @@ impl MonitorApp {
                                     let msg = if current_lang() == AppLang::En {
                                         format!("Uploading {} file(s)...", files.len())
                                     } else {
-                                        format!("Enviando {} archivo(s)...", files.len())
+                                        if is_en() { format!("Sending {} file(s)...", files.len()) } else { format!("Enviando {} archivo(s)...", files.len()) }
                                     };
                                     self.show_toast(msg, pal().win_amber, 0);
                                     let eng = Arc::clone(&self.engine);
@@ -813,7 +813,7 @@ impl MonitorApp {
                                     let msg = if current_lang() == AppLang::En {
                                         format!("Downloading {} item(s)...", remote_list.len())
                                     } else {
-                                        format!("Descargando {} elemento(s)...", remote_list.len())
+                                        if is_en() { format!("Downloading {} element(s)...", remote_list.len()) } else { format!("Descargando {} elemento(s)...", remote_list.len()) }
                                     };
                                     self.show_toast(msg, pal().win_amber, 0);
                                     let eng = Arc::clone(&self.engine);
@@ -1114,7 +1114,7 @@ impl MonitorApp {
                     let confirm_txt = if current_lang() == AppLang::En {
                         format!("⚠ Uninstall '{pkg_confirm}' from device?")
                     } else {
-                        format!("⚠ ¿Desinstalar '{pkg_confirm}' del dispositivo?")
+                        if is_en() { format!("⚠️ Are you sure you want to uninstall '{pkg_confirm}' from the device?") } else { format!("⚠ ¿Desinstalar '{pkg_confirm}' del dispositivo?") }
                     };
                     ui.label(
                         RichText::new(confirm_txt)
@@ -1135,7 +1135,7 @@ impl MonitorApp {
                         let msg = if current_lang() == AppLang::En {
                             format!("🗑 Uninstalling {pkg_confirm}...")
                         } else {
-                            format!("🗑 Desinstalando {pkg_confirm}...")
+                            if is_en() { format!("🗑 Uninstalling {pkg_confirm}...") } else { format!("🗑 Desinstalando {pkg_confirm}...") }
                         };
                         self.spawn_action(
                             ctx.clone(),
@@ -1258,13 +1258,15 @@ impl MonitorApp {
                                     let msg = if current_lang() == AppLang::En {
                                         format!("▶ Opening {pkg}...")
                                     } else {
-                                        format!("▶ Abriendo {pkg}...")
+                                        if is_en() {
+                                            format!("▶️ Opening {pkg}...")
+                                        } else {
+                                            format!("▶ Abriendo {pkg}...")
+                                        }
                                     };
-                                    self.spawn_action(
-                                        ctx.clone(),
-                                        &msg,
-                                        move |e| e.launch_app_package(&pkg),
-                                    );
+                                    self.spawn_action(ctx.clone(), &msg, move |e| {
+                                        e.launch_app_package(&pkg)
+                                    });
                                 }
 
                                 if ui
@@ -1284,13 +1286,15 @@ impl MonitorApp {
                                         let msg = if current_lang() == AppLang::En {
                                             format!("💾 Extracting APK / Splits for {pkg}...")
                                         } else {
-                                            format!("💾 Extrayendo APK / Splits de {pkg}...")
+                                            if is_en() {
+                                                format!("💾 Extracting APK / Splits from {pkg}...")
+                                            } else {
+                                                format!("💾 Extrayendo APK / Splits de {pkg}...")
+                                            }
                                         };
-                                        self.spawn_action(
-                                            ctx.clone(),
-                                            &msg,
-                                            move |e| e.backup_apk_to_pc(&pkg, &folder),
-                                        );
+                                        self.spawn_action(ctx.clone(), &msg, move |e| {
+                                            e.backup_apk_to_pc(&pkg, &folder)
+                                        });
                                     }
                                 }
 
@@ -1319,20 +1323,20 @@ impl MonitorApp {
                                     let msg = if current_lang() == AppLang::En {
                                         format!("Updating status of {pkg}...")
                                     } else {
-                                        format!("Actualizando estado de {pkg}...")
+                                        if is_en() {
+                                            format!("Updating {pkg} status...")
+                                        } else {
+                                            format!("Actualizando estado de {pkg}...")
+                                        }
                                     };
-                                    self.spawn_action(
-                                        ctx.clone(),
-                                        &msg,
-                                        move |e| {
-                                            let res = e.set_package_enabled(&pkg, next_en);
-                                            let (ok, list, msg) = e.list_installed_apps();
-                                            let _ = tx2
-                                                .send(UiEvent::InstalledAppsLoaded(ok, list, msg));
-                                            ctx2.request_repaint();
-                                            res
-                                        },
-                                    );
+                                    self.spawn_action(ctx.clone(), &msg, move |e| {
+                                        let res = e.set_package_enabled(&pkg, next_en);
+                                        let (ok, list, msg) = e.list_installed_apps();
+                                        let _ =
+                                            tx2.send(UiEvent::InstalledAppsLoaded(ok, list, msg));
+                                        ctx2.request_repaint();
+                                        res
+                                    });
                                 }
 
                                 if ui
@@ -1462,7 +1466,11 @@ impl MonitorApp {
                         {
                             let _ = std::fs::write(&path, dump);
                             self.show_toast(
-                                format!("💾 {} {}", tr("Log saved to", "Log guardado en"), path.display()),
+                                format!(
+                                    "💾 {} {}",
+                                    tr("Log saved to", "Log guardado en"),
+                                    path.display()
+                                ),
                                 pal().win_green,
                                 4000,
                             );
@@ -1755,7 +1763,7 @@ impl MonitorApp {
                                     let msg = if current_lang() == AppLang::En {
                                         format!("Setting {lbl}...")
                                     } else {
-                                        format!("Configurando {lbl}...")
+                                        if is_en() { format!("Configuring {lbl}...") } else { format!("Configurando {lbl}...") }
                                     };
                                     self.spawn_action(
                                         ctx.clone(),
@@ -1805,7 +1813,7 @@ impl MonitorApp {
                                     let msg = if current_lang() == AppLang::En {
                                         format!("Applying {pct}% scale...")
                                     } else {
-                                        format!("Aplicando escala al {pct}%...")
+                                        if is_en() { format!("Applying scale to {pct}%...") } else { format!("Aplicando escala al {pct}%...") }
                                     };
                                     self.spawn_action(
                                         ctx.clone(),
@@ -2063,7 +2071,7 @@ impl MonitorApp {
                                 let msg = if current_lang() == AppLang::En {
                                     format!("🚀 Compiling '{pkg}' (speed-profile)...")
                                 } else {
-                                    format!("🚀 Compilando '{pkg}' (speed-profile)...")
+                                    if is_en() { format!("🚀 Compiling '{pkg}' (speed-profile)...") } else { format!("🚀 Compilando '{pkg}' (speed-profile)...") }
                                 };
                                 self.spawn_action(
                                     ctx.clone(),

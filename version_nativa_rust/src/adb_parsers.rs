@@ -1,4 +1,5 @@
 use super::*;
+use crate::i18n::{is_en, tr};
 
 pub(crate) fn shell_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
@@ -31,14 +32,22 @@ pub(super) fn get_file_kind(name: &str) -> String {
         .map(|s| format!(".{}", s.to_ascii_lowercase()))
         .unwrap_or_default();
     match ext.as_str() {
-        ".jpg" | ".jpeg" | ".png" | ".webp" | ".gif" | ".heic" => "Imagen".to_string(),
+        ".jpg" | ".jpeg" | ".png" | ".webp" | ".gif" | ".heic" => tr("Image", "Imagen").to_string(),
         ".mp4" | ".mkv" | ".mov" | ".avi" | ".webm" => "Video".to_string(),
         ".mp3" | ".wav" | ".flac" | ".ogg" | ".m4a" | ".opus" => "Audio".to_string(),
         ".apk" => "App APK".to_string(),
-        ".pdf" | ".doc" | ".docx" | ".xls" | ".xlsx" | ".txt" => "Documento".to_string(),
-        ".zip" | ".rar" | ".7z" | ".tar" | ".gz" => "Comprimido".to_string(),
-        "" => "Archivo".to_string(),
-        other => format!("Archivo {other}"),
+        ".pdf" | ".doc" | ".docx" | ".xls" | ".xlsx" | ".txt" => {
+            tr("Document", "Documento").to_string()
+        }
+        ".zip" | ".rar" | ".7z" | ".tar" | ".gz" => tr("Compressed", "Comprimido").to_string(),
+        "" => tr("File", "Archivo").to_string(),
+        other => {
+            if is_en() {
+                format!("File {other}")
+            } else {
+                format!("Archivo {other}")
+            }
+        }
     }
 }
 
@@ -89,42 +98,53 @@ pub(super) fn compute_health(
 
     if sto_pct >= 92 {
         score -= 26;
-        tips.push("Almacenamiento crítico (>92%): pulsa 'Liberar espacio' en la tarjeta de almacenamiento para limpiar cachés sin borrar tus archivos.".to_string());
+        tips.push(tr("Critical storage usage (>92%): tap 'Free space' on the storage card to clear caches without deleting your files.", "Almacenamiento crítico (>92%): pulsa 'Liberar espacio' en la tarjeta de almacenamiento para limpiar cachés sin borrar tus archivos.").to_string());
     } else if sto_pct >= 82 {
         score -= 12;
         tips.push(
-            "Espacio libre reducido: usa 'Liberar espacio' para limpiar cachés temporales."
-                .to_string(),
+            tr(
+                "Reduced free space: use 'Free space' to clear temporary cache.",
+                "Espacio libre reducido: usa 'Liberar espacio' para limpiar cachés temporales.",
+            )
+            .to_string(),
         );
     }
 
     if ram_pct >= 90 {
         score -= 22;
-        tips.push("Memoria RAM muy saturada: pulsa 'Liberar RAM' dentro de la tarjeta de RAM o detén apps en segundo plano.".to_string());
+        tips.push(tr("Very high RAM usage: tap 'Free RAM' on the RAM card or stop background apps.", "Memoria RAM muy saturada: pulsa 'Liberar RAM' dentro de la tarjeta de RAM o detén apps en segundo plano.").to_string());
     } else if ram_pct >= 80 {
         score -= 10;
         tips.push(
-            "Uso de RAM elevado: liberar procesos inactivos mejorará la multitarea.".to_string(),
+            tr(
+                "High RAM usage: freeing inactive processes will improve multitasking.",
+                "Uso de RAM elevado: liberar procesos inactivos mejorará la multitarea.",
+            )
+            .to_string(),
         );
     }
 
     if let Some(t) = temp_c {
         if t >= 43.0 {
             score -= 28;
-            tips.push(format!(
-                "Temperatura alta ({t:.1} °C): evita juegos exigentes mientras carga."
-            ));
+            tips.push(if is_en() {
+                format!("High temperature ({t:.1} °C): avoid demanding games while loading.")
+            } else {
+                format!("Temperatura alta ({t:.1} °C): evita juegos exigentes mientras carga.")
+            });
         } else if t >= 39.0 {
             score -= 12;
-            tips.push(format!(
-                "Temperatura tibia ({t:.1} °C): vigila aplicaciones en segundo plano."
-            ));
+            tips.push(if is_en() {
+                format!("Tibia Temperature ({t:.1} °C): Monitorize background apps.")
+            } else {
+                format!("Temperatura tibia ({t:.1} °C): vigila aplicaciones en segundo plano.")
+            });
         }
     }
 
     if cpu >= 85.0 {
         score -= 18;
-        tips.push("Carga de CPU intensa (>85%): revisa Procesos Activos para ver qué app consume batería.".to_string());
+        tips.push(tr("High CPU load (>85%): Check Active Processes to see which app consumes battery.", "Carga de CPU intensa (>85%): revisa Procesos Activos para ver qué app consume batería.").to_string());
     } else if cpu >= 65.0 {
         score -= 8;
     }
@@ -132,25 +152,28 @@ pub(super) fn compute_health(
     if uptime_sec.is_some_and(|u| u >= 7.0 * 86400.0) {
         score -= 5;
         tips.push(
-            "Más de 7 días encendido sin reiniciar: un reinicio periódico mejora la fluidez."
-                .to_string(),
+            tr(
+                "More than 7 days running without restart: Periodic restart improves fluidity.",
+                "Más de 7 días encendido sin reiniciar: un reinicio periódico mejora la fluidez.",
+            )
+            .to_string(),
         );
     }
 
     score = score.clamp(0, 100);
     let label = if score >= 85 {
-        "Excelente"
+        tr("Excellent", "Excelente")
     } else if score >= 65 {
-        "Bueno"
+        tr("Good", "Bueno")
     } else if score >= 45 {
         "Moderado"
     } else {
-        "Atención"
+        tr("Attention", "Atención")
     }
     .to_string();
 
     if tips.is_empty() {
-        tips.push("Motor nativo Rust activo: el teléfono funciona en parámetros óptimos de temperatura, memoria y espacio.".to_string());
+        tips.push(tr("Native Rust engine active: Phone operates at optimal temperature, memory, and space parameters.", "Motor nativo Rust activo: el teléfono funciona en parámetros óptimos de temperatura, memoria y espacio.").to_string());
     }
     (score, label, tips)
 }
@@ -547,12 +570,12 @@ pub(super) fn parse_static_cpu_meta(cpuinfo_text: &str) -> StaticCpuMeta {
     } else if !mfg_norm.is_empty() {
         mfg_norm
     } else {
-        "Desconocido".to_string()
+        tr("Unknown", "Desconocido").to_string()
     };
     let cpu_name = enrich_soc_marketing_name(&base_cpu_name);
 
     let cpu_abi = if abi.is_empty() {
-        "Desconocida".to_string()
+        tr("Unknown", "Desconocida").to_string()
     } else {
         abi.to_string()
     };
@@ -945,7 +968,11 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
     core_ranges.sort_by_key(|c| (c.2, c.1, c.0));
     let total_cores = nproc_val.unwrap_or(core_ranges.len() as i32);
     let cores_count = if total_cores > 0 {
-        format!("{total_cores} núcleos")
+        if is_en() {
+            format!("{total_cores} cores")
+        } else {
+            format!("{total_cores} núcleos")
+        }
     } else {
         "--".to_string()
     };
@@ -969,7 +996,11 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
                     let min_g = min_k as f64 / 1_000_000.0;
                     format!("{cnt}× {min_g:.2}–{max_g:.2} GHz")
                 } else {
-                    format!("{cnt}× máx {max_g:.2} GHz")
+                    if is_en() {
+                        format!("{cnt}× max {max_g:.2} GHz")
+                    } else {
+                        format!("{cnt}× máx {max_g:.2} GHz")
+                    }
                 }
             })
             .collect::<Vec<_>>()
@@ -982,7 +1013,7 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
         .get("GOV")
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "Automático (kernel)".to_string());
+        .unwrap_or_else(|| tr("Automatic (kernel)", "Automático (kernel)").to_string());
 
     // GPU y OpenGL ES
     let mut gpu_renderer = "Integrada SoC".to_string();
@@ -1115,7 +1146,13 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
     });
 
     let screen_density = match (logical_dpi, phys_ppi) {
-        (Some(d), Some((px, py))) => format!("{d} dpi ({:.0} × {:.0} ppi físicos)", px, py),
+        (Some(d), Some((px, py))) => {
+            if is_en() {
+                format!("{d} dpi ({:.0} × {:.0} physical ppi)", px, py)
+            } else {
+                format!("{d} dpi ({:.0} × {:.0} ppi físicos)", px, py)
+            }
+        }
         (Some(d), None) => format!("{d} dpi"),
         _ => "--".to_string(),
     };
@@ -1182,9 +1219,15 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
         .and_then(|c| c[1].parse::<f64>().ok())
         .filter(|&n| n > 50.0);
     let hdr_capabilities = match (hdr_supported, max_nits) {
-        (true, Some(n)) => format!("HDR compatible (luminancia máx ~{n:.0} nits)"),
+        (true, Some(n)) => {
+            if is_en() {
+                format!("HDR compatible (max luminance ~{n:.0} nits)")
+            } else {
+                format!("HDR compatible (luminancia máx ~{n:.0} nits)")
+            }
+        }
         (true, None) => "HDR compatible".to_string(),
-        (false, _) => "Rango estándar (SDR)".to_string(),
+        (false, _) => tr("Standard range (SDR)", "Rango estándar (SDR)").to_string(),
     };
 
     // 4. Memoria y Almacenamiento
@@ -1209,7 +1252,7 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
             swap_total_mb as f64 / 1024.0
         )
     } else {
-        "Desactivado (0 MB)".to_string()
+        tr("Disabled (0 MB)", "Desactivado (0 MB)").to_string()
     };
     let dalvik_heap = non_empty_or(
         prop(&["dalvik.vm.heapsize", "dalvik.vm.heapgrowthlimit"]),
@@ -1219,13 +1262,23 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
     let (d_sz, d_us, d_av, d_pct) =
         parse_df_kb(sections.get("DF_DATA").map(String::as_str).unwrap_or(""));
     let storage_data = if d_sz > 0 {
-        format!(
-            "{} usados de {} · {} libres ({}%)",
-            format_kb(d_us as f64),
-            format_kb(d_sz as f64),
-            format_kb(d_av as f64),
-            d_pct
-        )
+        if is_en() {
+            format!(
+                "{} used of {} · {} free ({}%)",
+                format_kb(d_us as f64),
+                format_kb(d_sz as f64),
+                format_kb(d_av as f64),
+                d_pct
+            )
+        } else {
+            format!(
+                "{} usados de {} · {} libres ({}%)",
+                format_kb(d_us as f64),
+                format_kb(d_sz as f64),
+                format_kb(d_av as f64),
+                d_pct
+            )
+        }
     } else {
         "--".to_string()
     };
@@ -1252,10 +1305,17 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
         .and_then(|s| s.trim().parse::<i32>().ok())
         .unwrap_or(0);
     let installed_apps = if usr_apps > 0 || sys_apps > 0 {
-        format!(
-            "{usr_apps} de usuario · {sys_apps} del sistema ({} total)",
-            usr_apps + sys_apps
-        )
+        if is_en() {
+            format!(
+                "{usr_apps} user apps · {sys_apps} system apps ({} total)",
+                usr_apps + sys_apps
+            )
+        } else {
+            format!(
+                "{usr_apps} de usuario · {sys_apps} del sistema ({} total)",
+                usr_apps + sys_apps
+            )
+        }
     } else {
         "--".to_string()
     };
@@ -1481,7 +1541,7 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
     } else if !inc.is_empty() {
         format!("Android ({inc})")
     } else {
-        "Android Estándar".to_string()
+        tr("Android Standard", "Android Estándar").to_string()
     };
 
     let security_patch = non_empty_or(prop(&["ro.build.version.security_patch"]), "--");
@@ -1493,27 +1553,35 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
     let bootloader_state = match vb_state.to_ascii_lowercase().as_str() {
         "locked" => {
             if ver_boot.is_empty() {
-                "Bloqueado (Oficial)".to_string()
+                tr("Blocked (Official)", "Bloqueado (Oficial)").to_string()
             } else {
-                format!("Bloqueado ({ver_boot})")
+                if is_en() {
+                    format!("Blocked ({ver_boot})")
+                } else {
+                    format!("Bloqueado ({ver_boot})")
+                }
             }
         }
         "unlocked" => {
             if ver_boot.is_empty() {
-                "Desbloqueado (Unlocked)".to_string()
+                tr("Unlocked (Unlocked)", "Desbloqueado (Unlocked)").to_string()
             } else {
-                format!("Desbloqueado ({ver_boot})")
+                if is_en() {
+                    format!("Unlocked ({ver_boot})")
+                } else {
+                    format!("Desbloqueado ({ver_boot})")
+                }
             }
         }
         _ if !ver_boot.is_empty() => capitalize_first(&ver_boot),
-        _ => "Estándar".to_string(),
+        _ => tr("Standard", "Estándar").to_string(),
     };
 
     let crypto = prop(&["ro.crypto.state"]);
     let crypto_es = match crypto.as_str() {
-        "encrypted" => "Cifrado activo",
-        "unencrypted" => "Sin cifrar",
-        "" => "Estándar",
+        "encrypted" => tr("Active encryption", "Cifrado activo"),
+        "unencrypted" => tr("No encryption", "Sin cifrar"),
+        "" => tr("Standard", "Estándar"),
         other => other,
     };
     let encryption_selinux = if !selinux_mode.is_empty() {
@@ -1541,7 +1609,7 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
             }
         }
         if dedup.is_empty() {
-            "Sin tarjeta / Sin señal".to_string()
+            tr("No card / No signal", "Sin tarjeta / Sin señal").to_string()
         } else {
             dedup.join(" / ")
         }
@@ -1566,7 +1634,7 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
     let wifi_ip = inet_re
         .captures(wlan_txt)
         .map(|c| c[1].to_string())
-        .unwrap_or_else(|| "Sin conexión Wi-Fi".to_string());
+        .unwrap_or_else(|| tr("No Wi-Fi connection", "Sin conexión Wi-Fi").to_string());
     let wifi_mac = mac_re
         .captures(wlan_txt)
         .map(|c| c[1].to_uppercase())
@@ -1591,11 +1659,11 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
             feat_set.contains("android.hardware.usb.host"),
         ),
         (
-            "Telefonía móvil".to_string(),
+            tr("Mobile telephony", "Telefonía móvil").to_string(),
             feat_set.contains("android.hardware.telephony"),
         ),
         (
-            "Cámaras".to_string(),
+            tr("Cameras", "Cámaras").to_string(),
             feat_set.contains("android.hardware.camera.any"),
         ),
         (
@@ -1611,7 +1679,7 @@ pub(super) fn parse_device_specs_output(serial: &str, raw: &str) -> DeviceSpecs 
             feat_set.contains("android.hardware.sensor.gyroscope"),
         ),
         (
-            "Brújula (Magnetómetro)".to_string(),
+            tr("Compass (Magnetometer)", "Brújula (Magnetómetro)").to_string(),
             feat_set.contains("android.hardware.sensor.compass"),
         ),
         (
@@ -1695,13 +1763,13 @@ mod tests {
 
     #[test]
     fn test_get_file_kind_and_formatters() {
-        assert_eq!(get_file_kind("photo.HEIC"), "Imagen");
+        assert_eq!(get_file_kind("photo.HEIC"), tr("Image", "Imagen"));
         assert_eq!(get_file_kind("clip.mp4"), "Video");
         assert_eq!(get_file_kind("song.flac"), "Audio");
         assert_eq!(get_file_kind("app.apk"), "App APK");
-        assert_eq!(get_file_kind("report.pdf"), "Documento");
-        assert_eq!(get_file_kind("bundle.zip"), "Comprimido");
-        assert_eq!(get_file_kind("README"), "Archivo");
+        assert_eq!(get_file_kind("report.pdf"), tr("Document", "Documento"));
+        assert_eq!(get_file_kind("bundle.zip"), tr("Compressed", "Comprimido"));
+        assert_eq!(get_file_kind("README"), tr("File", "Archivo"));
 
         assert_eq!(format_kb(512.0), "512 KB");
         assert_eq!(format_kb(2048.0), "2.0 MB");

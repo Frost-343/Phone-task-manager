@@ -189,7 +189,11 @@ pub(super) fn friendly_process_display(raw_name: &str, stoppable: bool) -> (&'st
         ("com.google.android.apps.maps", "🗺", "Google Maps"),
         ("com.google.android.apps.photos", "🖼", "Google Fotos"),
         ("com.android.vending", "🛍", "Google Play Store"),
-        ("com.google.android.gms", "🛡", "Servicios de Google Play"),
+        (
+            "com.google.android.gms",
+            "🛡",
+            tr("Google Play Services", "Servicios de Google Play"),
+        ),
         ("com.netflix.mediaclient", "🍿", "Netflix"),
         ("com.dts.freefireth", "🎮", "Free Fire"),
         ("com.dts.freefiremax", "🎮", "Free Fire MAX"),
@@ -202,24 +206,59 @@ pub(super) fn friendly_process_display(raw_name: &str, stoppable: bool) -> (&'st
         ("com.mojang.minecraftpe", "🎮", "Minecraft"),
         ("com.miui.videoplayer", "🎬", "Mi Video"),
         ("com.miui.player", "🎵", "Mi Música"),
-        ("com.miui.gallery", "🖼", "Galería"),
+        ("com.miui.gallery", "🖼", tr("Gallery", "Galería")),
         ("com.miui.home", "🏠", "Launcher MIUI / HyperOS"),
-        ("com.miui.securitycenter", "🛡", "Seguridad Xiaomi"),
-        ("com.miui.miwallpaper", "🎨", "Fondos animados"),
+        (
+            "com.miui.securitycenter",
+            "🛡",
+            tr("Xiaomi Security", "Seguridad Xiaomi"),
+        ),
+        (
+            "com.miui.miwallpaper",
+            "🎨",
+            tr("Animated Wallpapers", "Fondos animados"),
+        ),
         // Honor (MagicOS) y Huawei (EMUI)
         (
             "com.hihonor.android.launcher",
             "🏠",
             "Launcher Honor MagicOS",
         ),
-        ("com.hihonor.systemmanager", "🛡", "Gestor del Sistema Honor"),
+        (
+            "com.hihonor.systemmanager",
+            "🛡",
+            tr("System Manager Honor", "Gestor del Sistema Honor"),
+        ),
         ("com.hihonor.appmarket", "🛍", "Honor App Market"),
-        ("com.hihonor.health", "❤", "Honor Salud"),
-        ("com.hihonor.photos", "🖼", "Galería Honor"),
-        ("com.hihonor.camera", "📷", "Cámara Honor"),
-        ("com.hihonor.hiboard", "✨", "Asistente YOYO / Sugerencias"),
-        ("com.huawei.android.launcher", "🏠", "Launcher Huawei"),
-        ("com.huawei.systemmanager", "🛡", "Optimizador Huawei"),
+        ("com.hihonor.health", "❤", tr("Honor Health", "Honor Salud")),
+        (
+            "com.hihonor.photos",
+            "🖼",
+            tr("Honor Gallery", "Galería Honor"),
+        ),
+        (
+            "com.hihonor.camera",
+            "📷",
+            tr("Honor Camera", "Cámara Honor"),
+        ),
+        (
+            "com.hihonor.hiboard",
+            "✨",
+            tr(
+                "YOYO Assistant / Suggestions",
+                "Asistente YOYO / Sugerencias",
+            ),
+        ),
+        (
+            "com.huawei.android.launcher",
+            "🏠",
+            tr("Huawei Launcher", "Launcher Huawei"),
+        ),
+        (
+            "com.huawei.systemmanager",
+            "🛡",
+            tr("Huawei Optimizer", "Optimizador Huawei"),
+        ),
         ("com.huawei.appmarket", "🛍", "Huawei AppGallery"),
         // Tecno / Infinix / Itel (Transsion HiOS / XOS)
         ("com.transsion.hilauncher", "🏠", "Tecno HiOS Launcher"),
@@ -228,28 +267,72 @@ pub(super) fn friendly_process_display(raw_name: &str, stoppable: bool) -> (&'st
         (
             "com.transsion.phonemaster",
             "🛡",
-            "Phone Master (Optimizador)",
+            tr("Phone Master (Optimizer)", "Phone Master (Optimizador)"),
         ),
-        ("com.afmobi.boomplayer", "🎵", "Boomplay Música"),
+        (
+            "com.afmobi.boomplayer",
+            "🎵",
+            tr("Boomplay Music", "Boomplay Música"),
+        ),
         ("com.transsnet.store", "🛍", "Palm Store"),
-        ("com.transsion.carlcare", "🔧", "Carlcare Soporte"),
+        (
+            "com.transsion.carlcare",
+            "🔧",
+            tr("Carlcare Support", "Carlcare Soporte"),
+        ),
         ("com.transsion.smartpanel", "⚡", "Smart Panel"),
-        ("com.transsion.camera", "📷", "Cámara AI Tecno/Infinix"),
-        ("com.gallery20", "🖼", "Galería AI"),
+        (
+            "com.transsion.camera",
+            "📷",
+            tr("AI Camera Tecno/Infinix", "Cámara AI Tecno/Infinix"),
+        ),
+        ("com.gallery20", "🖼", tr("AI Gallery", "Galería AI")),
         // Samsung / OPPO / Realme / Vivo / Motorola / Nothing
         ("com.sec.android.app.launcher", "🏠", "Samsung One UI Home"),
-        ("com.oplus.launcher", "🏠", "Launcher ColorOS / Realme"),
-        ("com.bbk.launcher2", "🏠", "Launcher Vivo"),
-        ("com.motorola.launcher3", "🏠", "Launcher Motorola"),
+        (
+            "com.oplus.launcher",
+            "🏠",
+            tr("ColorOS / Realme Launcher", "Launcher ColorOS / Realme"),
+        ),
+        (
+            "com.bbk.launcher2",
+            "🏠",
+            tr("Vivo Launcher", "Launcher Vivo"),
+        ),
+        (
+            "com.motorola.launcher3",
+            "🏠",
+            tr("Motorola Launcher", "Launcher Motorola"),
+        ),
         ("com.nothing.launcher", "🏠", "Nothing Launcher"),
-        ("com.android.systemui", "🖥", "Interfaz del Sistema"),
-        ("com.android.settings", "⚙", "Ajustes"),
-        ("com.android.camera", "📷", "Cámara"),
-        ("com.monitortelefono.companion", "📱", "Monitor Compañero"),
-        ("system_server", "🛡", "Servidor de Android"),
-        ("surfaceflinger", "🖥", "Compositor Gráfico"),
-        ("mediaserver", "🎵", "Servidor Multimedia"),
-        ("logd", "📋", "Registro del Sistema"),
+        (
+            "com.android.systemui",
+            "🖥",
+            tr("System Interface", "Interfaz del Sistema"),
+        ),
+        ("com.android.settings", "⚙", tr("Settings", "Ajustes")),
+        ("com.android.camera", "📷", tr("Camera", "Cámara")),
+        (
+            "com.monitortelefono.companion",
+            "📱",
+            tr("Companion Monitor", "Monitor Compañero"),
+        ),
+        (
+            "system_server",
+            "🛡",
+            tr("Android Server", "Servidor de Android"),
+        ),
+        (
+            "surfaceflinger",
+            "🖥",
+            tr("Graphics Compositor", "Compositor Gráfico"),
+        ),
+        (
+            "mediaserver",
+            "🎵",
+            tr("Multimedia Server", "Servidor Multimedia"),
+        ),
+        ("logd", "📋", tr("System Log", "Registro del Sistema")),
     ];
 
     for (pat, ic, title) in known {
@@ -749,10 +832,17 @@ pub(super) fn draw_bento_metric_card(
             p.text(
                 b_rect.center(),
                 egui::Align2::CENTER_CENTER,
-                format!(
-                    "{clamped:.0}% ocupado · {:.0}% libre",
-                    (100.0 - clamped).max(0.0)
-                ),
+                if is_en() {
+                    format!(
+                        "{clamped:.0}% used · {:.0}% free",
+                        (100.0 - clamped).max(0.0)
+                    )
+                } else {
+                    format!(
+                        "{clamped:.0}% ocupado · {:.0}% libre",
+                        (100.0 - clamped).max(0.0)
+                    )
+                },
                 FontId::proportional(10.2),
                 if clamped > 45.0 && !pal().is_light {
                     Color32::WHITE
@@ -762,7 +852,10 @@ pub(super) fn draw_bento_metric_card(
             );
             let hint_fit = clip_text_to_px(
                 &p,
-                "Clic para abrir inspector de /sdcard y caché →",
+                tr(
+                    "Click to open /sdcard and cache inspector →",
+                    "Clic para abrir inspector de /sdcard y caché →",
+                ),
                 9.8,
                 (graph_rect.width() - 16.0).max(20.0),
             );
@@ -952,7 +1045,10 @@ pub(super) fn draw_interactive_perf_chart(
         p.text(
             plot_rect.center(),
             egui::Align2::CENTER_CENTER,
-            "Recopilando muestras en tiempo real...",
+            tr(
+                "Collecting real-time samples...",
+                "Recopilando muestras en tiempo real...",
+            ),
             FontId::proportional(13.0),
             pal().muted,
         );
@@ -1057,9 +1153,17 @@ pub(super) fn draw_interactive_perf_chart(
                 lines.push((
                     pal().text,
                     if age_s > 0 {
-                        format!("🕒 {} (hace {age_s}s)", samp.time_str)
+                        if is_en() {
+                            format!("🕒 {} (ago {age_s}s)", samp.time_str)
+                        } else {
+                            format!("🕒 {} (hace {age_s}s)", samp.time_str)
+                        }
                     } else {
-                        format!("🕒 {} (actual)", samp.time_str)
+                        if is_en() {
+                            format!("🕒 {} (current)", samp.time_str)
+                        } else {
+                            format!("🕒 {} (actual)", samp.time_str)
+                        }
                     },
                 ));
 
@@ -1197,7 +1301,7 @@ pub(super) fn render_memory_composition_bar(ui: &mut egui::Ui, stats: &PhoneStat
     let in_use_f = (stats.ram_in_use_mb.max(0) as f32 / total).clamp(0.0, 1.0);
     let cache_f = (stats.ram_cached_mb.max(0) as f32 / total).clamp(0.0, 1.0 - in_use_f);
 
-    let left_txt = if current_lang() == AppLang::En {
+    let left_txt = if is_en() {
         format!(
             "Breakdown:  ■ Used {} MB   ·   ■ Cache {} MB   ·   ■ Free {} MB",
             stats.ram_in_use_mb, stats.ram_cached_mb, stats.ram_strict_free_mb
@@ -1265,7 +1369,7 @@ pub(super) fn render_memory_composition_bar(ui: &mut egui::Ui, stats: &PhoneStat
         );
     }
     p.rect_stroke(bar_r, 3.0, Stroke::new(1.0_f32, pal().border_hi));
-    let hover_txt = if current_lang() == AppLang::En {
+    let hover_txt = if is_en() {
         format!(
             "Physical Memory ({} MB)\n• Active in use (Apps + System): {} MB\n• Reclaimable cache (MemAvailable - MemFree): {} MB\n• Unallocated free: {} MB",
             stats.ram_total_mb, stats.ram_in_use_mb, stats.ram_cached_mb, stats.ram_strict_free_mb
@@ -1488,7 +1592,7 @@ pub(super) fn is_onedrive_path(path: &std::path::Path) -> bool {
 pub(super) fn dirs_captures() -> PathBuf {
     if let Ok(home) = std::env::var("USERPROFILE") {
         let hp = PathBuf::from(&home);
-        for sub in ["Pictures", "Imágenes"] {
+        for sub in ["Pictures", tr("Images", "Imágenes")] {
             let p = hp.join(sub);
             if p.is_dir() && !is_onedrive_path(&p) {
                 return p.join("MonitorTelefono");

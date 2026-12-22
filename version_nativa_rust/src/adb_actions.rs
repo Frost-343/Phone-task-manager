@@ -1,9 +1,13 @@
 use super::*;
+use crate::i18n::{is_en, tr};
 
 impl AdbEngine {
     pub fn free_ram(&self) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("Conecta un teléfono antes de liberar memoria RAM.");
+            return ActionResult::err(tr(
+                "Connect a phone before freeing RAM.",
+                "Conecta un teléfono antes de liberar memoria RAM.",
+            ));
         };
         let before_mb = self.read_free_ram_mb(&serial);
         let (code, out) = self.run_adb(&["shell", "am kill-all"], Some(&serial), 8000);
@@ -14,19 +18,33 @@ impl AdbEngine {
         }
         if let (Some(b), Some(a)) = (before_mb, after_mb) {
             if a > b {
-                return ActionResult::ok(format!(
-                    "RAM optimizada: +{} MB liberados (Disponible ahora: {} MB).",
-                    a - b,
-                    a
-                ));
+                return ActionResult::ok(if is_en() {
+                    format!(
+                        "RAM optimized: +{} MB freed (Available now: {} MB).",
+                        a - b,
+                        a
+                    )
+                } else {
+                    format!(
+                        "RAM optimizada: +{} MB liberados (Disponible ahora: {} MB).",
+                        a - b,
+                        a
+                    )
+                });
             }
         }
-        ActionResult::ok("Procesos inactivos en segundo plano liberados correctamente.")
+        ActionResult::ok(tr(
+            "Inactive processes in the background have been released correctly.",
+            "Procesos inactivos en segundo plano liberados correctamente.",
+        ))
     }
 
     pub fn free_storage_safe(&self) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("Conecta un teléfono antes de liberar espacio.");
+            return ActionResult::err(tr(
+                "Connect a phone before freeing space.",
+                "Conecta un teléfono antes de liberar espacio.",
+            ));
         };
         let before_kb = self.read_free_storage_kb(&serial);
         let safe_clean_cmd = "\
@@ -44,7 +62,10 @@ sync; sleep 0.4";
         let after_kb = self.read_free_storage_kb(&serial);
         if code != 0 && after_kb.is_none() {
             return ActionResult::err(if out.trim().is_empty() {
-                "Error al limpiar caché temporal."
+                tr(
+                    "Error clearing temporary cache.",
+                    "Error al limpiar caché temporal.",
+                )
             } else {
                 out.trim()
             });
@@ -58,21 +79,38 @@ sync; sleep 0.4";
             .unwrap_or_else(|| self.get_latest().storage_avail);
 
         if freed_kb >= 512 {
-            ActionResult::ok(format!(
+            ActionResult::ok(if is_en() {
+                format!(
+                "¡Space freed: +{}! Available now: {} (only temporary caches; your photos, files, and accounts are intact).",
+                format_kb(freed_kb as f64),
+                avail_now
+            )
+            } else {
+                format!(
                 "¡Espacio liberado: +{}! Disponible ahora: {} (solo cachés temporales; tus fotos, archivos y cuentas están intactos).",
                 format_kb(freed_kb as f64),
                 avail_now
-            ))
+            )
+            })
         } else {
-            ActionResult::ok(format!(
+            ActionResult::ok(if is_en() {
+                format!(
+                "Safe cleanup completed · Available: {avail_now}. The temporary caches were already cleaned (your personal files were not touched)."
+            )
+            } else {
+                format!(
                 "Limpieza segura finalizada · Disponible: {avail_now}. Las cachés temporales ya estaban limpias (tus archivos personales no fueron tocados)."
-            ))
+            )
+            })
         }
     }
 
     pub fn quick_optimize(&self) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("Conecta un teléfono antes de optimizar.");
+            return ActionResult::err(tr(
+                "Connect a phone before optimizing.",
+                "Conecta un teléfono antes de optimizar.",
+            ));
         };
         let ram_before = self.read_free_ram_mb(&serial);
         let sto_before = self.read_free_storage_kb(&serial);
@@ -91,19 +129,32 @@ sync; sleep 0.4";
         };
         let sto_gain = match (sto_before, sto_after) {
             (Some(b), Some(a)) if a > b + 256 => {
-                format!("+{} caché liberada", format_kb((a - b) as f64))
+                if is_en() {
+                    format!("+{} cache freed", format_kb((a - b) as f64))
+                } else {
+                    format!("+{} caché liberada", format_kb((a - b) as f64))
+                }
             }
             (_, Some(a)) => format!("{} disponibles", format_kb(a as f64)),
-            _ => "caché limpia".to_string(),
+            _ => tr("cache cleaned", "caché limpia").to_string(),
         };
-        ActionResult::ok(format!(
+        ActionResult::ok(if is_en() {
+            format!(
+            "🚀 Turbo Optimization Completed · {ram_gain} · {sto_gain} (personal files intact)."
+        )
+        } else {
+            format!(
             "🚀 Optimización Turbo completada · {ram_gain} · {sto_gain} (archivos personales intactos)."
-        ))
+        )
+        })
     }
 
     pub fn apply_performance_profile(&self, profile: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         let (cmd, msg) = match profile {
             "gaming" => (
@@ -115,7 +166,7 @@ settings put global animator_duration_scale 0.0; \
 settings put system peak_refresh_rate 120.0 >/dev/null 2>&1; \
 settings put system min_refresh_rate 120.0 >/dev/null 2>&1; \
 pm trim-caches 999G >/dev/null 2>&1 || true",
-                "🎮 Perfil Gaming activado: procesos en 2.º plano cerrados, animaciones 0x, ahorro desactivado y Hz máximos.",
+                tr("🎮 Gaming Profile Activated: processes in the background closed, animations 0x, energy saving disabled, and maximum Hz.", "🎮 Perfil Gaming activado: procesos en 2.º plano cerrados, animaciones 0x, ahorro desactivado y Hz máximos."),
             ),
             "saver" => (
                 "am kill-all >/dev/null 2>&1; \
@@ -126,7 +177,7 @@ settings put global animator_duration_scale 0.5; \
 settings put system peak_refresh_rate 60.0 >/dev/null 2>&1; \
 settings put system min_refresh_rate 60.0 >/dev/null 2>&1; \
 dumpsys deviceidle step >/dev/null 2>&1 || true",
-                "🔋 Perfil Ahorro de Batería activado: modo ahorro Android encendido, 60 Hz y apps de fondo liberadas.",
+                tr("🔋 Battery Saving Profile Activated: Android power saving mode enabled, 60 Hz, and background apps freed.", "🔋 Perfil Ahorro de Batería activado: modo ahorro Android encendido, 60 Hz y apps de fondo liberadas."),
             ),
             _ => (
                 "settings put global low_power 0 >/dev/null 2>&1; \
@@ -135,7 +186,7 @@ settings put global transition_animation_scale 0.5; \
 settings put global animator_duration_scale 0.5; \
 settings delete system min_refresh_rate >/dev/null 2>&1; \
 settings put system peak_refresh_rate 120.0 >/dev/null 2>&1 || true",
-                "✨ Perfil Fluido Diario activado: animaciones suaves (0.5x), energía normal y tasa de refresco adaptativa.",
+                tr("✨ Daily Fluid Profile Activated: smooth animations (0.5x), normal energy, and adaptive refresh rate.", "✨ Perfil Fluido Diario activado: animaciones suaves (0.5x), energía normal y tasa de refresco adaptativa."),
             ),
         };
         let (code, out) = self.run_adb(&["shell", cmd], Some(&serial), 12000);
@@ -143,7 +194,10 @@ settings put system peak_refresh_rate 120.0 >/dev/null 2>&1 || true",
             ActionResult::ok(msg)
         } else {
             ActionResult::err(if out.trim().is_empty() {
-                "No se pudo aplicar el perfil."
+                tr(
+                    "Profile could not be applied.",
+                    "No se pudo aplicar el perfil.",
+                )
             } else {
                 out.trim()
             })
@@ -152,7 +206,10 @@ settings put system peak_refresh_rate 120.0 >/dev/null 2>&1 || true",
 
     pub fn set_display_refresh_rate(&self, mode: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         let (cmd, label) = match mode {
             "60" => (
@@ -164,7 +221,10 @@ settings put system tran_refresh_rate 60 >/dev/null 2>&1; \
 settings put system tran_refresh_mode 60 >/dev/null 2>&1; \
 settings put system hw_screen_freq_mode 1 >/dev/null 2>&1; \
 settings put secure oplus_customize_screen_refresh_rate 2 >/dev/null 2>&1; true",
-                "60 Hz fijos (ahorro energético multi-marca)",
+                tr(
+                    "60 Hz fixed (energy-saving multi-brand)",
+                    "60 Hz fijos (ahorro energético multi-marca)",
+                ),
             ),
             "90" => (
                 "settings put system peak_refresh_rate 90.0 >/dev/null 2>&1; \
@@ -205,7 +265,10 @@ settings delete system miui_refresh_rate >/dev/null 2>&1; \
 settings put system tran_refresh_mode 0 >/dev/null 2>&1; \
 settings put system hw_screen_freq_mode 0 >/dev/null 2>&1; \
 settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true",
-                "Automático / Adaptativo de fábrica",
+                tr(
+                    "Automatic / Adaptive Factory",
+                    "Automático / Adaptativo de fábrica",
+                ),
             ),
         };
         let (code, out) = self.run_adb(&["shell", cmd], Some(&serial), 6000);
@@ -218,7 +281,10 @@ settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true"
 
     pub fn set_display_resolution_scale(&self, pct: u32) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         if pct >= 100 {
             return self.reset_display_defaults();
@@ -230,9 +296,10 @@ settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true"
         let dn_re = PHYS_DN.get_or_init(|| Regex::new(r"Physical density:\s*(\d+)").unwrap());
 
         let Some(sz_cap) = sz_re.captures(&wm_out) else {
-            return ActionResult::err(
+            return ActionResult::err(tr(
+                "Failed to read the original physical resolution of the phone.",
                 "No se pudo leer la resolución física original del teléfono.",
-            );
+            ));
         };
         let w: u32 = sz_cap[1].parse().unwrap_or(0);
         let h: u32 = sz_cap[2].parse().unwrap_or(0);
@@ -241,7 +308,7 @@ settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true"
             .and_then(|c| c[1].parse().ok())
             .unwrap_or(400);
         if w < 400 || h < 400 {
-            return ActionResult::err("Resolución base inválida.");
+            return ActionResult::err(tr("Invalid base resolution.", "Resolución base inválida."));
         }
 
         let short_side = w.min(h);
@@ -252,7 +319,11 @@ settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true"
         let nd = ((dens as f64 * eff_ratio).round() as u32).max(140);
 
         let mode_lbl = if pct <= 60 {
-            format!("🔥 Rendimiento Máximo ({pct}%)")
+            if is_en() {
+                format!("🔥 Maximum Performance ({pct}%)")
+            } else {
+                format!("🔥 Rendimiento Máximo ({pct}%)")
+            }
         } else {
             format!("🎮 Escala {pct}%")
         };
@@ -260,12 +331,18 @@ settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true"
         let cmd = format!("wm size {nw}x{nh} && wm density {nd}");
         let (code, out) = self.run_adb(&["shell", &cmd], Some(&serial), 8000);
         if code == 0 {
-            ActionResult::ok(format!(
+            ActionResult::ok(if is_en() {
+                format!(
+                "{mode_lbl} applied ({nw}×{nh} px · {nd} dpi). Use 'Restore Factory (100%)' to go back to {w}×{h}."
+            )
+            } else {
+                format!(
                 "{mode_lbl} aplicada ({nw}×{nh} px · {nd} dpi). Usa 'Restaurar Fábrica (100%)' para volver a {w}×{h}."
-            ))
+            )
+            })
         } else {
             ActionResult::err(if out.trim().is_empty() {
-                "Tu fabricante bloquea cambios de resolución por ADB (activa 'Depuración USB: Ajustes de seguridad' en MIUI)."
+                tr("Your manufacturer blocks resolution changes via ADB (enable 'Developer USB: Security Settings' in MIUI).", "Tu fabricante bloquea cambios de resolución por ADB (activa 'Depuración USB: Ajustes de seguridad' en MIUI).")
             } else {
                 out.trim()
             })
@@ -274,12 +351,15 @@ settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true"
 
     pub fn reset_display_defaults(&self) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         let cmd = "wm size reset; wm density reset; settings delete system min_refresh_rate >/dev/null 2>&1; settings delete system peak_refresh_rate >/dev/null 2>&1; settings delete system user_refresh_rate >/dev/null 2>&1; true";
         let (code, out) = self.run_adb(&["shell", cmd], Some(&serial), 8000);
         if code == 0 {
-            ActionResult::ok("🔄 Pantalla restaurada al 100% de sus valores originales de fábrica (Resolución, DPI y Hz).")
+            ActionResult::ok(tr("🔄 Screen restored to the original factory values (Resolution, DPI, and Hz).", "🔄 Pantalla restaurada al 100% de sus valores originales de fábrica (Resolución, DPI y Hz)."))
         } else {
             ActionResult::err(out.trim())
         }
@@ -287,7 +367,10 @@ settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true"
 
     pub fn compile_package_speed(&self, package: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         let pkg = package.trim();
         if pkg.is_empty()
@@ -295,16 +378,19 @@ settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true"
                 .chars()
                 .any(|c| !c.is_ascii_alphanumeric() && c != '.' && c != '_')
         {
-            return ActionResult::err(
+            return ActionResult::err(tr(
+                "Select or write a valid package name (e.g., com.dts.freefireth).",
                 "Selecciona o escribe un nombre de paquete válido (ej. com.dts.freefireth).",
-            );
+            ));
         }
         let cmd = format!("cmd package compile -m speed-profile -f {pkg}");
         let (code, out) = self.run_adb(&["shell", &cmd], Some(&serial), 45000);
         if code == 0 || out.to_ascii_lowercase().contains("success") {
-            ActionResult::ok(format!(
-                "⚡ App/Juego '{pkg}' compilado en modo alta velocidad (speed-profile)."
-            ))
+            ActionResult::ok(if is_en() {
+                format!("⚡ App/Juego '{pkg}' compiled in high-speed mode (speed-profile).")
+            } else {
+                format!("⚡ App/Juego '{pkg}' compilado en modo alta velocidad (speed-profile).")
+            })
         } else {
             ActionResult::err(out.trim())
         }
@@ -312,7 +398,10 @@ settings put secure oplus_customize_screen_refresh_rate 0 >/dev/null 2>&1; true"
 
     pub fn deep_clean_caches_safe(&self) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("Conecta un teléfono antes de limpiar cachés.");
+            return ActionResult::err(tr(
+                "Connect a phone before clearing cache.",
+                "Conecta un teléfono antes de limpiar cachés.",
+            ));
         };
         let before_kb = self.read_free_storage_kb(&serial);
         let cmd = "\
@@ -336,14 +425,27 @@ sync; sleep 0.4";
             .map(|k| format_kb(k as f64))
             .unwrap_or_else(|| self.get_latest().storage_avail);
         if freed_kb >= 256 {
-            ActionResult::ok(format!(
+            ActionResult::ok(if is_en() {
+                format!(
+                "🧹 Deep Clean Completed: +{} recovered · Free: {avail_now} (cleared caches and temporary thumbnails).",
+                format_kb(freed_kb as f64)
+            )
+            } else {
+                format!(
                 "🧹 Limpieza profunda completada: +{} recuperados · Libre: {avail_now} (cachés y miniaturas temporales limpias).",
                 format_kb(freed_kb as f64)
-            ))
+            )
+            })
         } else {
-            ActionResult::ok(format!(
+            ActionResult::ok(if is_en() {
+                format!(
+                "🧹 Deep Clean Completed · Available: {avail_now} (the system was already clean; your files are still intact)."
+            )
+            } else {
+                format!(
                 "🧹 Limpieza profunda completada · Disponible: {avail_now} (el sistema ya estaba limpio; tus archivos siguen intactos)."
-            ))
+            )
+            })
         }
     }
 
@@ -352,7 +454,11 @@ sync; sleep 0.4";
             return (
                 false,
                 Vec::new(),
-                "No hay ningún teléfono conectado.".to_string(),
+                tr(
+                    "No phone is connected.",
+                    "No hay ningún teléfono conectado.",
+                )
+                .to_string(),
             );
         };
         let cmd = "echo '=== PKGS ==='; pm list packages -3 2>/dev/null; echo '=== BUCKETS ==='; am get-standby-bucket 2>/dev/null";
@@ -361,7 +467,11 @@ sync; sleep 0.4";
             return (
                 false,
                 Vec::new(),
-                "No se pudo consultar la lista de apps de usuario.".to_string(),
+                tr(
+                    "Failed to query the list of user apps.",
+                    "No se pudo consultar la lista de apps de usuario.",
+                )
+                .to_string(),
             );
         }
 
@@ -422,16 +532,26 @@ sync; sleep 0.4";
         (
             true,
             items,
-            format!("{count} aplicaciones de usuario analizadas."),
+            if is_en() {
+                format!("{count} user apps analyzed.")
+            } else {
+                format!("{count} aplicaciones de usuario analizadas.")
+            },
         )
     }
 
     pub fn set_apps_standby_mode(&self, packages: &[String], restrict: bool) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         if packages.is_empty() {
-            return ActionResult::err("Marca al menos una aplicación de la lista.");
+            return ActionResult::err(tr(
+                "Mark at least one app from the list.",
+                "Marca al menos una aplicación de la lista.",
+            ));
         }
         let target_bucket = if restrict { "restricted" } else { "active" };
         let mut cmds = Vec::new();
@@ -451,26 +571,46 @@ sync; sleep 0.4";
             }
         }
         if cmds.is_empty() {
-            return ActionResult::err("Ninguna de las apps seleccionadas puede modificarse.");
+            return ActionResult::err(tr(
+                "None of the selected apps can be modified.",
+                "Ninguna de las apps seleccionadas puede modificarse.",
+            ));
         }
         let joined = cmds.join("; ");
         let _ = self.run_adb(&["shell", &joined], Some(&serial), 20000);
         if restrict {
-            ActionResult::ok(format!(
+            ActionResult::ok(if is_en() {
+                format!(
+                "🧊 {} app(s) put to Deep Sleep Mode (2nd plane restricted without deleting your data).",
+                cmds.len()
+            )
+            } else {
+                format!(
                 "🧊 {} app(s) puestas en Reposo Profundo (2.º plano restringido sin borrar tus datos).",
                 cmds.len()
-            ))
+            )
+            })
         } else {
-            ActionResult::ok(format!(
-                "✅ {} app(s) restauradas a ejecución normal en segundo plano.",
-                cmds.len()
-            ))
+            ActionResult::ok(if is_en() {
+                format!(
+                    "✅ {} app(s) restored to normal execution in the background.",
+                    cmds.len()
+                )
+            } else {
+                format!(
+                    "✅ {} app(s) restauradas a ejecución normal en segundo plano.",
+                    cmds.len()
+                )
+            })
         }
     }
 
     pub fn set_doze_mode(&self, force_idle: bool) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         let cmd = if force_idle {
             "dumpsys deviceidle enable >/dev/null 2>&1; dumpsys deviceidle force-idle"
@@ -480,9 +620,15 @@ sync; sleep 0.4";
         let (code, out) = self.run_adb(&["shell", cmd], Some(&serial), 8000);
         if code == 0 {
             ActionResult::ok(if force_idle {
-                "🌙 Modo Sueño Profundo (Doze) activado: consumo en reposo minimizado."
+                tr(
+                    "🌙 Deep Sleep Mode (Doze) Activated: reduced power consumption in sleep mode.",
+                    "🌙 Modo Sueño Profundo (Doze) activado: consumo en reposo minimizado.",
+                )
             } else {
-                "☀ Modo Doze restaurado al comportamiento normal del sistema."
+                tr(
+                    "☀ Doze Restored to Normal System Behavior.",
+                    "☀ Modo Doze restaurado al comportamiento normal del sistema.",
+                )
             })
         } else {
             ActionResult::err(out.trim())
@@ -491,12 +637,15 @@ sync; sleep 0.4";
 
     pub fn set_private_dns(&self, provider: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         let (cmd, label) = match provider {
             "cloudflare" => (
                 "settings put global private_dns_mode hostname && settings put global private_dns_specifier one.one.one.one",
-                "Cloudflare DNS (one.one.one.one · Baja latencia)",
+                tr("Cloudflare DNS (one.one.one.one · Low latency)", "Cloudflare DNS (one.one.one.one · Baja latencia)"),
             ),
             "google" => (
                 "settings put global private_dns_mode hostname && settings put global private_dns_specifier dns.google",
@@ -508,7 +657,7 @@ sync; sleep 0.4";
             ),
             _ => (
                 "settings put global private_dns_mode opportunistic && settings delete global private_dns_specifier >/dev/null 2>&1; true",
-                "Automático (DNS predeterminado de tu red)",
+                tr("Automatic (default DNS of your network)", "Automático (DNS predeterminado de tu red)"),
             ),
         };
         let (code, out) = self.run_adb(&["shell", cmd], Some(&serial), 6000);
@@ -521,18 +670,31 @@ sync; sleep 0.4";
 
     pub fn stop_app_safe(&self, package: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         let pkg = package.split(':').next().unwrap_or("").trim();
         if !is_stoppable_package(pkg) {
-            return ActionResult::err(format!(
+            return ActionResult::err(if is_en() {
+                format!(
+                "For security, '{package}' is a protected system process and will not be stopped."
+            )
+            } else {
+                format!(
                 "Por seguridad, '{package}' es un proceso protegido del sistema y no se detendrá."
-            ));
+            )
+            });
         }
         let cmd = format!("am force-stop {pkg}");
         let (code, out) = self.run_adb(&["shell", &cmd], Some(&serial), 6000);
         if code == 0 {
-            ActionResult::ok(format!("Aplicación '{pkg}' detenida de forma segura."))
+            ActionResult::ok(if is_en() {
+                format!("Application '{pkg}' stopped safely.")
+            } else {
+                format!("Aplicación '{pkg}' detenida de forma segura.")
+            })
         } else {
             ActionResult::err(out.trim())
         }
@@ -559,11 +721,23 @@ sync; sleep 0.4";
         }
         let total = seen.len();
         let msg = if total == 0 {
-            "No hay aplicaciones válidas seleccionadas.".to_string()
+            tr(
+                "No valid applications selected.",
+                "No hay aplicaciones válidas seleccionadas.",
+            )
+            .to_string()
         } else if ok_count == total {
-            format!("Se detuvieron {ok_count} aplicación(es) correctamente.")
+            if is_en() {
+                format!("Successfully stopped {ok_count} application(s).")
+            } else {
+                format!("Se detuvieron {ok_count} aplicación(es) correctamente.")
+            }
         } else {
-            format!("Se detuvieron {ok_count} de {total} aplicación(es). {last_err}")
+            if is_en() {
+                format!("Successfully stopped {ok_count} of {total} application(s). {last_err}")
+            } else {
+                format!("Se detuvieron {ok_count} de {total} aplicación(es). {last_err}")
+            }
         };
         (
             ActionResult {
@@ -577,7 +751,10 @@ sync; sleep 0.4";
 
     pub fn set_animation_scale(&self, scale: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         let val = match scale {
             "0.0" | "0.5" | "1.0" => scale,
@@ -590,9 +767,12 @@ settings put global animator_duration_scale {val}"
         );
         let (code, out) = self.run_adb(&["shell", &cmd], Some(&serial), 6000);
         let desc = match val {
-            "0.0" => "Ultra rápido (sin animaciones)",
-            "0.5" => "Fluido (0.5x recomendado)",
-            _ => "Estándar (1.0x)",
+            "0.0" => tr(
+                "Ultra fast (no animations)",
+                "Ultra rápido (sin animaciones)",
+            ),
+            "0.5" => tr("Fluid (0.5x recommended)", "Fluido (0.5x recomendado)"),
+            _ => tr("Standard (1.0x)", "Estándar (1.0x)"),
         };
         if code == 0 {
             ActionResult::ok(format!("Fluidez visual ajustada a {desc}."))
@@ -603,7 +783,10 @@ settings put global animator_duration_scale {val}"
 
     pub fn optimize_apps_dex(&self) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay ningún teléfono conectado.");
+            return ActionResult::err(tr(
+                "No phone is connected.",
+                "No hay ningún teléfono conectado.",
+            ));
         };
         let (code, out) = self.run_adb(
             &["shell", "cmd package bg-dexopt-job"],
@@ -611,12 +794,16 @@ settings put global animator_duration_scale {val}"
             45000,
         );
         if code == 0 || out.to_ascii_lowercase().contains("success") {
-            ActionResult::ok(
+            ActionResult::ok(tr(
+                "ART/DEX optimization completed successfully.",
                 "Optimización profunda de aplicaciones (ART/DEX) completada con éxito.",
-            )
+            ))
         } else {
             ActionResult::err(if out.trim().is_empty() {
-                "Optimización pospuesta por el sistema."
+                tr(
+                    "System postponed optimization.",
+                    "Optimización pospuesta por el sistema.",
+                )
             } else {
                 out.trim()
             })
@@ -628,7 +815,11 @@ settings put global animator_duration_scale {val}"
             return (
                 false,
                 Vec::new(),
-                "No hay ningún teléfono conectado.".to_string(),
+                tr(
+                    "No phone is connected.",
+                    "No hay ningún teléfono conectado.",
+                )
+                .to_string(),
             );
         };
         let cmd = "\
@@ -663,7 +854,11 @@ fi; done";
         (
             code == 0 || !list.is_empty(),
             list,
-            "Análisis de solo lectura completado (ningún archivo fue modificado).".to_string(),
+            tr(
+                "Read-only analysis completed (no files were modified).",
+                "Análisis de solo lectura completado (ningún archivo fue modificado).",
+            )
+            .to_string(),
         )
     }
 
@@ -676,12 +871,16 @@ fi; done";
         mute_audio: bool,
     ) -> ActionResult {
         let Some(serial) = self.get_serial() else {
-            return ActionResult::err("Conecta un teléfono antes de abrir la pantalla compartida.");
+            return ActionResult::err(tr(
+                "Connect your phone before opening the shared screen.",
+                "Conecta un teléfono antes de abrir la pantalla compartida.",
+            ));
         };
         let Some(scrcpy) = self.scrcpy_path.as_ref().filter(|p| p.is_file()) else {
-            return ActionResult::err(
+            return ActionResult::err(tr(
+                "scrcpy.exe not found; use the integrated viewer on the right.",
                 "No se encontró scrcpy.exe; usa el visor integrado a la derecha.",
-            );
+            ));
         };
         let model = self.get_latest().model;
         let mut cmd = Command::new(scrcpy);
@@ -717,10 +916,20 @@ fi; done";
         cmd.creation_flags(CREATE_NO_WINDOW);
 
         match cmd.spawn() {
-            Ok(_) => ActionResult::ok(format!(
+            Ok(_) => ActionResult::ok(if is_en() {
+                format!(
+                "Shared screen started at 60 FPS ({model}). Use mouse, keyboard, or drag files to that window."
+            )
+            } else {
+                format!(
                 "Pantalla compartida 60 FPS iniciada ({model}). Usa ratón, teclado o arrastra archivos a esa ventana."
-            )),
-            Err(e) => ActionResult::err(format!("No se pudo iniciar scrcpy: {e}")),
+            )
+            }),
+            Err(e) => ActionResult::err(if is_en() {
+                format!("Failed to start scrcpy: {e}")
+            } else {
+                format!("No se pudo iniciar scrcpy: {e}")
+            }),
         }
     }
 
@@ -776,26 +985,42 @@ fi; done";
 
     pub fn save_screenshot_to_pc(&self, target_folder: &Path) -> ActionResult {
         if self.ensure_serial().is_none() {
-            return ActionResult::err(
+            return ActionResult::err(tr(
+                "Connect your phone via USB or Wi-Fi before capturing the screen.",
                 "Conecta primero tu teléfono por USB o Wi-Fi antes de capturar pantalla.",
-            );
+            ));
         }
         let Some(png) = self.capture_screen_png() else {
             return ActionResult::err(
-                "No se pudo capturar la pantalla (desbloquea el teléfono o evita pantallas protegidas por DRM).",
+                tr("Failed to capture the screen (unlock the phone or avoid DRM-protected screens).", "No se pudo capturar la pantalla (desbloquea el teléfono o evita pantallas protegidas por DRM)."),
             );
         };
         if let Err(e) = std::fs::create_dir_all(target_folder) {
-            return ActionResult::err(format!("No se pudo crear carpeta de capturas: {e}"));
+            return ActionResult::err(if is_en() {
+                format!("Failed to create capture folder: {e}")
+            } else {
+                format!("No se pudo crear carpeta de capturas: {e}")
+            });
         }
         let filename = format!("captura_{}.png", Local::now().format("%Y%m%d_%H%M%S"));
         let full_path = target_folder.join(filename);
         match std::fs::write(&full_path, png) {
             Ok(_) => {
                 let path_str = full_path.to_string_lossy().to_string();
-                ActionResult::ok_with_path(format!("📸 Captura guardada en: {path_str}"), path_str)
+                ActionResult::ok_with_path(
+                    if is_en() {
+                        format!("📸 Captured saved to: {path_str}")
+                    } else {
+                        format!("📸 Captura guardada en: {path_str}")
+                    },
+                    path_str,
+                )
             }
-            Err(e) => ActionResult::err(format!("Error guardando captura: {e}")),
+            Err(e) => ActionResult::err(if is_en() {
+                format!("Error saving capture: {e}")
+            } else {
+                format!("Error guardando captura: {e}")
+            }),
         }
     }
 
@@ -829,20 +1054,23 @@ fi; done";
 
     pub fn send_text(&self, text: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("Teléfono desconectado.");
+            return ActionResult::err(tr("Phone disconnected.", "Teléfono desconectado."));
         };
         let clean: String = text
             .chars()
             .filter(|c| c.is_ascii_alphanumeric() || " @._:/,+=-".contains(*c))
             .collect();
         if clean.is_empty() {
-            return ActionResult::err("Usa caracteres estándar ASCII.");
+            return ActionResult::err(tr(
+                "Use standard ASCII characters.",
+                "Usa caracteres estándar ASCII.",
+            ));
         }
         let encoded = clean.replace(' ', "%s");
         let cmd = format!("input text {}", shell_quote(&encoded));
         let (code, out) = self.run_adb(&["shell", &cmd], Some(&serial), 5000);
         if code == 0 {
-            ActionResult::ok("Texto enviado al teléfono.")
+            ActionResult::ok(tr("Text sent to phone.", "Texto enviado al teléfono."))
         } else {
             ActionResult::err(out.trim())
         }
@@ -857,7 +1085,7 @@ fi; done";
                 false,
                 remote_dir.to_string(),
                 Vec::new(),
-                "No hay teléfono conectado.".to_string(),
+                tr("No phone connected.", "No hay teléfono conectado.").to_string(),
             );
         };
         let norm_dir = normalize_remote_path(remote_dir);
@@ -877,7 +1105,11 @@ done",
                 false,
                 norm_dir.clone(),
                 Vec::new(),
-                format!("No se pudo abrir '{norm_dir}'."),
+                if is_en() {
+                    format!("Could not open '{norm_dir}'.")
+                } else {
+                    format!("No se pudo abrir '{norm_dir}'.")
+                },
             );
         }
         let entries_part = out.split("=== ENTRIES ===").nth(1).unwrap_or("");
@@ -916,7 +1148,7 @@ done",
                 format!("{}/{}", norm_dir.trim_end_matches('/'), name)
             };
             let kind_display = if is_dir {
-                "Carpeta".to_string()
+                tr("Folder", "Carpeta").to_string()
             } else {
                 get_file_kind(name)
             };
@@ -925,7 +1157,7 @@ done",
                 full_path,
                 is_dir,
                 size_display: if is_dir {
-                    "Carpeta".to_string()
+                    tr("Folder", "Carpeta").to_string()
                 } else {
                     format_bytes(size_b as f64)
                 },
@@ -946,7 +1178,7 @@ done",
 
     pub fn create_remote_folder(&self, parent_dir: &str, folder_name: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let clean = folder_name.trim().trim_matches(|c| c == '/' || c == '\\');
         if clean.is_empty() || clean.contains("..") || clean.contains('/') || clean.contains('\\') {
@@ -960,7 +1192,11 @@ done",
         let cmd = format!("mkdir -p {}", shell_quote(&target));
         let (code, out) = self.run_adb(&["shell", &cmd], Some(&serial), 6000);
         if code == 0 {
-            ActionResult::ok(format!("Carpeta creada: {target}"))
+            ActionResult::ok(if is_en() {
+                format!("Created folder: {target}")
+            } else {
+                format!("Carpeta creada: {target}")
+            })
         } else {
             ActionResult::err(out.trim())
         }
@@ -968,7 +1204,7 @@ done",
 
     pub fn push_to_phone(&self, local_paths: &[PathBuf], remote_dir: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let norm_dest = normalize_remote_path(remote_dir);
         let dest_arg = format!("{}/", norm_dest.trim_end_matches('/'));
@@ -999,16 +1235,23 @@ done",
                 "Se enviaron {sent} elemento(s) correctamente a {norm_dest}."
             ))
         } else {
-            ActionResult::err("No se pudieron enviar los archivos seleccionados.")
+            ActionResult::err(tr(
+                "Could not send selected files.",
+                "No se pudieron enviar los archivos seleccionados.",
+            ))
         }
     }
 
     pub fn pull_from_phone(&self, remote_paths: &[String], local_dest_dir: &Path) -> ActionResult {
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         if let Err(e) = std::fs::create_dir_all(local_dest_dir) {
-            return ActionResult::err(format!("No se pudo preparar carpeta destino: {e}"));
+            return ActionResult::err(if is_en() {
+                format!("Could not prepare destination folder: {e}")
+            } else {
+                format!("No se pudo preparar carpeta destino: {e}")
+            });
         }
         let mut pulled = 0usize;
         let mut last_saved: Option<String> = None;
@@ -1061,7 +1304,7 @@ done",
             return self.install_split_bundle_with_mode(apk_path, smart_mode);
         }
         let Some(serial) = self.ensure_serial() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let p_str = apk_path.to_string_lossy().to_string();
         let fname = apk_path
@@ -1076,25 +1319,35 @@ done",
                 120_000,
             );
             if code == 0 && out.to_ascii_lowercase().contains("success") {
-                return ActionResult::ok(format!(
+                return ActionResult::ok(if is_en() {
+                    format!(
+                    "APK '{fname}' installed in smart mode (data preserved + permissions granted)."
+                )
+                } else {
+                    format!(
                     "APK '{fname}' instalado en modo inteligente (datos conservados + permisos concedidos)."
-                ));
+                )
+                });
             }
             // Fallback automático si la capa OEM restringe `-g` o `-d` por seguridad USB
             let (fb_code, fb_out) =
                 self.run_adb(&["install", "-r", &p_str], Some(&serial), 120_000);
             if fb_code == 0 && fb_out.to_ascii_lowercase().contains("success") {
-                return ActionResult::ok(format!(
-                    "APK '{fname}' instalado correctamente (fallback seguro sin -g)."
-                ));
+                return ActionResult::ok(if is_en() {
+                    format!("APK '{fname}' installed successfully (secure fallback without -g).")
+                } else {
+                    format!("APK '{fname}' instalado correctamente (fallback seguro sin -g).")
+                });
             }
             ActionResult::err(fb_out.trim())
         } else {
             let (code, out) = self.run_adb(&["install", "-r", &p_str], Some(&serial), 120_000);
             if code == 0 && out.to_ascii_lowercase().contains("success") {
-                ActionResult::ok(format!(
-                    "APK '{fname}' instalado correctamente (modo estándar)."
-                ))
+                ActionResult::ok(if is_en() {
+                    format!("APK '{fname}' installed successfully (standard mode).")
+                } else {
+                    format!("APK '{fname}' instalado correctamente (modo estándar).")
+                })
             } else {
                 ActionResult::err(out.trim())
             }
@@ -1122,7 +1375,10 @@ done",
             ip = route_re.captures(&route_out).map(|c| c[1].to_string());
         }
         let Some(ip) = ip else {
-            return ActionResult::err("No se pudo detectar la IP Wi-Fi del teléfono.");
+            return ActionResult::err(tr(
+                "Could not detect Wi-Fi IP of the phone.",
+                "No se pudo detectar la IP Wi-Fi del teléfono.",
+            ));
         };
 
         let (tcp_code, tcp_out) = self.run_adb(&["tcpip", "5555"], Some(usb_serial), 8000);
@@ -1135,9 +1391,11 @@ done",
         let ok = c_code == 0 && c_out.to_ascii_lowercase().contains("connected");
         if ok {
             self.set_serial(Some(target.clone()));
-            ActionResult::ok(format!(
-                "Conectado por Wi-Fi a {target}. Ya puedes desconectar el cable USB."
-            ))
+            ActionResult::ok(if is_en() {
+                format!("Connected to Wi-Fi to {target}. You can now disconnect the USB cable.")
+            } else {
+                format!("Conectado por Wi-Fi a {target}. Ya puedes desconectar el cable USB.")
+            })
         } else {
             ActionResult::err(c_out.trim())
         }
@@ -1146,7 +1404,10 @@ done",
     pub fn connect_wireless(&self, target: &str) -> ActionResult {
         let mut addr = target.trim().to_string();
         if addr.is_empty() {
-            return ActionResult::err("Escribe una IP:Puerto válida (ej. 192.168.1.50:5555).");
+            return ActionResult::err(tr(
+                "Enter a valid IP:Port (e.g. 192.168.1.50:5555).",
+                "Escribe una IP:Puerto válida (ej. 192.168.1.50:5555).",
+            ));
         }
         if !addr.contains(':') {
             addr.push_str(":5555");
@@ -1159,7 +1420,11 @@ done",
         ActionResult {
             ok,
             message: if out.trim().is_empty() {
-                format!("Conectado a {addr}")
+                if is_en() {
+                    format!("Connected to {addr}")
+                } else {
+                    format!("Conectado a {addr}")
+                }
             } else {
                 out.trim().to_string()
             },
@@ -1172,8 +1437,11 @@ done",
             return (
                 false,
                 DeviceSpecs::default(),
-                "Conecta un teléfono Android por USB o Wi-Fi para leer sus especificaciones."
-                    .to_string(),
+                tr(
+                    "Connect an Android phone via USB or Wi-Fi to read its specifications.",
+                    "Conecta un teléfono Android por USB o Wi-Fi para leer sus especificaciones.",
+                )
+                .to_string(),
             );
         };
 
@@ -1233,7 +1501,11 @@ echo '=== FEATURES ==='; pm list features 2>/dev/null";
         let (code, raw) = self.run_adb(&["shell", probe_script], Some(&serial), 16000);
         if code != 0 && !raw.contains("=== PROPS ===") {
             let msg = if raw.trim().is_empty() {
-                "No se pudieron leer las características del dispositivo.".to_string()
+                tr(
+                    "Could not read device specifications.",
+                    "No se pudieron leer las características del dispositivo.",
+                )
+                .to_string()
             } else {
                 raw.trim().to_string()
             };
@@ -1241,10 +1513,17 @@ echo '=== FEATURES ==='; pm list features 2>/dev/null";
         }
 
         let specs = parse_device_specs_output(&serial, &raw);
-        let msg = format!(
-            "Información completa cargada: {} ({})",
-            specs.market_name, specs.soc_name
-        );
+        let msg = if is_en() {
+            format!(
+                "Full information loaded: {} ({})",
+                specs.market_name, specs.soc_name
+            )
+        } else {
+            format!(
+                "Información completa cargada: {} ({})",
+                specs.market_name, specs.soc_name
+            )
+        };
         (true, specs, msg)
     }
 }

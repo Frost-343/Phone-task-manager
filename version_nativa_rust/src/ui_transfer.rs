@@ -32,7 +32,7 @@ impl MonitorApp {
                 ui.label(
                     RichText::new(tr(
                         "Connect your phone in seconds using Monitor Compañero v0.4.0 on the same Wi-Fi or Hotspot. No USB cable or Developer Options needed!",
-                        "Conecta tu móvil en segundos usando la app Monitor Compañero v0.4.0 en el mismo Wi-Fi o Hotspot. ¡Sin cable USB ni Opciones de Desarrollador!",
+                        tr("Connect your phone in seconds using the Monitor Companion v0.4.0 app on the same Wi-Fi or Hotspot. No USB cable or Developer Options needed!", "Conecta tu móvil en segundos usando la app Monitor Compañero v0.4.0 en el mismo Wi-Fi o Hotspot. ¡Sin cable USB ni Opciones de Desarrollador!"),
                     ))
                     .size(12.0)
                     .color(pal().muted),
@@ -110,7 +110,7 @@ impl MonitorApp {
                                 ui.label(
                                     RichText::new(tr(
                                         "Searching for phones with Monitor Compañero open on your Wi-Fi network...\n\nIf it doesn't appear in 3s, scan the QR on the right or enter the phone IP below.",
-                                        "Buscando teléfonos con Monitor Compañero abierto en tu red Wi-Fi...\n\nSi no aparece en 3 s, escanea el QR de la derecha o escribe la IP del móvil abajo.",
+                                        tr("Searching for devices with Monitor Companion open in your Wi-Fi network...\n\nIf not found in 3 seconds, scan the QR on the right or enter the mobile's IP below.", "Buscando teléfonos con Monitor Compañero abierto en tu red Wi-Fi...\n\nSi no aparece en 3 s, escanea el QR de la derecha o escribe la IP del móvil abajo."),
                                     ))
                                     .size(11.3)
                                     .color(pal().muted),
@@ -149,7 +149,7 @@ impl MonitorApp {
                                                 let msg = if current_lang() == AppLang::En {
                                                     format!("⚡ Connecting to {} ({ip})...", dev.brand_model)
                                                 } else {
-                                                    format!("⚡ Conectando a {} ({ip})...", dev.brand_model)
+                                                    if is_en() { format!("⚡ Connecting to {} ({ip})...", dev.brand_model) } else { format!("⚡ Conectando a {} ({ip})...", dev.brand_model) }
                                                 };
                                                 self.show_toast(msg, pal().win_amber, 0);
                                                 thread::spawn(move || {
@@ -205,7 +205,7 @@ impl MonitorApp {
                                 let msg = if current_lang() == AppLang::En {
                                     format!("🔗 Connecting to {ip}:{port}...")
                                 } else {
-                                    format!("🔗 Conectando a {ip}:{port}...")
+                                    if is_en() { format!("🔗 Connecting to {ip}:{port}...") } else { format!("🔗 Conectando a {ip}:{port}...") }
                                 };
                                 self.show_toast(msg, pal().win_amber, 0);
                                 thread::spawn(move || {
@@ -320,10 +320,13 @@ impl MonitorApp {
                         };
                         studio_chip(ui, dot_txt, dot_col);
                         ui.label(
-                            RichText::new(tr("Direct Wi-Fi Transfer", "Transferencia Wi-Fi Directo"))
-                                .size(15.0)
-                                .strong()
-                                .color(pal().text),
+                            RichText::new(tr(
+                                "Direct Wi-Fi Transfer",
+                                "Transferencia Wi-Fi Directo",
+                            ))
+                            .size(15.0)
+                            .strong()
+                            .color(pal().text),
                         );
                         if sent_count > 0 {
                             studio_chip(ui, &format!("↑ {sent_count}"), pal().win_green);
@@ -368,21 +371,33 @@ impl MonitorApp {
                 // Derecha: Acciones de conexión y carpeta destino (sin solapar en ventanas estrechas)
                 let mut render_header_actions = |ui: &mut egui::Ui| {
                     if connected {
-                        if ui.add(studio_btn(tr("Disconnect", "Desconectar"), pal().win_red)).clicked() {
+                        if ui
+                            .add(studio_btn(tr("Disconnect", "Desconectar"), pal().win_red))
+                            .clicked()
+                        {
                             self.lan.disconnect_phone();
                         }
                         if let Some(peer) = &snap.peer {
                             let web_url = format!("http://{}:{}", peer.ip, peer.port);
                             if ui
-                                .add(studio_btn(tr("🌐 Phone Web", "🌐 Web Móvil"), pal().win_purple))
-                                .on_hover_text(format!("{} ({web_url})", tr("Open phone web UI", "Abrir interfaz web del móvil")))
+                                .add(studio_btn(
+                                    tr("🌐 Phone Web", "🌐 Web Móvil"),
+                                    pal().win_purple,
+                                ))
+                                .on_hover_text(format!(
+                                    "{} ({web_url})",
+                                    tr("Open phone web UI", "Abrir interfaz web del móvil")
+                                ))
                                 .clicked()
                             {
                                 let _ = open_in_explorer(&web_url);
                             }
                         }
                     } else if ui
-                        .add(studio_btn(tr("⚡ Connect / QR", "⚡ Conectar / QR"), pal().win_green))
+                        .add(studio_btn(
+                            tr("⚡ Connect / QR", "⚡ Conectar / QR"),
+                            pal().win_green,
+                        ))
                         .clicked()
                     {
                         self.open_simple_connect_modal();
@@ -401,7 +416,10 @@ impl MonitorApp {
                     }
 
                     if ui
-                        .add(studio_btn(tr("⚙ Folder", "⚙ Destino"), pal().neutral_btn_bg))
+                        .add(studio_btn(
+                            tr("⚙ Folder", "⚙ Destino"),
+                            pal().neutral_btn_bg,
+                        ))
                         .on_hover_text(tr(
                             "Change folder where received files are saved",
                             "Cambiar carpeta donde se guardan los archivos recibidos",
@@ -414,8 +432,15 @@ impl MonitorApp {
                     }
 
                     if ui
-                        .add(studio_btn(tr("📂 Open folder", "📂 Abrir carpeta"), pal().neutral_btn_bg))
-                        .on_hover_text(format!("{} {}", tr("Open", "Abrir"), snap.download_dir.display()))
+                        .add(studio_btn(
+                            tr("📂 Open folder", "📂 Abrir carpeta"),
+                            pal().neutral_btn_bg,
+                        ))
+                        .on_hover_text(format!(
+                            "{} {}",
+                            tr("Open", "Abrir"),
+                            snap.download_dir.display()
+                        ))
                         .clicked()
                     {
                         let _ = std::fs::create_dir_all(&snap.download_dir);
@@ -450,10 +475,17 @@ impl MonitorApp {
                         let lbl = format!("⚡ {} ({}{})", dev.brand_model, dev.ip, bat_tag);
                         if ui
                             .add(studio_btn(&lbl, pal().win_green))
-                            .on_hover_text(format!(
-                                "Conectar por Wi-Fi Directo a {}:{} (Android {})",
-                                dev.ip, dev.port, dev.android_ver
-                            ))
+                            .on_hover_text(if is_en() {
+                                format!(
+                                    "Connect to Wi-Fi Directly to {}:{} (Android {})",
+                                    dev.ip, dev.port, dev.android_ver
+                                )
+                            } else {
+                                format!(
+                                    "Conectar por Wi-Fi Directo a {}:{} (Android {})",
+                                    dev.ip, dev.port, dev.android_ver
+                                )
+                            })
                             .clicked()
                         {
                             let lan = Arc::clone(&self.lan);
@@ -464,7 +496,11 @@ impl MonitorApp {
                             let ctx2 = ctx.clone();
                             self.busy_action = true;
                             self.show_toast(
-                                format!("⚡ Conectando a {}...", dev.brand_model),
+                                if is_en() {
+                                    format!("⚡ Connecting to {}...", dev.brand_model)
+                                } else {
+                                    format!("⚡ Conectando a {}...", dev.brand_model)
+                                },
                                 pal().win_amber,
                                 0,
                             );
@@ -494,9 +530,9 @@ impl MonitorApp {
             studio_card_accent(accent).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     let dir_tag = if is_tx {
-                        "↑ ENVIANDO"
+                        tr("↑ SENDING", "↑ ENVIANDO")
                     } else {
-                        "↓ RECIBIENDO"
+                        tr("↓ RECEIVING", "↓ RECIBIENDO")
                     };
                     studio_chip(ui, dir_tag, accent);
                     let q_lbl = if act.queue_total > 1 {
@@ -707,7 +743,11 @@ impl MonitorApp {
                 ui.spacing_mut().item_spacing.x = 5.0;
                 if ui
                     .add(studio_pill_toggle(
-                        &format!("🕒 {} ({})", tr("Transferred", "Transferidos"), snap.history.len()),
+                        &format!(
+                            "🕒 {} ({})",
+                            tr("Transferred", "Transferidos"),
+                            snap.history.len()
+                        ),
                         self.transfer_subview == TransferSubView::History,
                         pal().win_blue,
                     ))
@@ -717,7 +757,11 @@ impl MonitorApp {
                 }
                 if ui
                     .add(studio_pill_toggle(
-                        &format!("📂 {} ({})", tr("Received", "Recibidos"), self.transfer_disk_files.len()),
+                        &format!(
+                            "📂 {} ({})",
+                            tr("Received", "Recibidos"),
+                            self.transfer_disk_files.len()
+                        ),
                         self.transfer_subview == TransferSubView::ReceivedDisk,
                         pal().win_purple,
                     ))
@@ -773,7 +817,10 @@ impl MonitorApp {
                                     !snap.history.is_empty(),
                                     studio_btn("🗑", pal().neutral_btn_bg),
                                 )
-                                .on_hover_text(tr("Clear session history", "Limpiar historial de sesión"))
+                                .on_hover_text(tr(
+                                    "Clear session history",
+                                    "Limpiar historial de sesión",
+                                ))
                                 .clicked()
                             {
                                 self.lan.clear_history();
@@ -782,7 +829,10 @@ impl MonitorApp {
                         TransferSubView::ReceivedDisk => {
                             if ui
                                 .add(studio_btn("↻", pal().neutral_btn_bg))
-                                .on_hover_text(tr("Reload received folder", "Recargar carpeta de recibidos"))
+                                .on_hover_text(tr(
+                                    "Reload received folder",
+                                    "Recargar carpeta de recibidos",
+                                ))
                                 .clicked()
                             {
                                 self.refresh_transfer_disk_files(
@@ -795,7 +845,10 @@ impl MonitorApp {
                             let adb_ok = self.engine.get_serial().is_some();
                             if ui
                                 .add_enabled(adb_ok, studio_btn("↻", pal().neutral_btn_bg))
-                                .on_hover_text(tr("Reload phone folder", "Recargar carpeta del teléfono"))
+                                .on_hover_text(tr(
+                                    "Reload phone folder",
+                                    "Recargar carpeta del teléfono",
+                                ))
                                 .clicked()
                             {
                                 let p = self.remote_path.clone();
@@ -849,15 +902,27 @@ impl MonitorApp {
                         if self.transfer_subview == TransferSubView::History {
                             vec![
                                 (TransferFilterKind::All, tr("All", "Todos"), pal().win_blue),
-                                (TransferFilterKind::Sent, tr("↑ Sent", "↑ Enviados"), pal().win_green),
+                                (
+                                    TransferFilterKind::Sent,
+                                    tr("↑ Sent", "↑ Enviados"),
+                                    pal().win_green,
+                                ),
                                 (
                                     TransferFilterKind::Received,
                                     tr("↓ Received", "↓ Recibidos"),
                                     pal().win_purple,
                                 ),
-                                (TransferFilterKind::Images, tr("🖼 Images", "🖼 Imágenes"), pal().win_teal),
+                                (
+                                    TransferFilterKind::Images,
+                                    tr("🖼 Images", "🖼 Imágenes"),
+                                    pal().win_teal,
+                                ),
                                 (TransferFilterKind::Media, "🎬 Media", pal().win_amber),
-                                (TransferFilterKind::Docs, tr("📄 Text", "📄 Texto"), pal().win_blue),
+                                (
+                                    TransferFilterKind::Docs,
+                                    tr("📄 Text", "📄 Texto"),
+                                    pal().win_blue,
+                                ),
                                 (
                                     TransferFilterKind::Packages,
                                     "📦 APKs/ZIP",
@@ -866,10 +931,22 @@ impl MonitorApp {
                             ]
                         } else {
                             vec![
-                                (TransferFilterKind::All, tr("All", "Todos"), pal().win_purple),
-                                (TransferFilterKind::Images, tr("🖼 Images", "🖼 Imágenes"), pal().win_teal),
+                                (
+                                    TransferFilterKind::All,
+                                    tr("All", "Todos"),
+                                    pal().win_purple,
+                                ),
+                                (
+                                    TransferFilterKind::Images,
+                                    tr("🖼 Images", "🖼 Imágenes"),
+                                    pal().win_teal,
+                                ),
                                 (TransferFilterKind::Media, "🎬 Media", pal().win_amber),
-                                (TransferFilterKind::Docs, tr("📄 Text", "📄 Texto"), pal().win_blue),
+                                (
+                                    TransferFilterKind::Docs,
+                                    tr("📄 Text", "📄 Texto"),
+                                    pal().win_blue,
+                                ),
                                 (
                                     TransferFilterKind::Packages,
                                     "📦 APKs/ZIP",
@@ -900,7 +977,10 @@ impl MonitorApp {
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing.x = 4.0;
                     if ui
-                        .add_enabled(adb_ok, studio_btn(tr("⬆ Up", "⬆ Subir"), pal().neutral_btn_bg))
+                        .add_enabled(
+                            adb_ok,
+                            studio_btn(tr("⬆ Up", "⬆ Subir"), pal().neutral_btn_bg),
+                        )
                         .on_hover_text(tr("Go to parent folder", "Ir a la carpeta superior"))
                         .clicked()
                     {
@@ -915,8 +995,8 @@ impl MonitorApp {
                     for (lbl, target) in [
                         ("🏠 /sdcard", "/sdcard"),
                         ("📷 DCIM", "/sdcard/DCIM"),
-                        ("⬇ Download", "/sdcard/Download"),
-                        ("🖼 Pictures", "/sdcard/Pictures"),
+                        (tr("⬇️ Download", "⬇ Download"), "/sdcard/Download"),
+                        (tr("🖼️ Pictures", "🖼 Pictures"), "/sdcard/Pictures"),
                         ("📄 Docs", "/sdcard/Documents"),
                     ] {
                         let is_here = self.remote_path.trim_end_matches('/') == target;
@@ -931,7 +1011,11 @@ impl MonitorApp {
                 });
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(tr("Path:", "Ruta:")).size(11.0).color(pal().muted));
+                    ui.label(
+                        RichText::new(tr("Path:", "Ruta:"))
+                            .size(11.0)
+                            .color(pal().muted),
+                    );
                     let path_resp = ui.add(
                         egui::TextEdit::singleline(&mut self.remote_path)
                             .desired_width((ui.available_width() - 48.0).max(120.0)),
@@ -1109,14 +1193,14 @@ impl MonitorApp {
                                         if item.ok {
                                             if ui
                                                 .add(studio_btn("📂", pal().neutral_btn_bg))
-                                                .on_hover_text("Mostrar en el Explorador")
+                                                .on_hover_text(tr("Show in Explorer", "Mostrar en el Explorador"))
                                                 .clicked()
                                             {
                                                 reveal_file_in_explorer(p);
                                             }
                                             if ui
                                                 .add(studio_btn("↗", pal().neutral_btn_bg))
-                                                .on_hover_text("Abrir con aplicación predeterminada")
+                                                .on_hover_text(tr("Open with default app", "Abrir con aplicación predeterminada"))
                                                 .clicked()
                                             {
                                                 let _ = open_in_explorer(p);
@@ -1130,7 +1214,7 @@ impl MonitorApp {
                                                         pal().neutral_btn_bg
                                                     },
                                                 ))
-                                                .on_hover_text("Ver vista previa")
+                                                .on_hover_text(tr("View preview", "Ver vista previa"))
                                                 .clicked()
                                             {
                                                 to_preview = Some(TransferPreviewMeta {
@@ -1171,7 +1255,7 @@ impl MonitorApp {
                 if shown == 0 {
                     ui.add_space(16.0);
                     ui.label(
-                        RichText::new("Ningún archivo coincide con el filtro actual.")
+                        RichText::new(tr("No files match the current filter.", "Ningún archivo coincide con el filtro actual."))
                             .size(11.6)
                             .color(pal().muted),
                     );
@@ -1201,14 +1285,14 @@ impl MonitorApp {
                         ui.label(RichText::new("📂").size(28.0).color(pal().muted));
                         ui.add_space(4.0);
                         ui.label(
-                            RichText::new("La carpeta de archivos recibidos está vacía")
+                            RichText::new(tr("The received files folder is empty", "La carpeta de archivos recibidos está vacía"))
                                 .size(13.0)
                                 .strong()
                                 .color(pal().text),
                         );
                         ui.label(
                             RichText::new(
-                                "Los archivos que envíes desde el móvil aparecerán aquí listos para previsualizar.",
+                                tr("Files sent from the mobile will appear here ready for preview.", "Los archivos que envíes desde el móvil aparecerán aquí listos para previsualizar."),
                             )
                             .size(11.3)
                             .color(pal().muted),
@@ -1273,14 +1357,14 @@ impl MonitorApp {
                                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                     if ui
                                         .add(studio_btn("📂", pal().neutral_btn_bg))
-                                        .on_hover_text("Mostrar en el Explorador")
+                                        .on_hover_text(tr("Show in Explorer", "Mostrar en el Explorador"))
                                         .clicked()
                                     {
                                         reveal_file_in_explorer(&f.path);
                                     }
                                     if ui
                                         .add(studio_btn("↗", pal().neutral_btn_bg))
-                                        .on_hover_text("Abrir con aplicación predeterminada")
+                                        .on_hover_text(tr("Open with default app", "Abrir con aplicación predeterminada"))
                                         .clicked()
                                     {
                                         let _ = open_in_explorer(&f.path);
@@ -1294,7 +1378,7 @@ impl MonitorApp {
                                                 pal().neutral_btn_bg
                                             },
                                         ))
-                                        .on_hover_text("Ver vista previa")
+                                        .on_hover_text(tr("View preview", "Ver vista previa"))
                                         .clicked()
                                     {
                                         to_preview = Some(TransferPreviewMeta {
@@ -1304,7 +1388,7 @@ impl MonitorApp {
                                             direction: Some(TransferDir::PhoneToPc),
                                             speed_mbps: None,
                                             timestamp: f.modified_str.clone(),
-                                            note: "Archivo guardado en carpeta de recibidos".to_string(),
+                                            note: tr("File saved in received folder", "Archivo guardado en carpeta de recibidos").to_string(),
                                         });
                                     }
                                 });
@@ -1320,7 +1404,7 @@ impl MonitorApp {
                             direction: Some(TransferDir::PhoneToPc),
                             speed_mbps: None,
                             timestamp: f.modified_str.clone(),
-                            note: "Archivo guardado en carpeta de recibidos".to_string(),
+                            note: tr("File saved in received folder", "Archivo guardado en carpeta de recibidos").to_string(),
                         });
                     }
                     ui.add_space(5.0);
@@ -1459,7 +1543,7 @@ impl MonitorApp {
                                     });
                                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                         if ui
-                                            .add(studio_btn("Abrir ➔", pal().neutral_btn_bg))
+                                            .add(studio_btn(tr("Open ➔", "Abrir ➔"), pal().neutral_btn_bg))
                                             .clicked()
                                         {
                                             nav_dir = Some(item.full_path.clone());
@@ -1517,10 +1601,13 @@ impl MonitorApp {
                                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                         if ui
                                             .add(studio_btn("↓", pal().win_blue))
-                                            .on_hover_text(format!(
+                                            .on_hover_text(if is_en() { format!(
+                                                "Save in {}",
+                                                snap.download_dir.display()
+                                            ) } else { format!(
                                                 "Guardar en {}",
                                                 snap.download_dir.display()
-                                            ))
+                                            ) })
                                             .clicked()
                                         {
                                             download_item = Some(item.clone());
@@ -1534,7 +1621,7 @@ impl MonitorApp {
                                                     pal().neutral_btn_bg
                                                 },
                                             ))
-                                            .on_hover_text("Vista previa directa desde el teléfono")
+                                            .on_hover_text(tr("Direct preview from the phone", "Vista previa directa desde el teléfono"))
                                             .clicked()
                                         {
                                             preview_item = Some(item.clone());
@@ -1554,7 +1641,7 @@ impl MonitorApp {
                 if shown == 0 {
                     ui.add_space(14.0);
                     ui.label(
-                        RichText::new("Ningún archivo o carpeta coincide con el filtro.")
+                        RichText::new(tr("No files or folders match the filter.", "Ningún archivo o carpeta coincide con el filtro."))
                             .size(11.5)
                             .color(pal().muted),
                     );
@@ -1576,7 +1663,11 @@ impl MonitorApp {
             let tx = self.tx.clone();
             let ctx2 = ctx.clone();
             self.show_toast(
-                format!("⬇ Descargando '{}' a PC...", fname),
+                if is_en() {
+                    format!("⬇ Downloading '{}' to PC...", fname)
+                } else {
+                    format!("⬇ Descargando '{}' a PC...", fname)
+                },
                 pal().win_amber,
                 0,
             );
@@ -1608,14 +1699,14 @@ impl MonitorApp {
                         ui.label(RichText::new("📱").size(28.0).color(pal().muted));
                         ui.add_space(4.0);
                         ui.label(
-                            RichText::new("Conecta tu móvil para explorar sus archivos y APKs")
+                            RichText::new(tr("Connect your phone to explore its files and APKs", "Conecta tu móvil para explorar sus archivos y APKs"))
                                 .size(13.0)
                                 .strong()
                                 .color(pal().text),
                         );
                         ui.label(
                             RichText::new(
-                                "Pulsa '⚡ Conectar / QR' arriba. No necesitas cable ni Opciones de Desarrollador.",
+                                tr("Press '⚡ Connect / QR' above. No cable or Developer Options needed.", "Pulsa '⚡ Conectar / QR' arriba. No necesitas cable ni Opciones de Desarrollador."),
                             )
                             .size(11.3)
                             .color(pal().muted),
@@ -1626,7 +1717,7 @@ impl MonitorApp {
                     ui.horizontal(|ui| {
                         ui.spinner();
                         ui.label(
-                            RichText::new("Cargando archivos y APKs compartidos desde el móvil...")
+                            RichText::new(tr("Loading shared files and APKs from the phone...", "Cargando archivos y APKs compartidos desde el móvil..."))
                                 .size(12.0)
                                 .color(pal().win_amber),
                         );
@@ -1634,7 +1725,7 @@ impl MonitorApp {
                 } else if snap.shared_files.is_empty() {
                     ui.add_space(20.0);
                     ui.label(
-                        RichText::new("No hay archivos compartidos todavía. Pulsa '↻' para recargar.")
+                        RichText::new(tr("No shared files yet. Press '↻' to reload.", "No hay archivos compartidos todavía. Pulsa '↻' para recargar."))
                             .size(11.6)
                             .color(pal().muted),
                     );
@@ -1676,14 +1767,14 @@ impl MonitorApp {
                                     });
                                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                         if ui
-                                            .add(studio_btn("↓ Bajar", pal().win_blue))
+                                            .add(studio_btn(tr("↓ Download", "↓ Bajar"), pal().win_blue))
                                             .clicked()
                                         {
                                             self.lan.download_phone_file(f.id.clone(), f.name.clone());
                                         }
                                         if ui
                                             .add(studio_btn("👁", pal().neutral_btn_bg))
-                                            .on_hover_text("Vista previa directa desde el móvil")
+                                            .on_hover_text(tr("Direct preview from the phone", "Vista previa directa desde el móvil"))
                                             .clicked()
                                         {
                                             preview_shared = Some(f.clone());
@@ -1728,7 +1819,7 @@ impl MonitorApp {
             // Cabecera del Inspector
             ui.horizontal(|ui| {
                 ui.label(
-                    RichText::new("👁 Vista Previa")
+                    RichText::new(tr("👁 Preview", "👁 Vista Previa"))
                         .size(13.5)
                         .strong()
                         .color(pal().text),
@@ -1737,7 +1828,7 @@ impl MonitorApp {
                     if has_selection {
                         if ui
                             .add(studio_btn("✕", pal().neutral_btn_bg))
-                            .on_hover_text("Cerrar vista previa")
+                            .on_hover_text(tr("Close preview", "Cerrar vista previa"))
                             .clicked()
                         {
                             self.transfer_preview_meta = None;
@@ -1745,8 +1836,8 @@ impl MonitorApp {
                             self.transfer_preview_modal_open = false;
                         }
                         if ui
-                            .add(studio_btn("⛶ Ampliar", pal().win_blue))
-                            .on_hover_text("Abrir vista previa en ventana ampliada")
+                            .add(studio_btn(tr("Expand", "⛶ Ampliar"), pal().win_blue))
+                            .on_hover_text(tr("Open preview in expanded window", "Abrir vista previa en ventana ampliada"))
                             .clicked()
                         {
                             self.transfer_preview_modal_open = true;
@@ -1778,7 +1869,7 @@ impl MonitorApp {
                         egui::Label::new(
                             RichText::new(tr(
                                 "Click any item in 'Transferred' or 'Received' to preview images (PNG, JPG, WebP, GIF), text/code/logs, APK/ZIP contents and metadata.",
-                                "Haz clic en cualquier elemento de 'Transferidos' o 'Recibidos' para previsualizar imágenes (PNG, JPG, WebP, GIF), texto/código/logs, contenido de APKs/ZIPs y metadatos.",
+                                tr("Click on any item in 'Transferred' or 'Received' to preview images (PNG, JPG, WebP, GIF), text/code/logs, APKs/ZIPs, and metadata.", "Haz clic en cualquier elemento de 'Transferidos' o 'Recibidos' para previsualizar imágenes (PNG, JPG, WebP, GIF), texto/código/logs, contenido de APKs/ZIPs y metadatos."),
                             ))
                             .size(11.3)
                             .color(pal().muted),
@@ -1909,7 +2000,7 @@ impl MonitorApp {
                             ui.spinner();
                             ui.add_space(6.0);
                             ui.label(
-                                RichText::new("Cargando vista previa...")
+                                RichText::new(tr("Loading preview...", "Cargando vista previa..."))
                                     .size(12.0)
                                     .color(pal().muted),
                             );
@@ -1935,7 +2026,7 @@ impl MonitorApp {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
                             .add(studio_btn("+", pal().neutral_btn_bg))
-                            .on_hover_text("Acercar")
+                            .on_hover_text(tr("Zoom in", "Acercar"))
                             .clicked()
                         {
                             let cur = if self.transfer_preview_zoom <= 0.0 {
@@ -1948,13 +2039,16 @@ impl MonitorApp {
                         if ui
                             .add(studio_btn(
                                 if self.transfer_preview_zoom <= 0.0 {
-                                    "Ajustar"
+                                    tr("Adjust", "Ajustar")
                                 } else {
                                     "1:1"
                                 },
                                 pal().neutral_btn_bg,
                             ))
-                            .on_hover_text("Alternar ajuste automático / tamaño real")
+                            .on_hover_text(tr(
+                                "Toggle auto-fit / real size",
+                                "Alternar ajuste automático / tamaño real",
+                            ))
                             .clicked()
                         {
                             self.transfer_preview_zoom = if self.transfer_preview_zoom <= 0.0 {
@@ -1965,7 +2059,7 @@ impl MonitorApp {
                         }
                         if ui
                             .add(studio_btn("-", pal().neutral_btn_bg))
-                            .on_hover_text("Alejar")
+                            .on_hover_text(tr("Zoom out", "Alejar"))
                             .clicked()
                         {
                             let cur = if self.transfer_preview_zoom <= 0.0 {
@@ -2015,7 +2109,10 @@ impl MonitorApp {
                                         self.transfer_preview_modal_open = true;
                                     }
                                     if !is_modal {
-                                        img_resp.on_hover_text("Clic para ampliar vista previa");
+                                        img_resp.on_hover_text(tr(
+                                            "Click to expand preview",
+                                            "Clic para ampliar vista previa",
+                                        ));
                                     }
                                 },
                             );
@@ -2053,18 +2150,29 @@ impl MonitorApp {
 
                 ui.horizontal_wrapped(|ui| {
                     studio_chip(ui, &lang, pal().win_blue);
-                    studio_chip(ui, &format!("{lines_n} líneas"), pal().win_teal);
+                    studio_chip(
+                        ui,
+                        &(if is_en() {
+                            format!("{lines_n} lines")
+                        } else {
+                            format!("{lines_n} líneas")
+                        }),
+                        pal().win_teal,
+                    );
                     if is_trunc {
-                        studio_chip(ui, "Primeros 64 KB", pal().win_amber);
+                        studio_chip(ui, tr("First 64 KB", "Primeros 64 KB"), pal().win_amber);
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
-                            .add(studio_btn("📋 Copiar", pal().neutral_btn_bg))
+                            .add(studio_btn(tr("📋 Copy", "📋 Copiar"), pal().neutral_btn_bg))
                             .clicked()
                         {
                             ctx.copy_text(text_copy.clone());
                             self.show_toast(
-                                "📋 Texto copiado al portapapeles",
+                                tr(
+                                    "📋 Text copied to clipboard",
+                                    "📋 Texto copiado al portapapeles",
+                                ),
                                 pal().win_green,
                                 2500,
                             );
@@ -2107,10 +2215,22 @@ impl MonitorApp {
                 truncated,
             } => {
                 ui.horizontal_wrapped(|ui| {
-                    studio_chip(ui, &format!("{total_entries} archivos"), pal().rust_orange);
                     studio_chip(
                         ui,
-                        &format!("{} sin comprimir", format_bytes(*total_uncompressed)),
+                        &(if is_en() {
+                            format!("{total_entries} files")
+                        } else {
+                            format!("{total_entries} archivos")
+                        }),
+                        pal().rust_orange,
+                    );
+                    studio_chip(
+                        ui,
+                        &(if is_en() {
+                            format!("{} uncompressed", format_bytes(*total_uncompressed))
+                        } else {
+                            format!("{} sin comprimir", format_bytes(*total_uncompressed))
+                        }),
                         pal().win_teal,
                     );
                     if *truncated {
@@ -2189,26 +2309,41 @@ impl MonitorApp {
                             ui.label(RichText::new(magic_desc).size(11.3).color(pal().win_teal));
                             ui.add_space(6.0);
                             ui.label(
-                                RichText::new(format!(
-                                    "Tamaño: {} ({} bytes)",
-                                    format_bytes(meta.size_bytes),
-                                    meta.size_bytes
-                                ))
+                                RichText::new(if is_en() {
+                                    format!(
+                                        "Size: {} ({} bytes)",
+                                        format_bytes(meta.size_bytes),
+                                        meta.size_bytes
+                                    )
+                                } else {
+                                    format!(
+                                        "Tamaño: {} ({} bytes)",
+                                        format_bytes(meta.size_bytes),
+                                        meta.size_bytes
+                                    )
+                                })
                                 .size(11.0)
                                 .color(pal().muted),
                             );
                             if !modified_str.is_empty() {
                                 ui.label(
-                                    RichText::new(format!("Modificado: {modified_str}"))
-                                        .size(10.8)
-                                        .color(pal().muted),
+                                    RichText::new(if is_en() {
+                                        format!("Modified: {modified_str}")
+                                    } else {
+                                        format!("Modificado: {modified_str}")
+                                    })
+                                    .size(10.8)
+                                    .color(pal().muted),
                                 );
                             }
                             ui.add_space(10.0);
                             if ui
                                 .add(
                                     studio_btn(
-                                        "▶ Abrir con aplicación del sistema",
+                                        tr(
+                                            "▶ Open with system app",
+                                            "▶ Abrir con aplicación del sistema",
+                                        ),
                                         pal().win_blue,
                                     )
                                     .min_size(Vec2::new(200.0, 30.0)),
@@ -2235,10 +2370,13 @@ impl MonitorApp {
                             ui.label(RichText::new("⚠").size(28.0).color(pal().win_amber));
                             ui.add_space(4.0);
                             ui.label(
-                                RichText::new("Vista previa no disponible")
-                                    .size(12.8)
-                                    .strong()
-                                    .color(pal().text),
+                                RichText::new(tr(
+                                    "Preview not available",
+                                    "Vista previa no disponible",
+                                ))
+                                .size(12.8)
+                                .strong()
+                                .color(pal().text),
                             );
                             ui.add(
                                 egui::Label::new(
@@ -2272,47 +2410,57 @@ impl MonitorApp {
         let win_h = (screen.height() * 0.82).clamp(400.0, 820.0);
         let mut open = self.transfer_preview_modal_open;
 
-        egui::Window::new(format!("👁 Vista Previa — {}", meta.file_name))
-            .open(&mut open)
-            .collapsible(false)
-            .resizable(true)
-            .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
-            .default_size(Vec2::new(win_w, win_h))
-            .frame(
-                Frame::window(&ctx.style())
-                    .fill(pal().surface)
-                    .stroke(Stroke::new(1.5_f32, pal().win_blue))
-                    .rounding(Rounding::same(14.0))
-                    .inner_margin(Margin::same(14.0)),
-            )
-            .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.add(
-                        egui::Label::new(
-                            RichText::new(&meta.local_path)
-                                .size(11.0)
-                                .monospace()
-                                .color(pal().muted),
-                        )
-                        .truncate(),
+        egui::Window::new(if is_en() {
+            format!("👁 Preview — {}", meta.file_name)
+        } else {
+            format!("👁 Vista Previa — {}", meta.file_name)
+        })
+        .open(&mut open)
+        .collapsible(false)
+        .resizable(true)
+        .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
+        .default_size(Vec2::new(win_w, win_h))
+        .frame(
+            Frame::window(&ctx.style())
+                .fill(pal().surface)
+                .stroke(Stroke::new(1.5_f32, pal().win_blue))
+                .rounding(Rounding::same(14.0))
+                .inner_margin(Margin::same(14.0)),
+        )
+        .show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(&meta.local_path)
+                            .size(11.0)
+                            .monospace()
+                            .color(pal().muted),
                     )
-                    .on_hover_text(&meta.local_path);
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui
-                            .add(studio_btn("📂 Ubicación", pal().neutral_btn_bg))
-                            .clicked()
-                        {
-                            reveal_file_in_explorer(&meta.local_path);
-                        }
-                        if ui.add(studio_btn("↗ Abrir", pal().win_blue)).clicked() {
-                            let _ = open_in_explorer(&meta.local_path);
-                        }
-                    });
+                    .truncate(),
+                )
+                .on_hover_text(&meta.local_path);
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if ui
+                        .add(studio_btn(
+                            tr("📂 Location", "📂 Ubicación"),
+                            pal().neutral_btn_bg,
+                        ))
+                        .clicked()
+                    {
+                        reveal_file_in_explorer(&meta.local_path);
+                    }
+                    if ui
+                        .add(studio_btn(tr("↗ Open", "↗ Abrir"), pal().win_blue))
+                        .clicked()
+                    {
+                        let _ = open_in_explorer(&meta.local_path);
+                    }
                 });
-                ui.add_space(6.0);
-                let body_h = (ui.available_height() - 12.0).max(260.0);
-                self.render_transfer_preview_body(ui, ctx, &meta, body_h, true);
             });
+            ui.add_space(6.0);
+            let body_h = (ui.available_height() - 12.0).max(260.0);
+            self.render_transfer_preview_body(ui, ctx, &meta, body_h, true);
+        });
 
         self.transfer_preview_modal_open = open;
     }
@@ -2415,7 +2563,11 @@ impl MonitorApp {
             direction: Some(TransferDir::PhoneToPc),
             speed_mbps: None,
             timestamp: item.modified_display.clone(),
-            note: format!("Vista previa desde teléfono: {remote_path}"),
+            note: if is_en() {
+                format!("Preview from phone: {remote_path}")
+            } else {
+                format!("Vista previa desde teléfono: {remote_path}")
+            },
         });
         self.transfer_preview_content = TransferPreviewContent::Loading;
         self.transfer_preview_zoom = 0.0;
@@ -2431,10 +2583,14 @@ impl MonitorApp {
                     None,
                     None,
                     TransferPreviewResult::Missing {
-                        reason: format!(
-                            "No se pudo obtener el archivo del teléfono:\n{}",
-                            pull_res.message
-                        ),
+                        reason: if is_en() {
+                            format!("Failed to get file from phone:\n{}", pull_res.message)
+                        } else {
+                            format!(
+                                "No se pudo obtener el archivo del teléfono:\n{}",
+                                pull_res.message
+                            )
+                        },
                     },
                 ));
                 ctx2.request_repaint();
@@ -2485,7 +2641,11 @@ impl MonitorApp {
             direction: Some(TransferDir::PhoneToPc),
             speed_mbps: None,
             timestamp: f.category.clone(),
-            note: "Vista previa directa por Wi-Fi Directo".to_string(),
+            note: tr(
+                "Direct Wi-Fi Direct preview",
+                "Vista previa directa por Wi-Fi Directo",
+            )
+            .to_string(),
         });
         self.transfer_preview_content = TransferPreviewContent::Loading;
         self.transfer_preview_zoom = 0.0;
@@ -2597,7 +2757,11 @@ fn build_transfer_preview_result(path_str: &str) -> TransferPreviewResult {
     let path = Path::new(path_str);
     if !path.is_file() {
         return TransferPreviewResult::Missing {
-            reason: format!("El archivo no existe en disco:\n{path_str}"),
+            reason: if is_en() {
+                format!("File does not exist on disk:\n{path_str}")
+            } else {
+                format!("El archivo no existe en disco:\n{path_str}")
+            },
         };
     }
 
@@ -2639,7 +2803,11 @@ fn build_transfer_preview_result(path_str: &str) -> TransferPreviewResult {
             }
             Err(e) => {
                 return TransferPreviewResult::Missing {
-                    reason: format!("No se pudo decodificar la imagen ({ext}): {e}"),
+                    reason: if is_en() {
+                        format!("Failed to decode image ({ext}): {e}")
+                    } else {
+                        format!("No se pudo decodificar la imagen ({ext}): {e}")
+                    },
                 };
             }
         }
@@ -2752,14 +2920,20 @@ fn build_transfer_preview_result(path_str: &str) -> TransferPreviewResult {
                 .unwrap_or_default();
             let kind_label = match ext.as_str() {
                 "mp4" | "mkv" | "mov" | "avi" | "webm" | "3gp" | "m4v" => {
-                    "Archivo de Video".to_string()
+                    tr("Video File", "Archivo de Video").to_string()
                 }
                 "mp3" | "wav" | "flac" | "ogg" | "m4a" | "aac" | "opus" => {
-                    "Archivo de Audio".to_string()
+                    tr("Audio File", "Archivo de Audio").to_string()
                 }
-                "pdf" => "Documento PDF".to_string(),
-                _ if ext.is_empty() => "Archivo Binario".to_string(),
-                _ => format!("Archivo .{}", ext.to_ascii_uppercase()),
+                "pdf" => tr("PDF Document", "Documento PDF").to_string(),
+                _ if ext.is_empty() => tr("Binary File", "Archivo Binario").to_string(),
+                _ => {
+                    if is_en() {
+                        format!("File .{}", ext.to_ascii_uppercase())
+                    } else {
+                        format!("Archivo .{}", ext.to_ascii_uppercase())
+                    }
+                }
             };
             return TransferPreviewResult::BinaryInfo {
                 kind_label,
@@ -2770,7 +2944,11 @@ fn build_transfer_preview_result(path_str: &str) -> TransferPreviewResult {
     }
 
     TransferPreviewResult::Missing {
-        reason: "No se pudo leer el contenido del archivo.".to_string(),
+        reason: tr(
+            "Failed to read the file content.",
+            "No se pudo leer el contenido del archivo.",
+        )
+        .to_string(),
     }
 }
 
@@ -2779,14 +2957,22 @@ fn detect_magic_description(head: &[u8], ext: &str) -> String {
         return "Firma detectada: Documento PDF".to_string();
     }
     if head.len() >= 12 && &head[4..8] == b"ftyp" {
-        return "Firma detectada: Video/Contenedor MP4 (ISO Base Media)".to_string();
+        return tr(
+            "Signature detected: Video/Container MP4 (ISO Base Media)",
+            "Firma detectada: Video/Contenedor MP4 (ISO Base Media)",
+        )
+        .to_string();
     }
     if head.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]) {
         return "Firma detectada: Video Matroska / WebM".to_string();
     }
     if head.starts_with(b"ID3") || (head.len() >= 2 && head[0] == 0xFF && (head[1] & 0xE0) == 0xE0)
     {
-        return "Firma detectada: Audio MP3".to_string();
+        return tr(
+            "Detected signature: Audio MP3",
+            "Firma detectada: Audio MP3",
+        )
+        .to_string();
     }
     if head.starts_with(b"fLaC") {
         return "Firma detectada: Audio FLAC sin pérdida".to_string();
@@ -2795,23 +2981,42 @@ fn detect_magic_description(head: &[u8], ext: &str) -> String {
         return "Firma detectada: Audio OGG / Opus".to_string();
     }
     if head.len() >= 12 && head.starts_with(b"RIFF") && &head[8..12] == b"WAVE" {
-        return "Firma detectada: Audio WAV (RIFF)".to_string();
+        return tr(
+            "Detected signature: Audio WAV (RIFF)",
+            "Firma detectada: Audio WAV (RIFF)",
+        )
+        .to_string();
     }
     if head.starts_with(b"Rar!") {
         return "Firma detectada: Archivo comprimido RAR".to_string();
     }
     if head.starts_with(&[0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C]) {
-        return "Firma detectada: Archivo comprimido 7-Zip".to_string();
+        return tr(
+            "Detected signature: 7-Zip compressed archive",
+            "Firma detectada: Archivo comprimido 7-Zip",
+        )
+        .to_string();
     }
     if head.starts_with(b"MZ") {
         return "Firma detectada: Ejecutable Windows (PE)".to_string();
     }
     if ext.is_empty() {
-        "Archivo binario sin vista previa integrada".to_string()
-    } else {
-        format!(
-            "Formato .{} · Ábrelo con tu app predeterminada de Windows",
-            ext.to_ascii_uppercase()
+        tr(
+            "Binary file without integrated preview",
+            "Archivo binario sin vista previa integrada",
         )
+        .to_string()
+    } else {
+        if is_en() {
+            format!(
+                "Format .{} · Open with your default Windows app",
+                ext.to_ascii_uppercase()
+            )
+        } else {
+            format!(
+                "Formato .{} · Ábrelo con tu app predeterminada de Windows",
+                ext.to_ascii_uppercase()
+            )
+        }
     }
 }

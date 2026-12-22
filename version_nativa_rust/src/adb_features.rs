@@ -1,3 +1,4 @@
+use crate::i18n::{is_en, tr};
 use std::collections::HashSet;
 use std::fs::{self, File};
 use std::io;
@@ -61,7 +62,13 @@ fn make_temp_split_dir(prefix: &str) -> Result<PathBuf, String> {
         "monitortelefono_{prefix}_{}_{nanos}",
         std::process::id()
     ));
-    fs::create_dir_all(&dir).map_err(|e| format!("No se pudo crear carpeta temporal: {e}"))?;
+    fs::create_dir_all(&dir).map_err(|e| {
+        if is_en() {
+            format!("Failed to create temporary folder: {e}")
+        } else {
+            format!("No se pudo crear carpeta temporal: {e}")
+        }
+    })?;
     Ok(dir)
 }
 
@@ -75,18 +82,24 @@ fn extract_split_bundle(
         .unwrap_or("")
         .to_ascii_lowercase();
     let file = File::open(bundle_path).map_err(|e| {
-        format!(
-            "No se pudo abrir el paquete '{}': {e}",
-            bundle_path.display()
-        )
+        if is_en() {
+            format!("Failed to open package '{}': {e}", bundle_path.display())
+        } else {
+            format!(
+                "No se pudo abrir el paquete '{}': {e}",
+                bundle_path.display()
+            )
+        }
     })?;
     let mut archive = ZipArchive::new(file).map_err(|e| {
         if ext == "apkm" {
-            format!(
+            if is_en() { format!(
+                "Failed to read .apkm file (if it's encrypted with a proprietary APKMirror DRM, use a .apks, .xapk, or standard .apk file): {e}"
+            ) } else { format!(
                 "No se pudo leer el archivo .apkm (si está cifrado con DRM propietario de APKMirror, usa un paquete .apks, .xapk o .apk estándar): {e}"
-            )
+            ) }
         } else {
-            format!("El paquete no es un archivo comprimido ZIP válido (.xapk/.apks): {e}")
+            if is_en() { format!("The package is not a valid ZIP archive (.xapk/.apks): {e}") } else { format!("El paquete no es un archivo comprimido ZIP válido (.xapk/.apks): {e}") }
         }
     })?;
 
@@ -95,9 +108,13 @@ fn extract_split_bundle(
     let mut used_names: HashSet<String> = HashSet::new();
 
     for i in 0..archive.len() {
-        let mut entry = archive
-            .by_index(i)
-            .map_err(|e| format!("Error leyendo entrada #{i} del paquete: {e}"))?;
+        let mut entry = archive.by_index(i).map_err(|e| {
+            if is_en() {
+                format!("Error reading entry #{i} of the package: {e}")
+            } else {
+                format!("Error leyendo entrada #{i} del paquete: {e}")
+            }
+        })?;
         if entry.is_dir() {
             continue;
         }
@@ -118,8 +135,13 @@ fn extract_split_bundle(
                 used_names.insert(safe_fname.to_ascii_lowercase());
             }
             let out_apk = staging_dir.join(&safe_fname);
-            let mut out_f = File::create(&out_apk)
-                .map_err(|e| format!("No se pudo extraer '{safe_fname}': {e}"))?;
+            let mut out_f = File::create(&out_apk).map_err(|e| {
+                if is_en() {
+                    format!("Failed to extract '{safe_fname}': {e}")
+                } else {
+                    format!("No se pudo extraer '{safe_fname}': {e}")
+                }
+            })?;
             io::copy(&mut entry, &mut out_f)
                 .map_err(|e| format!("Error extrayendo '{safe_fname}': {e}"))?;
             apk_files.push(out_apk);
@@ -134,21 +156,33 @@ fn extract_split_bundle(
             }
             let out_obb = staging_dir.join("obb").join(&obb_rel);
             if let Some(parent) = out_obb.parent() {
-                fs::create_dir_all(parent)
-                    .map_err(|e| format!("Error creando carpeta temporal OBB: {e}"))?;
+                fs::create_dir_all(parent).map_err(|e| {
+                    if is_en() {
+                        format!("Failed to create OBB temporary folder: {e}")
+                    } else {
+                        format!("Error creando carpeta temporal OBB: {e}")
+                    }
+                })?;
             }
             let mut out_f =
                 File::create(&out_obb).map_err(|e| format!("Error creando OBB temporal: {e}"))?;
-            io::copy(&mut entry, &mut out_f)
-                .map_err(|e| format!("Error extrayendo datos OBB: {e}"))?;
+            io::copy(&mut entry, &mut out_f).map_err(|e| {
+                if is_en() {
+                    format!("Failed to extract OBB data: {e}")
+                } else {
+                    format!("Error extrayendo datos OBB: {e}")
+                }
+            })?;
             obb_files.push((obb_rel, out_obb));
         }
     }
 
     if apk_files.is_empty() {
-        return Err(
-            "El paquete no contiene ningún archivo .apk instalable en su interior.".to_string(),
-        );
+        return Err(tr(
+            "The package does not contain any installable .apk files inside.",
+            "El paquete no contiene ningún archivo .apk instalable en su interior.",
+        )
+        .to_string());
     }
 
     apk_files.sort_by(|a, b| {
@@ -171,8 +205,13 @@ fn extract_split_bundle(
 }
 
 fn pack_apks_bundle(apk_files: &[PathBuf], out_apks_path: &Path) -> Result<u64, String> {
-    let out_file =
-        File::create(out_apks_path).map_err(|e| format!("No se pudo crear paquete .apks: {e}"))?;
+    let out_file = File::create(out_apks_path).map_err(|e| {
+        if is_en() {
+            format!("Failed to create .apks package: {e}")
+        } else {
+            format!("No se pudo crear paquete .apks: {e}")
+        }
+    })?;
     let mut zip = ZipWriter::new(out_file);
     let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
 
@@ -182,22 +221,39 @@ fn pack_apks_bundle(apk_files: &[PathBuf], out_apks_path: &Path) -> Result<u64, 
             .and_then(|s| s.to_str())
             .map(str::to_string)
             .unwrap_or_else(|| format!("split_{idx}.apk"));
-        zip.start_file(&entry_name, opts)
-            .map_err(|e| format!("Error agregando '{entry_name}' al paquete .apks: {e}"))?;
-        let mut src =
-            File::open(apk).map_err(|e| format!("No se pudo leer '{entry_name}': {e}"))?;
+        zip.start_file(&entry_name, opts).map_err(|e| {
+            if is_en() {
+                format!("Failed to add '{entry_name}' to the .apks package: {e}")
+            } else {
+                format!("Error agregando '{entry_name}' al paquete .apks: {e}")
+            }
+        })?;
+        let mut src = File::open(apk).map_err(|e| {
+            if is_en() {
+                format!("Failed to read '{entry_name}': {e}")
+            } else {
+                format!("No se pudo leer '{entry_name}': {e}")
+            }
+        })?;
         io::copy(&mut src, &mut zip)
             .map_err(|e| format!("Error empaquetando '{entry_name}': {e}"))?;
     }
 
-    let finished = zip
-        .finish()
-        .map_err(|e| format!("Error cerrando paquete .apks: {e}"))?;
+    let finished = zip.finish().map_err(|e| {
+        if is_en() {
+            format!("Failed to close .apks package: {e}")
+        } else {
+            format!("Error cerrando paquete .apks: {e}")
+        }
+    })?;
     drop(finished);
-    out_apks_path
-        .metadata()
-        .map(|m| m.len())
-        .map_err(|e| format!("No se pudo verificar tamaño del paquete .apks: {e}"))
+    out_apks_path.metadata().map(|m| m.len()).map_err(|e| {
+        if is_en() {
+            format!("Failed to verify .apks package size: {e}")
+        } else {
+            format!("No se pudo verificar tamaño del paquete .apks: {e}")
+        }
+    })
 }
 
 pub fn generate_adb_qr_session(seed: u64) -> Option<(String, String, usize, Vec<bool>)> {
@@ -455,7 +511,11 @@ impl AdbEngine {
         let low = out.to_ascii_lowercase();
         if code != 0 || (!low.contains("successfully paired") && !low.contains("paired")) {
             return Err(if out.trim().is_empty() {
-                format!("No se pudo completar el handshake TLS con {pair_addr}.")
+                if is_en() {
+                    format!("Failed to complete TLS handshake with {pair_addr}.")
+                } else {
+                    format!("No se pudo completar el handshake TLS con {pair_addr}.")
+                }
             } else {
                 out.trim().to_string()
             });
@@ -519,14 +579,16 @@ impl AdbEngine {
         let p_addr = pair_addr.trim();
         let p_code = pair_code.trim();
         if p_addr.is_empty() || !p_addr.contains(':') {
-            return ActionResult::err(
+            return ActionResult::err(tr(
+                "Enter the IP:Port to connect (e.g. 192.168.1.50:39123).",
                 "Ingresa el IP:Puerto de vinculación (ej. 192.168.1.50:39123).",
-            );
+            ));
         }
         if p_code.is_empty() {
-            return ActionResult::err(
+            return ActionResult::err(tr(
+                "Enter the 6-digit Wi-Fi code that appears on the phone.",
                 "Ingresa el código Wi-Fi de 6 dígitos que muestra el teléfono.",
-            );
+            ));
         }
 
         let (code, out) = self.run_adb(&["pair", p_addr, p_code], None, 16_000);
@@ -535,9 +597,19 @@ impl AdbEngine {
             code == 0 && (low.contains("successfully paired") || low.contains("paired"));
         if !paired_ok {
             let msg = if out.trim().is_empty() {
-                format!("No se pudo vincular con {p_addr}. Verifica que la ventana del código siga abierta.")
+                if is_en() {
+                    format!(
+                        "Failed to connect to {p_addr}. Make sure the code window is still open."
+                    )
+                } else {
+                    format!("No se pudo vincular con {p_addr}. Verifica que la ventana del código siga abierta.")
+                }
             } else {
-                format!("Error al vincular: {}", out.trim())
+                if is_en() {
+                    format!("Connection failed: {}", out.trim())
+                } else {
+                    format!("Error al vincular: {}", out.trim())
+                }
             };
             return ActionResult::err(msg);
         }
@@ -551,25 +623,44 @@ impl AdbEngine {
         if let Some(conn_target) = target_opt {
             let conn_res = self.connect_wireless(&conn_target);
             if conn_res.ok {
-                ActionResult::ok(format!(
-                    "✅ Vinculado y conectado sin cables a {conn_target} (Android 11+)."
-                ))
+                ActionResult::ok(if is_en() {
+                    format!("✅ Connected and connected wirelessly to {conn_target} (Android 11+).")
+                } else {
+                    format!("✅ Vinculado y conectado sin cables a {conn_target} (Android 11+).")
+                })
             } else {
-                ActionResult::ok(format!(
+                ActionResult::ok(if is_en() {
+                    format!(
+                    "✅ Successfully connected to {p_addr}. Enter the main debugging port and click Connect IP ({})",
+                    conn_res.message
+                )
+                } else {
+                    format!(
                     "✅ Vinculado con éxito a {p_addr}. Ingresa el puerto principal de Depuración inalámbrica y pulsa Conectar IP ({})",
                     conn_res.message
-                ))
+                )
+                })
             }
         } else {
-            ActionResult::ok(format!(
+            ActionResult::ok(if is_en() {
+                format!(
+                "✅ Successfully connected to {p_addr}. Now write the IP:Port of 'Debugging over Wi-Fi' in the top bar and click Connect IP."
+            )
+            } else {
+                format!(
                 "✅ Vinculado con éxito a {p_addr}. Ahora escribe el IP:Puerto de 'Depuración inalámbrica' en la barra superior y pulsa Conectar IP."
-            ))
+            )
+            })
         }
     }
 
     pub fn list_installed_apps(&self) -> (bool, Vec<InstalledAppItem>, String) {
         let Some(serial) = self.ensure_serial_pub() else {
-            return (false, Vec::new(), "No hay teléfono conectado.".to_string());
+            return (
+                false,
+                Vec::new(),
+                tr("No phone connected.", "No hay teléfono conectado.").to_string(),
+            );
         };
 
         let script = "\
@@ -582,7 +673,11 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
             return (
                 false,
                 Vec::new(),
-                "No se pudo consultar la lista de paquetes instalados.".to_string(),
+                tr(
+                    "Failed to query the list of installed packages.",
+                    "No se pudo consultar la lista de paquetes instalados.",
+                )
+                .to_string(),
             );
         }
 
@@ -669,7 +764,11 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
         (
             true,
             items,
-            format!("Paquetes cargados: {usr_cnt} de usuario · {sys_cnt} de sistema."),
+            if is_en() {
+                format!("Packages loaded: {usr_cnt} user · {sys_cnt} system.")
+            } else {
+                format!("Paquetes cargados: {usr_cnt} de usuario · {sys_cnt} de sistema.")
+            },
         )
     }
 
@@ -680,13 +779,16 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
         smart_mode: bool,
     ) -> ActionResult {
         if apk_paths.is_empty() {
-            return ActionResult::err("No se encontraron archivos APK para instalar.");
+            return ActionResult::err(tr(
+                "No APK files to install.",
+                "No se encontraron archivos APK para instalar.",
+            ));
         }
         if apk_paths.len() == 1 {
             return self.install_apk_with_mode(&apk_paths[0], smart_mode);
         }
         let Some(serial) = self.ensure_serial_pub() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
 
         let mut ordered = apk_paths.to_vec();
@@ -732,14 +834,27 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
             }
             let (fb_code, fb_out) = self.run_adb(&fb_args, Some(&serial), 240_000);
             if fb_code == 0 && fb_out.to_ascii_lowercase().contains("success") {
-                return ActionResult::ok(format!(
+                return ActionResult::ok(if is_en() {
+                    format!(
+                    "📦 Split APKs '{bundle_label}' ({n} parts) installed (fallback secure without -g)."
+                )
+                } else {
+                    format!(
                     "📦 Split APKs '{bundle_label}' ({n} partes) instalados (fallback seguro sin -g)."
-                ));
+                )
+                });
             }
-            ActionResult::err(format!(
-                "Fallo al instalar Split APKs '{bundle_label}': {}",
-                fb_out.trim()
-            ))
+            ActionResult::err(if is_en() {
+                format!(
+                    "Failed to install Split APKs '{bundle_label}': {}",
+                    fb_out.trim()
+                )
+            } else {
+                format!(
+                    "Fallo al instalar Split APKs '{bundle_label}': {}",
+                    fb_out.trim()
+                )
+            })
         } else {
             let mut args: Vec<&str> = Vec::with_capacity(3 + n);
             args.extend_from_slice(&["install-multiple", "-r"]);
@@ -752,10 +867,17 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
                     "📦 Split APKs '{bundle_label}' ({n} partes) instalados correctamente."
                 ))
             } else {
-                ActionResult::err(format!(
-                    "Fallo al instalar Split APKs '{bundle_label}': {}",
-                    out.trim()
-                ))
+                ActionResult::err(if is_en() {
+                    format!(
+                        "Failed to install Split APKs '{bundle_label}': {}",
+                        out.trim()
+                    )
+                } else {
+                    format!(
+                        "Fallo al instalar Split APKs '{bundle_label}': {}",
+                        out.trim()
+                    )
+                })
             }
         }
     }
@@ -766,7 +888,7 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
         smart_mode: bool,
     ) -> ActionResult {
         let Some(serial) = self.ensure_serial_pub() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let fname = bundle_path
             .file_name()
@@ -782,9 +904,11 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
                 let mut res = if apk_files.len() == 1 {
                     let single = self.install_apk_with_mode(&apk_files[0], smart_mode);
                     if single.ok {
-                        ActionResult::ok(format!(
-                            "📦 Paquete '{fname}' (1 APK interno) instalado correctamente."
-                        ))
+                        ActionResult::ok(if is_en() {
+                            format!("📦 Package '{fname}' (1 internal APK) installed successfully.")
+                        } else {
+                            format!("📦 Paquete '{fname}' (1 APK interno) instalado correctamente.")
+                        })
                     } else {
                         single
                     }
@@ -809,8 +933,13 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
                         }
                     }
                     if obb_ok > 0 {
-                        res.message
-                            .push_str(&format!(" (+{obb_ok} archivo(s) OBB copiado(s))"));
+                        res.message.push_str(
+                            &(if is_en() {
+                                format!(" (+{obb_ok} file(s) OBB copied(s))")
+                            } else {
+                                format!(" (+{obb_ok} archivo(s) OBB copiado(s))")
+                            }),
+                        );
                     }
                 }
                 res
@@ -824,7 +953,10 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
 
     pub fn install_packages_batch(&self, paths: &[PathBuf], smart_mode: bool) -> ActionResult {
         if paths.is_empty() {
-            return ActionResult::err("No se seleccionó ningún paquete para instalar.");
+            return ActionResult::err(tr(
+                "No package selected for installation.",
+                "No se seleccionó ningún paquete para instalar.",
+            ));
         }
         if paths.len() == 1 {
             return self.install_apk_with_mode(&paths[0], smart_mode);
@@ -866,18 +998,19 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
 
     pub fn backup_apk_to_pc(&self, package: &str, dest_dir: &Path) -> ActionResult {
         let Some(serial) = self.ensure_serial_pub() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let pkg = package.trim();
         if pkg.is_empty() {
-            return ActionResult::err("Paquete inválido.");
+            return ActionResult::err(tr("Invalid package.", "Paquete inválido."));
         }
         let (code, out) = self.run_adb(&["shell", &format!("pm path {pkg}")], Some(&serial), 8000);
         if code != 0 {
-            return ActionResult::err(format!(
-                "No se pudo localizar el APK de {pkg}: {}",
-                out.trim()
-            ));
+            return ActionResult::err(if is_en() {
+                format!("Failed to locate the APK of {pkg}: {}", out.trim())
+            } else {
+                format!("No se pudo localizar el APK de {pkg}: {}", out.trim())
+            });
         }
         let remote_apks: Vec<&str> = out
             .lines()
@@ -887,7 +1020,11 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
             .filter(|s| !s.is_empty())
             .collect();
         if remote_apks.is_empty() {
-            return ActionResult::err(format!("El sistema no reportó ruta APK para {pkg}."));
+            return ActionResult::err(if is_en() {
+                format!("The system did not report the APK path for {pkg}.")
+            } else {
+                format!("El sistema no reportó ruta APK para {pkg}.")
+            });
         }
 
         let _ = fs::create_dir_all(dest_dir);
@@ -907,11 +1044,19 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
                     .map(|m| m.len() as f64 / (1024.0 * 1024.0))
                     .unwrap_or(0.0);
                 ActionResult::ok_with_path(
-                    format!("💾 APK extraído: {safe_name}.apk ({mb:.1} MB)"),
+                    if is_en() {
+                        format!("💾 APK extracted: {safe_name}.apk ({mb:.1} MB)")
+                    } else {
+                        format!("💾 APK extraído: {safe_name}.apk ({mb:.1} MB)")
+                    },
                     dest_dir.to_string_lossy().to_string(),
                 )
             } else {
-                ActionResult::err(format!("Fallo al extraer APK: {}", p_out.trim()))
+                ActionResult::err(if is_en() {
+                    format!("Failed to extract APK: {}", p_out.trim())
+                } else {
+                    format!("Fallo al extraer APK: {}", p_out.trim())
+                })
             };
         }
 
@@ -939,10 +1084,17 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
                 self.run_adb(&["pull", r_apk, &local_str], Some(&serial), 120_000);
             if p_code != 0 || !local_part.exists() {
                 let _ = fs::remove_dir_all(&staging_dir);
-                return ActionResult::err(format!(
-                    "Fallo extrayendo split '{clean_name}' de {pkg}: {}",
-                    p_out.trim()
-                ));
+                return ActionResult::err(if is_en() {
+                    format!(
+                        "Failed to extract split '{clean_name}' from {pkg}: {}",
+                        p_out.trim()
+                    )
+                } else {
+                    format!(
+                        "Fallo extrayendo split '{clean_name}' de {pkg}: {}",
+                        p_out.trim()
+                    )
+                });
             }
             pulled_files.push(local_part);
         }
@@ -968,7 +1120,7 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
 
     pub fn launch_app_package(&self, package: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial_pub() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let cmd = format!(
             "monkey -p {} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1",
@@ -976,27 +1128,41 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
         );
         let (code, _) = self.run_adb(&["shell", &cmd], Some(&serial), 6000);
         if code == 0 {
-            ActionResult::ok(format!(
-                "▶ Aplicación '{}' abierta en el teléfono.",
-                package.trim()
-            ))
+            ActionResult::ok(if is_en() {
+                format!("▶ Application '{}' opened on the phone.", package.trim())
+            } else {
+                format!("▶ Aplicación '{}' abierta en el teléfono.", package.trim())
+            })
         } else {
-            ActionResult::err(format!(
-                "No se pudo iniciar '{}' (puede ser un servicio sin pantalla principal).",
-                package.trim()
-            ))
+            ActionResult::err(if is_en() {
+                format!(
+                    "Failed to start '{}' (it may be a service without a main screen).",
+                    package.trim()
+                )
+            } else {
+                format!(
+                    "No se pudo iniciar '{}' (puede ser un servicio sin pantalla principal).",
+                    package.trim()
+                )
+            })
         }
     }
 
     pub fn set_package_enabled(&self, package: &str, enable: bool) -> ActionResult {
         let Some(serial) = self.ensure_serial_pub() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let pkg = package.trim();
         if !enable && is_protected_package(pkg) {
-            return ActionResult::err(format!(
+            return ActionResult::err(if is_en() {
+                format!(
+                "🛡 Critical package protected ({pkg}): it is not allowed to disable it for security."
+            )
+            } else {
+                format!(
                 "🛡 Paquete crítico protegido ({pkg}): no se permite deshabilitarlo por seguridad."
-            ));
+            )
+            });
         }
         let cmd = if enable {
             format!("pm enable {pkg}")
@@ -1006,27 +1172,38 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
         let (code, out) = self.run_adb(&["shell", &cmd], Some(&serial), 10_000);
         if code == 0 {
             ActionResult::ok(if enable {
-                format!("✅ Paquete '{pkg}' habilitado.")
+                if is_en() {
+                    format!("✅ Package '{pkg}' enabled.")
+                } else {
+                    format!("✅ Paquete '{pkg}' habilitado.")
+                }
             } else {
-                format!("⏸ Paquete '{pkg}' deshabilitado de forma reversible.")
+                if is_en() {
+                    format!("⏸ Package '{pkg}' disabled reversibly.")
+                } else {
+                    format!("⏸ Paquete '{pkg}' deshabilitado de forma reversible.")
+                }
             })
         } else {
-            ActionResult::err(format!(
-                "No se pudo cambiar estado de {pkg}: {}",
-                out.trim()
-            ))
+            ActionResult::err(if is_en() {
+                format!("Failed to change state of {pkg}: {}", out.trim())
+            } else {
+                format!("No se pudo cambiar estado de {pkg}: {}", out.trim())
+            })
         }
     }
 
     pub fn uninstall_package_user0(&self, package: &str) -> ActionResult {
         let Some(serial) = self.ensure_serial_pub() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let pkg = package.trim();
         if is_protected_package(pkg) {
-            return ActionResult::err(format!(
-                "🛡 Paquete crítico del sistema ({pkg}): bloqueado contra desinstalación."
-            ));
+            return ActionResult::err(if is_en() {
+                format!("🛡 Critical system package ({pkg}): blocked against uninstallation.")
+            } else {
+                format!("🛡 Paquete crítico del sistema ({pkg}): bloqueado contra desinstalación.")
+            });
         }
         let (code, out) = self.run_adb(
             &["shell", &format!("pm uninstall --user 0 {pkg}")],
@@ -1034,11 +1211,17 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
             20_000,
         );
         if code == 0 && out.to_ascii_lowercase().contains("success") {
-            ActionResult::ok(format!(
-                "🗑 Aplicación '{pkg}' desinstalada para el usuario actual."
-            ))
+            ActionResult::ok(if is_en() {
+                format!("🗑 Application '{pkg}' uninstalled for the current user.")
+            } else {
+                format!("🗑 Aplicación '{pkg}' desinstalada para el usuario actual.")
+            })
         } else {
-            ActionResult::err(format!("No se pudo desinstalar {pkg}: {}", out.trim()))
+            ActionResult::err(if is_en() {
+                format!("Failed to uninstall {pkg}: {}", out.trim())
+            } else {
+                format!("No se pudo desinstalar {pkg}: {}", out.trim())
+            })
         }
     }
 
@@ -1052,7 +1235,7 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
                 false,
                 Vec::new(),
                 0,
-                "No hay teléfono conectado.".to_string(),
+                tr("No phone connected.", "No hay teléfono conectado.").to_string(),
             );
         };
         let cap = max_lines.clamp(100, 1500);
@@ -1070,7 +1253,11 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
                 false,
                 Vec::new(),
                 0,
-                "No se pudo leer el buffer de logcat.".to_string(),
+                tr(
+                    "Failed to read logcat buffer.",
+                    "No se pudo leer el buffer de logcat.",
+                )
+                .to_string(),
             );
         }
 
@@ -1098,23 +1285,38 @@ echo '=== ALL ==='; pm list packages -f 2>/dev/null";
             }
         }
 
-        let msg = format!(
-            "Logcat actualizado: {} eventos leídos · {} alertas críticas/crashes.",
-            entries.len(),
-            crash_count
-        );
+        let msg = if is_en() {
+            format!(
+                "Updated logcat: {} events read · {} critical/crash alerts.",
+                entries.len(),
+                crash_count
+            )
+        } else {
+            format!(
+                "Logcat actualizado: {} eventos leídos · {} alertas críticas/crashes.",
+                entries.len(),
+                crash_count
+            )
+        };
         (true, entries, crash_count, msg)
     }
 
     pub fn clear_logcat_buffer(&self) -> ActionResult {
         let Some(serial) = self.ensure_serial_pub() else {
-            return ActionResult::err("No hay teléfono conectado.");
+            return ActionResult::err(tr("No phone connected.", "No hay teléfono conectado."));
         };
         let (code, out) = self.run_adb(&["logcat", "-c"], Some(&serial), 6000);
         if code == 0 {
-            ActionResult::ok("🧹 Buffer de Logcat limpiado en el dispositivo.")
+            ActionResult::ok(tr(
+                "🧹 Cleared logcat buffer on the device.",
+                "🧹 Buffer de Logcat limpiado en el dispositivo.",
+            ))
         } else {
-            ActionResult::err(format!("No se pudo limpiar logcat: {}", out.trim()))
+            ActionResult::err(if is_en() {
+                format!("Failed to clear logcat: {}", out.trim())
+            } else {
+                format!("No se pudo limpiar logcat: {}", out.trim())
+            })
         }
     }
 }
