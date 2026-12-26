@@ -68,7 +68,7 @@ You don't need to install **ADB** or **scrcpy** separately: the app bundles and 
 
 | Performance | Wi-Fi Transfer | Device Specs | Suite & Diagnostics |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/companion-home.jpg" alt="Companion Performance" width="210" /> | <img src="docs/screenshots/companion-transfer.jpg" alt="Companion Transfer" width="210" /> | <img src="docs/screenshots/companion-device.jpg" alt="Companion Device" width="210" /> | <img src="docs/screenshots/companion-tools.jpg" alt="Companion Suite" width="210" /> |
+| <img src="docs/screenshots/companion-performance-v06.jpg" alt="Companion Performance" width="210" /> | <img src="docs/screenshots/companion-transfer-v06.jpg" alt="Companion Transfer" width="210" /> | <img src="docs/screenshots/companion-device-v06.jpg" alt="Companion Device" width="210" /> | <img src="docs/screenshots/companion-suite-v06.jpg" alt="Companion Suite" width="210" /> |
 
 ---
 

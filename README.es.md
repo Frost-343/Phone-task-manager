@@ -68,7 +68,7 @@ No necesitas instalar **ADB** ni **scrcpy** por separado: la aplicación incluye
 
 | Rendimiento | Transferencia Wi-Fi | Equipo | Suite |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/companion-home.jpg" alt="Rendimiento en Phone Task Manager Companion" width="210" /> | <img src="docs/screenshots/companion-transfer.jpg" alt="Transferencia Wi-Fi en Phone Task Manager Companion" width="210" /> | <img src="docs/screenshots/companion-device.jpg" alt="Ficha del equipo en Phone Task Manager Companion" width="210" /> | <img src="docs/screenshots/companion-tools.jpg" alt="Suite en Phone Task Manager Companion" width="210" /> |
+| <img src="docs/screenshots/companion-performance-v06.jpg" alt="Rendimiento en Phone Task Manager Companion" width="210" /> | <img src="docs/screenshots/companion-transfer-v06.jpg" alt="Transferencia Wi-Fi en Phone Task Manager Companion" width="210" /> | <img src="docs/screenshots/companion-device-v06.jpg" alt="Ficha del equipo en Phone Task Manager Companion" width="210" /> | <img src="docs/screenshots/companion-suite-v06.jpg" alt="Suite en Phone Task Manager Companion" width="210" /> |
 
 ---
 
