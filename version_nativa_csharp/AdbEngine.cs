@@ -956,10 +956,11 @@ public sealed class AdbEngine : IDisposable
         psi.ArgumentList.Add("-s");
         psi.ArgumentList.Add(serial);
         psi.ArgumentList.Add($"--window-title=Pantalla Turbo 60 FPS · {model}");
+        psi.ArgumentList.Add("--hwdec=auto");
 
         if (preset == "wifi")
         {
-            psi.ArgumentList.Add("--max-size=1080");
+            psi.ArgumentList.Add("--max-size=1280");
             psi.ArgumentList.Add("--video-bit-rate=4M");
             psi.ArgumentList.Add("--max-fps=60");
         }
@@ -971,6 +972,7 @@ public sealed class AdbEngine : IDisposable
         }
         else
         {
+            psi.ArgumentList.Add("--max-size=1920");
             psi.ArgumentList.Add("--video-bit-rate=8M");
             psi.ArgumentList.Add("--max-fps=60");
         }
@@ -979,14 +981,28 @@ public sealed class AdbEngine : IDisposable
         {
             psi.ArgumentList.Add("--no-control");
         }
-        else if (turnScreenOff)
+        else
         {
-            psi.ArgumentList.Add("--turn-screen-off");
-            psi.ArgumentList.Add("--stay-awake");
+            if (turnScreenOff)
+            {
+                psi.ArgumentList.Add("--turn-screen-off");
+                psi.ArgumentList.Add("--keep-active");
+            }
+            if (preset == "wifi" || preset == "eco")
+            {
+                psi.ArgumentList.Add("--no-mouse-hover");
+            }
         }
 
         if (alwaysOnTop) psi.ArgumentList.Add("--always-on-top");
-        if (muteAudio) psi.ArgumentList.Add("--no-audio");
+        if (muteAudio)
+        {
+            psi.ArgumentList.Add("--no-audio");
+        }
+        else if (preset == "eco")
+        {
+            psi.ArgumentList.Add("--audio-bit-rate=64K");
+        }
 
         try
         {

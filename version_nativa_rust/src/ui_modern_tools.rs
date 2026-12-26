@@ -174,62 +174,577 @@ impl MonitorApp {
                 .show(&mut cols[0], |ui| {
                     ui.set_width((lw - 8.0).max(240.0));
 
-                    // Tarjeta 1: Scrcpy Studio 60 FPS
+                    // Tarjeta 1: Scrcpy 5.2 Studio (GPU, Flex Desktop, Camera, Audio)
                     studio_card_accent(pal().win_teal).show(ui, |ui| {
                         ui.set_width(ui.available_width());
-                        studio_section_title(
-                            ui,
-                            tr(
-                                "📱 Scrcpy 60 FPS Ultra-Low Latency Mirror",
-                                "📱 Espejo Scrcpy 60 FPS Ultra-Baja Latencia",
-                            ),
-                            tr(
-                                "Full keyboard & mouse control in a dedicated accelerated window",
-                                "Control total con teclado y ratón en ventana dedicada acelerada",
-                            ),
-                            pal().win_teal,
-                        );
+                        let active_sessions = self.engine.active_scrcpy_count();
+                        let mut changed = false;
+
+                        ui.horizontal(|ui| {
+                            studio_section_title(
+                                ui,
+                                tr(
+                                    "📱 Scrcpy 5.2 · GPU Accelerated",
+                                    "📱 Scrcpy 5.2 · Acelerado por GPU",
+                                ),
+                                tr(
+                                    "Hardware decoding, Flex Desktop, camera, audio & MP4 recording",
+                                    "Decodificación por GPU, Escritorio Flex, cámara, audio y grabación MP4",
+                                ),
+                                pal().win_teal,
+                            );
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                if active_sessions > 0 {
+                                    if ui
+                                        .add(
+                                            studio_btn("⏹", pal().danger_btn)
+                                                .min_size(Vec2::new(26.0, 22.0)),
+                                        )
+                                        .on_hover_text(tr(
+                                            "Stop all active Scrcpy sessions",
+                                            "Detener todas las sesiones activas de Scrcpy",
+                                        ))
+                                        .clicked()
+                                    {
+                                        self.action_stop_scrcpy();
+                                    }
+                                    studio_chip(
+                                        ui,
+                                        &format!("● {active_sessions}"),
+                                        pal().win_green,
+                                    );
+                                } else {
+                                    let badge = if self.scrcpy_cfg.hwdec == ScrcpyHwDec::Disabled {
+                                        "v5.2 · CPU"
+                                    } else {
+                                        "v5.2 · GPU"
+                                    };
+                                    studio_chip(ui, badge, pal().win_teal);
+                                }
+                            });
+                        });
                         ui.add_space(8.0);
 
+                        // Selector de modo principal
                         ui.horizontal_wrapped(|ui| {
-                            for (id, lbl) in [
-                                ("high", tr("🔥 High 60 FPS", "🔥 Alta 60 FPS")),
-                                ("wifi", tr("📶 Smooth Wi-Fi", "📶 Wi-Fi Fluido")),
-                                ("eco", tr("🌱 Eco", "🌱 Económico")),
+                            for (mode, lbl) in [
+                                (ScrcpyMode::Mirror, tr("📱 Mirror", "📱 Espejo")),
+                                (
+                                    ScrcpyMode::VirtualDisplay,
+                                    tr("🖥 Flex Desktop", "🖥 Escritorio Flex"),
+                                ),
+                                (ScrcpyMode::Camera, tr("📷 Camera", "📷 Cámara")),
+                                (
+                                    ScrcpyMode::AudioOnly,
+                                    tr("🎧 Audio Only", "🎧 Solo Audio"),
+                                ),
                             ] {
                                 if ui
                                     .add(studio_pill_toggle(
                                         lbl,
-                                        self.scrcpy_preset == id,
+                                        self.scrcpy_cfg.mode == mode,
                                         pal().win_teal,
                                     ))
                                     .clicked()
+                                    && self.scrcpy_cfg.mode != mode
                                 {
-                                    self.scrcpy_preset = id.to_string();
+                                    self.scrcpy_cfg.mode = mode;
+                                    changed = true;
                                 }
                             }
                         });
+
+                        // Perfiles de rendimiento adaptativos (ocultos en Solo Audio)
+                        if self.scrcpy_cfg.mode != ScrcpyMode::AudioOnly {
+                            ui.add_space(6.0);
+                            ui.horizontal_wrapped(|ui| {
+                                for (preset, lbl, tip) in [
+                                    (
+                                        ScrcpyPreset::Auto,
+                                        tr("⚡ Auto", "⚡ Auto"),
+                                        tr(
+                                            "Adapts automatically: USB 1080p 60 FPS (10 Mbps) or Wi-Fi 1280p 60 FPS (4 Mbps + tuned audio/no-hover)",
+                                            "Se adapta automáticamente: USB 1080p 60 FPS (10 Mbps) o Wi-Fi 1280p 60 FPS (4 Mbps + audio optimizado sin hover)",
+                                        ),
+                                    ),
+                                    (
+                                        ScrcpyPreset::Ultra120,
+                                        tr("🎮 120 FPS", "🎮 120 FPS"),
+                                        tr(
+                                            "Native resolution · up to 120 FPS · 16 Mbps (ideal for USB gaming)",
+                                            "Resolución nativa · hasta 120 FPS · 16 Mbps (ideal gaming por USB)",
+                                        ),
+                                    ),
+                                    (
+                                        ScrcpyPreset::High60,
+                                        tr("🔥 60 FPS", "🔥 60 FPS"),
+                                        tr(
+                                            "1920px max · 60 FPS · 8 Mbps",
+                                            "Máx. 1920px · 60 FPS · 8 Mbps",
+                                        ),
+                                    ),
+                                    (
+                                        ScrcpyPreset::Wifi,
+                                        tr("📶 Wi-Fi", "📶 Wi-Fi"),
+                                        tr(
+                                            "1280px max · 60 FPS · 4 Mbps · no mouse hover · 96K/60ms audio",
+                                            "Máx. 1280px · 60 FPS · 4 Mbps · sin hover de ratón · audio 96K/60ms",
+                                        ),
+                                    ),
+                                    (
+                                        ScrcpyPreset::Eco,
+                                        tr("🌱 Eco", "🌱 Eco"),
+                                        tr(
+                                            "800px max · 30 FPS · 2 Mbps · minimal battery & bandwidth (64K audio)",
+                                            "Máx. 800px · 30 FPS · 2 Mbps · mínimo consumo y ancho de banda (audio 64K)",
+                                        ),
+                                    ),
+                                ] {
+                                    if ui
+                                        .add(studio_pill_toggle(
+                                            lbl,
+                                            self.scrcpy_cfg.preset == preset,
+                                            pal().win_blue,
+                                        ))
+                                        .on_hover_text(tip)
+                                        .clicked()
+                                        && self.scrcpy_cfg.preset != preset
+                                    {
+                                        self.scrcpy_cfg.preset = preset;
+                                        changed = true;
+                                    }
+                                }
+                            });
+                        }
+
+                        // Sub-panel contextual según el modo
+                        match self.scrcpy_cfg.mode {
+                            ScrcpyMode::VirtualDisplay => {
+                                ui.add_space(6.0);
+                                studio_subcard().show(ui, |ui| {
+                                    ui.set_width(ui.available_width());
+                                    ui.horizontal_wrapped(|ui| {
+                                        changed |= ui
+                                            .checkbox(
+                                                &mut self.scrcpy_cfg.vd_flex,
+                                                tr("↔ Flex resize", "↔ Redimensionado Flex"),
+                                            )
+                                            .on_hover_text(tr(
+                                                "Dynamically resizes the virtual display to match PC window physical pixels (v5.1)",
+                                                "Ajusta la pantalla virtual dinámicamente a los píxeles físicos de la ventana (v5.1)",
+                                            ))
+                                            .changed();
+                                        changed |= ui
+                                            .checkbox(
+                                                &mut self.scrcpy_cfg.vd_desktop_mode,
+                                                tr("🪟 Desktop Mode (v5.2)", "🪟 Modo Escritorio (v5.2)"),
+                                            )
+                                            .on_hover_text(tr(
+                                                "Opt-in desktop mode for floating windows & Android 17+ launchers (--vd-desktop-mode)",
+                                                "Modo escritorio opcional para ventanas flotantes y launchers Android 17+ (--vd-desktop-mode)",
+                                            ))
+                                            .changed();
+                                        changed |= ui
+                                            .checkbox(
+                                                &mut self.scrcpy_cfg.vd_keep_content_on_close,
+                                                tr("♻ Keep apps on close", "♻ Conservar apps al cerrar"),
+                                            )
+                                            .on_hover_text(tr(
+                                                "Moves running apps back to the phone screen instead of closing them",
+                                                "Mueve las apps activas a la pantalla del móvil en lugar de cerrarlas",
+                                            ))
+                                            .changed();
+                                    });
+                                    ui.add_space(4.0);
+                                    changed |= ui
+                                        .add(
+                                            egui::TextEdit::singleline(
+                                                &mut self.scrcpy_cfg.vd_start_app,
+                                            )
+                                            .desired_width(ui.available_width())
+                                            .hint_text(tr(
+                                                "Optional start app package (e.g. org.mozilla.firefox or ?Chrome)",
+                                                "Paquete de inicio opcional (ej. org.mozilla.firefox o ?Chrome)",
+                                            )),
+                                        )
+                                        .changed();
+                                });
+                            }
+                            ScrcpyMode::Camera => {
+                                ui.add_space(6.0);
+                                studio_subcard().show(ui, |ui| {
+                                    ui.set_width(ui.available_width());
+                                    ui.horizontal_wrapped(|ui| {
+                                        for (facing, lbl) in [
+                                            (
+                                                ScrcpyCameraFacing::Back,
+                                                tr("📷 Rear", "📷 Trasera"),
+                                            ),
+                                            (
+                                                ScrcpyCameraFacing::Front,
+                                                tr("🤳 Front", "🤳 Frontal"),
+                                            ),
+                                        ] {
+                                            if ui
+                                                .add(studio_pill_toggle(
+                                                    lbl,
+                                                    self.scrcpy_cfg.camera_facing == facing,
+                                                    pal().win_purple,
+                                                ))
+                                                .clicked()
+                                                && self.scrcpy_cfg.camera_facing != facing
+                                            {
+                                                self.scrcpy_cfg.camera_facing = facing;
+                                                changed = true;
+                                            }
+                                        }
+                                        if self.scrcpy_cfg.camera_facing
+                                            == ScrcpyCameraFacing::Back
+                                        {
+                                            changed |= ui
+                                                .checkbox(
+                                                    &mut self.scrcpy_cfg.camera_torch,
+                                                    tr("🔦 Torch", "🔦 Linterna"),
+                                                )
+                                                .changed();
+                                        }
+                                    });
+                                    ui.add_space(4.0);
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(
+                                            RichText::new(tr("Zoom:", "Zoom:"))
+                                                .size(11.0)
+                                                .color(pal().muted),
+                                        );
+                                        for (z, lbl) in [
+                                            (1.0_f32, "1.0×"),
+                                            (1.5_f32, "1.5×"),
+                                            (2.0_f32, "2.0×"),
+                                            (3.0_f32, "3.0×"),
+                                        ] {
+                                            let active =
+                                                (self.scrcpy_cfg.camera_zoom - z).abs() < 0.1;
+                                            if ui
+                                                .add(studio_pill_toggle(
+                                                    lbl,
+                                                    active,
+                                                    pal().win_amber,
+                                                ))
+                                                .clicked()
+                                                && !active
+                                            {
+                                                self.scrcpy_cfg.camera_zoom = z;
+                                                changed = true;
+                                            }
+                                        }
+                                    });
+                                    ui.label(
+                                        RichText::new(tr(
+                                            "Shortcuts: Alt+↑/↓ zoom · Alt+T torch",
+                                            "Atajos: Alt+↑/↓ zoom · Alt+T linterna",
+                                        ))
+                                        .size(10.5)
+                                        .color(pal().muted),
+                                    );
+                                });
+                            }
+                            ScrcpyMode::Mirror | ScrcpyMode::AudioOnly => {}
+                        }
+
+                        // Opciones principales
+                        if self.scrcpy_cfg.mode != ScrcpyMode::AudioOnly {
+                            ui.add_space(6.0);
+                            ui.horizontal_wrapped(|ui| {
+                                if matches!(
+                                    self.scrcpy_cfg.mode,
+                                    ScrcpyMode::Mirror | ScrcpyMode::VirtualDisplay
+                                ) {
+                                    changed |= ui
+                                        .checkbox(
+                                            &mut self.scrcpy_cfg.turn_screen_off,
+                                            tr(
+                                                "Turn off phone screen",
+                                                "Apagar pantalla física",
+                                            ),
+                                        )
+                                        .changed();
+                                    changed |= ui
+                                        .checkbox(
+                                            &mut self.scrcpy_cfg.keep_active,
+                                            tr("Keep active", "Mantener activo"),
+                                        )
+                                        .on_hover_text(tr(
+                                            "Prevents sleep over USB and Wi-Fi without altering Android global settings (--keep-active)",
+                                            "Evita suspensión por USB y Wi-Fi sin modificar ajustes globales de Android (--keep-active)",
+                                        ))
+                                        .changed();
+                                }
+                                changed |= ui
+                                    .checkbox(
+                                        &mut self.scrcpy_cfg.always_on_top,
+                                        tr("Always on top", "Siempre encima"),
+                                    )
+                                    .changed();
+                                if matches!(
+                                    self.scrcpy_cfg.mode,
+                                    ScrcpyMode::Mirror | ScrcpyMode::VirtualDisplay
+                                ) {
+                                    let flex_locks_control = self.scrcpy_cfg.mode
+                                        == ScrcpyMode::VirtualDisplay
+                                        && self.scrcpy_cfg.vd_flex;
+                                    changed |= ui
+                                        .add_enabled(
+                                            !flex_locks_control,
+                                            egui::Checkbox::new(
+                                                &mut self.scrcpy_cfg.view_only,
+                                                tr("View only", "Solo lectura"),
+                                            ),
+                                        )
+                                        .on_hover_text(if flex_locks_control {
+                                            tr(
+                                                "Flex Display requires control enabled to resize dynamically",
+                                                "Escritorio Flex requiere control activo para redimensionar dinámicamente",
+                                            )
+                                        } else {
+                                            tr(
+                                                "Mirror without injecting touch/keyboard control",
+                                                "Reflejar sin inyectar control táctil ni de teclado",
+                                            )
+                                        })
+                                        .changed();
+                                }
+                            });
+                        }
+
+                        // Fila de Audio + Grabación
                         ui.add_space(6.0);
                         ui.horizontal_wrapped(|ui| {
-                            ui.checkbox(
-                                &mut self.scrcpy_turn_off,
-                                tr("Turn off physical screen", "Apagar pantalla física"),
+                            ui.label(
+                                RichText::new(tr("Audio:", "Audio:"))
+                                    .size(11.0)
+                                    .color(pal().muted),
                             );
-                            ui.checkbox(&mut self.scrcpy_on_top, tr("Always on top", "Siempre encima"));
-                            ui.checkbox(&mut self.scrcpy_view_only, tr("View only", "Solo lectura"));
-                            ui.checkbox(&mut self.scrcpy_mute, tr("Mute audio", "Silenciar audio"));
+                            for (amode, lbl, tip) in [
+                                (
+                                    ScrcpyAudioMode::Off,
+                                    tr("🔇 Off", "🔇 No"),
+                                    tr("Disable audio forwarding", "Desactivar audio"),
+                                ),
+                                (
+                                    ScrcpyAudioMode::PcOnly,
+                                    tr("🔊 PC", "🔊 PC"),
+                                    tr(
+                                        "Forward device audio to PC only",
+                                        "Enviar audio del móvil solo al PC",
+                                    ),
+                                ),
+                                (
+                                    ScrcpyAudioMode::Duplicate,
+                                    tr("🔁 PC+Phone", "🔁 PC+Móvil"),
+                                    tr(
+                                        "Keep audio playing on phone & PC (Android 13+, v5.0 captures all usages)",
+                                        "Reproducir audio en móvil y PC a la vez (Android 13+, v5.0 captura todos los usos)",
+                                    ),
+                                ),
+                                (
+                                    ScrcpyAudioMode::Mic,
+                                    tr("🎙 Mic", "🎙 Mic"),
+                                    tr(
+                                        "Forward phone microphone to PC",
+                                        "Enviar micrófono del móvil al PC",
+                                    ),
+                                ),
+                            ] {
+                                if self.scrcpy_cfg.mode == ScrcpyMode::AudioOnly
+                                    && amode == ScrcpyAudioMode::Off
+                                {
+                                    continue;
+                                }
+                                if self.scrcpy_cfg.mode == ScrcpyMode::Camera
+                                    && amode == ScrcpyAudioMode::Duplicate
+                                {
+                                    continue;
+                                }
+                                let effective_selected = if self.scrcpy_cfg.mode
+                                    == ScrcpyMode::AudioOnly
+                                    && self.scrcpy_cfg.audio_mode == ScrcpyAudioMode::Off
+                                {
+                                    amode == ScrcpyAudioMode::PcOnly
+                                } else if self.scrcpy_cfg.mode == ScrcpyMode::Camera
+                                    && self.scrcpy_cfg.audio_mode == ScrcpyAudioMode::Duplicate
+                                {
+                                    amode == ScrcpyAudioMode::Mic
+                                } else {
+                                    self.scrcpy_cfg.audio_mode == amode
+                                };
+                                if ui
+                                    .add(studio_pill_toggle(lbl, effective_selected, pal().win_green))
+                                    .on_hover_text(tip)
+                                    .clicked()
+                                    && self.scrcpy_cfg.audio_mode != amode
+                                {
+                                    self.scrcpy_cfg.audio_mode = amode;
+                                    changed = true;
+                                }
+                            }
+                            changed |= ui
+                                .checkbox(
+                                    &mut self.scrcpy_cfg.record_session,
+                                    tr("⏺ Record", "⏺ Grabar"),
+                                )
+                                .on_hover_text(tr(
+                                    "Save rotation-safe MP4 (or OPUS in Audio Only) to Videos\\MonitorTelefono",
+                                    "Guardar MP4 seguro ante rotación (o OPUS en Solo Audio) en Videos\\MonitorTelefono",
+                                ))
+                                .changed();
+                            if self.scrcpy_cfg.record_session
+                                && ui
+                                    .add(
+                                        studio_btn("📂", pal().neutral_btn_bg)
+                                            .min_size(Vec2::new(26.0, 22.0)),
+                                    )
+                                    .on_hover_text(tr(
+                                        "Open local recordings folder",
+                                        "Abrir carpeta local de grabaciones",
+                                    ))
+                                    .clicked()
+                            {
+                                let folder = dirs_recordings();
+                                let _ = std::fs::create_dir_all(&folder);
+                                let _ = open_in_explorer(&folder.to_string_lossy());
+                            }
                         });
+
+                        // Panel colapsable avanzado: GPU / Códec / Entrada UHID
+                        if self.scrcpy_cfg.mode != ScrcpyMode::AudioOnly {
+                            ui.add_space(4.0);
+                            egui::CollapsingHeader::new(
+                                RichText::new(tr(
+                                    "⚙ Advanced · GPU / Codec / Input",
+                                    "⚙ Avanzado · GPU / Códec / Entrada",
+                                ))
+                                .size(11.4)
+                                .color(pal().muted),
+                            )
+                            .id_salt("scrcpy_v52_advanced")
+                            .default_open(false)
+                            .show(ui, |ui| {
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(
+                                        RichText::new(tr("Decode:", "Decod.:"))
+                                            .size(11.0)
+                                            .color(pal().muted),
+                                    );
+                                    for (hw, lbl) in [
+                                        (
+                                            ScrcpyHwDec::Auto,
+                                            tr("⚡ Auto (GPU)", "⚡ Auto (GPU)"),
+                                        ),
+                                        (ScrcpyHwDec::D3d11va, "🖥 D3D11VA"),
+                                        (
+                                            ScrcpyHwDec::Disabled,
+                                            tr("🐢 CPU (SW)", "🐢 CPU (SW)"),
+                                        ),
+                                    ] {
+                                        if ui
+                                            .add(studio_pill_toggle(
+                                                lbl,
+                                                self.scrcpy_cfg.hwdec == hw,
+                                                pal().win_teal,
+                                            ))
+                                            .clicked()
+                                            && self.scrcpy_cfg.hwdec != hw
+                                        {
+                                            self.scrcpy_cfg.hwdec = hw;
+                                            changed = true;
+                                        }
+                                    }
+                                });
+                                ui.add_space(4.0);
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(
+                                        RichText::new(tr("Codec:", "Códec:"))
+                                            .size(11.0)
+                                            .color(pal().muted),
+                                    );
+                                    for (codec, lbl) in [
+                                        (ScrcpyCodec::H264, "H.264"),
+                                        (ScrcpyCodec::H265, "H.265"),
+                                        (ScrcpyCodec::Av1, "AV1"),
+                                        (ScrcpyCodec::Vp9, "VP9"),
+                                    ] {
+                                        if ui
+                                            .add(studio_pill_toggle(
+                                                lbl,
+                                                self.scrcpy_cfg.codec == codec,
+                                                pal().win_purple,
+                                            ))
+                                            .clicked()
+                                            && self.scrcpy_cfg.codec != codec
+                                        {
+                                            self.scrcpy_cfg.codec = codec;
+                                            changed = true;
+                                        }
+                                    }
+                                });
+                                if matches!(
+                                    self.scrcpy_cfg.mode,
+                                    ScrcpyMode::Mirror | ScrcpyMode::VirtualDisplay
+                                ) {
+                                    ui.add_space(4.0);
+                                    ui.horizontal_wrapped(|ui| {
+                                        changed |= ui
+                                            .checkbox(
+                                                &mut self.scrcpy_cfg.uhid_keyboard,
+                                                tr("⌨ UHID Keyboard", "⌨ Teclado UHID"),
+                                            )
+                                            .on_hover_text(tr(
+                                                "Simulates physical HID keyboard (Alt+K for layout; v5.0 fixes dropped keys & AltGr)",
+                                                "Simula teclado físico HID (Alt+K para idioma; v5.0 corrige teclas perdidas y AltGr)",
+                                            ))
+                                            .changed();
+                                        changed |= ui
+                                            .checkbox(
+                                                &mut self.scrcpy_cfg.uhid_gamepad,
+                                                tr("🎮 UHID Gamepad", "🎮 Mando UHID"),
+                                            )
+                                            .on_hover_text(tr(
+                                                "Forwards PC gamepads as Xbox 360 HID controllers (v5.1 fixes duplicates)",
+                                                "Envía mandos del PC como controladores HID Xbox 360 (v5.1 corrige duplicados)",
+                                            ))
+                                            .changed();
+                                    });
+                                }
+                            });
+                        }
+
+                        if changed {
+                            save_scrcpy_config(&self.scrcpy_cfg);
+                        }
+
                         ui.add_space(8.0);
+                        let launch_lbl = match self.scrcpy_cfg.mode {
+                            ScrcpyMode::Mirror => tr(
+                                "🚀 Launch Scrcpy 5.2 Mirror",
+                                "🚀 Lanzar Espejo Scrcpy 5.2",
+                            ),
+                            ScrcpyMode::VirtualDisplay => tr(
+                                "🖥 Launch Flex Desktop Window",
+                                "🖥 Lanzar Ventana Escritorio Flex",
+                            ),
+                            ScrcpyMode::Camera => tr(
+                                "📷 Open Phone Camera Stream",
+                                "📷 Abrir Cámara del Móvil",
+                            ),
+                            ScrcpyMode::AudioOnly => tr(
+                                "🎧 Start Audio-Only Bridge",
+                                "🎧 Iniciar Puente de Solo Audio",
+                            ),
+                        };
                         if ui
                             .add(
-                                studio_btn(
-                                    tr(
-                                        "🚀 Launch Scrcpy 60 FPS Window",
-                                        "🚀 Lanzar Ventana Scrcpy 60 FPS",
-                                    ),
-                                    pal().win_teal,
-                                )
-                                .min_size(Vec2::new(ui.available_width(), 32.0)),
+                                studio_btn(launch_lbl, pal().win_teal)
+                                    .min_size(Vec2::new(ui.available_width(), 32.0)),
                             )
                             .clicked()
                         {
@@ -1173,7 +1688,7 @@ impl MonitorApp {
                 .max_scroll_height(body_h)
                 .column(Column::remainder().at_least(210.0))
                 .column(Column::exact(100.0))
-                .column(Column::exact(315.0))
+                .column(Column::exact(355.0))
                 .header(24.0, |mut hdr| {
                     hdr.col(|ui| {
                         ui.label(
@@ -1267,6 +1782,24 @@ impl MonitorApp {
                                     self.spawn_action(ctx.clone(), &msg, move |e| {
                                         e.launch_app_package(&pkg)
                                     });
+                                }
+
+                                if ui
+                                    .add_enabled(
+                                        !self.busy_action && item.enabled,
+                                        studio_btn("🖥", pal().win_teal)
+                                            .min_size(Vec2::new(0.0, 24.0)),
+                                    )
+                                    .on_hover_text(tr(
+                                        "Open app in a resizable PC window (Scrcpy 5.2 Flex Display)",
+                                        "Abrir app en ventana redimensionable en PC (Scrcpy 5.2 Flex Display)",
+                                    ))
+                                    .clicked()
+                                {
+                                    self.action_launch_scrcpy_app_window(
+                                        &item.package,
+                                        &item.friendly_name,
+                                    );
                                 }
 
                                 if ui

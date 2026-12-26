@@ -1173,7 +1173,7 @@ impl CompanionLanEngine {
             };
             let json = if is_en() {
                 format!(
-                "{{\"ok\":true, \"pcName\":\"{}\", \"ip\":\"{}\", \"port\":{}, \"pin\":{}, \"version\":\"0.7.0-beta\"}}",
+                "{{\"ok\":true, \"pcName\":\"{}\", \"ip\":\"{}\", \"port\":{}, \"pin\":{}, \"version\":\"0.7.1-beta\"}}",
                 esc_json(&pc_name),
                 esc_json(&pc_ip),
                 pc_port,
@@ -1181,7 +1181,7 @@ impl CompanionLanEngine {
             )
             } else {
                 format!(
-                "{{\"ok\":true,\"pcName\":\"{}\",\"ip\":\"{}\",\"port\":{},\"pin\":\"{}\",\"version\":\"0.7.0-beta\"}}",
+                "{{\"ok\":true,\"pcName\":\"{}\",\"ip\":\"{}\",\"port\":{},\"pin\":\"{}\",\"version\":\"0.7.1-beta\"}}",
                 esc_json(&pc_name),
                 esc_json(&pc_ip),
                 pc_port,

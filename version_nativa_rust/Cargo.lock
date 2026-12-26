@@ -1996,7 +1996,7 @@ dependencies = [
 
 [[package]]
 name = "monitor_telefono_rust"
-version = "0.7.0-beta"
+version = "0.7.1-beta"
 dependencies = [
  "chrono",
  "eframe",

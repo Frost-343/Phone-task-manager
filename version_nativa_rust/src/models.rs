@@ -950,3 +950,293 @@ pub struct AppErrorEntry {
     pub source: String,
     pub message: String,
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScrcpyMode {
+    Mirror,
+    VirtualDisplay,
+    Camera,
+    AudioOnly,
+}
+
+impl ScrcpyMode {
+    pub fn id_str(self) -> &'static str {
+        match self {
+            Self::Mirror => "mirror",
+            Self::VirtualDisplay => "virtual_display",
+            Self::Camera => "camera",
+            Self::AudioOnly => "audio_only",
+        }
+    }
+
+    pub fn from_id_str(s: &str) -> Self {
+        match s.trim() {
+            "virtual_display" | "vd" => Self::VirtualDisplay,
+            "camera" => Self::Camera,
+            "audio_only" | "audio" => Self::AudioOnly,
+            _ => Self::Mirror,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScrcpyPreset {
+    Auto,
+    Ultra120,
+    High60,
+    Wifi,
+    Eco,
+}
+
+impl ScrcpyPreset {
+    pub fn id_str(self) -> &'static str {
+        match self {
+            Self::Auto => "auto",
+            Self::Ultra120 => "ultra120",
+            Self::High60 => "high",
+            Self::Wifi => "wifi",
+            Self::Eco => "eco",
+        }
+    }
+
+    pub fn from_id_str(s: &str) -> Self {
+        match s.trim() {
+            "ultra120" | "120" => Self::Ultra120,
+            "high" | "high60" => Self::High60,
+            "wifi" => Self::Wifi,
+            "eco" => Self::Eco,
+            _ => Self::Auto,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScrcpyCodec {
+    H264,
+    H265,
+    Av1,
+    Vp9,
+}
+
+impl ScrcpyCodec {
+    pub fn id_str(self) -> &'static str {
+        match self {
+            Self::H264 => "h264",
+            Self::H265 => "h265",
+            Self::Av1 => "av1",
+            Self::Vp9 => "vp9",
+        }
+    }
+
+    pub fn from_id_str(s: &str) -> Self {
+        match s.trim() {
+            "h265" | "hevc" => Self::H265,
+            "av1" => Self::Av1,
+            "vp9" => Self::Vp9,
+            _ => Self::H264,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScrcpyHwDec {
+    Auto,
+    D3d11va,
+    Disabled,
+}
+
+impl ScrcpyHwDec {
+    pub fn id_str(self) -> &'static str {
+        match self {
+            Self::Auto => "auto",
+            Self::D3d11va => "d3d11va",
+            Self::Disabled => "disabled",
+        }
+    }
+
+    pub fn from_id_str(s: &str) -> Self {
+        match s.trim() {
+            "d3d11va" => Self::D3d11va,
+            "disabled" | "sw" | "cpu" => Self::Disabled,
+            _ => Self::Auto,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScrcpyAudioMode {
+    Off,
+    PcOnly,
+    Duplicate,
+    Mic,
+}
+
+impl ScrcpyAudioMode {
+    pub fn id_str(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::PcOnly => "pc",
+            Self::Duplicate => "dup",
+            Self::Mic => "mic",
+        }
+    }
+
+    pub fn from_id_str(s: &str) -> Self {
+        match s.trim() {
+            "pc" | "output" => Self::PcOnly,
+            "dup" | "duplicate" => Self::Duplicate,
+            "mic" => Self::Mic,
+            _ => Self::Off,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScrcpyCameraFacing {
+    Back,
+    Front,
+}
+
+impl ScrcpyCameraFacing {
+    pub fn id_str(self) -> &'static str {
+        match self {
+            Self::Back => "back",
+            Self::Front => "front",
+        }
+    }
+
+    pub fn from_id_str(s: &str) -> Self {
+        match s.trim() {
+            "front" => Self::Front,
+            _ => Self::Back,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ScrcpyLaunchConfig {
+    pub mode: ScrcpyMode,
+    pub preset: ScrcpyPreset,
+    pub codec: ScrcpyCodec,
+    pub hwdec: ScrcpyHwDec,
+    pub audio_mode: ScrcpyAudioMode,
+    pub turn_screen_off: bool,
+    pub keep_active: bool,
+    pub always_on_top: bool,
+    pub view_only: bool,
+    pub uhid_keyboard: bool,
+    pub uhid_gamepad: bool,
+    pub record_session: bool,
+    pub vd_flex: bool,
+    pub vd_desktop_mode: bool,
+    pub vd_keep_content_on_close: bool,
+    pub vd_start_app: String,
+    pub camera_facing: ScrcpyCameraFacing,
+    pub camera_torch: bool,
+    pub camera_zoom: f32,
+    pub background_hex: Option<String>,
+    pub record_path: Option<std::path::PathBuf>,
+}
+
+impl Default for ScrcpyLaunchConfig {
+    fn default() -> Self {
+        Self {
+            mode: ScrcpyMode::Mirror,
+            preset: ScrcpyPreset::Auto,
+            codec: ScrcpyCodec::H264,
+            hwdec: ScrcpyHwDec::Auto,
+            audio_mode: ScrcpyAudioMode::Off,
+            turn_screen_off: false,
+            keep_active: false,
+            always_on_top: false,
+            view_only: false,
+            uhid_keyboard: false,
+            uhid_gamepad: false,
+            record_session: false,
+            vd_flex: true,
+            vd_desktop_mode: false,
+            vd_keep_content_on_close: true,
+            vd_start_app: String::new(),
+            camera_facing: ScrcpyCameraFacing::Back,
+            camera_torch: false,
+            camera_zoom: 1.0,
+            background_hex: None,
+            record_path: None,
+        }
+    }
+}
+
+impl ScrcpyLaunchConfig {
+    pub fn serialize_prefs(&self) -> String {
+        let bool_s = |b: bool| if b { "1" } else { "0" };
+        let clean_app = self
+            .vd_start_app
+            .replace(['\r', '\n'], "")
+            .trim()
+            .to_string();
+        [
+            format!("mode={}", self.mode.id_str()),
+            format!("preset={}", self.preset.id_str()),
+            format!("codec={}", self.codec.id_str()),
+            format!("hwdec={}", self.hwdec.id_str()),
+            format!("audio_mode={}", self.audio_mode.id_str()),
+            format!("turn_screen_off={}", bool_s(self.turn_screen_off)),
+            format!("keep_active={}", bool_s(self.keep_active)),
+            format!("always_on_top={}", bool_s(self.always_on_top)),
+            format!("view_only={}", bool_s(self.view_only)),
+            format!("uhid_keyboard={}", bool_s(self.uhid_keyboard)),
+            format!("uhid_gamepad={}", bool_s(self.uhid_gamepad)),
+            format!("record_session={}", bool_s(self.record_session)),
+            format!("vd_flex={}", bool_s(self.vd_flex)),
+            format!("vd_desktop_mode={}", bool_s(self.vd_desktop_mode)),
+            format!(
+                "vd_keep_content_on_close={}",
+                bool_s(self.vd_keep_content_on_close)
+            ),
+            format!("vd_start_app={clean_app}"),
+            format!("camera_facing={}", self.camera_facing.id_str()),
+            format!("camera_torch={}", bool_s(self.camera_torch)),
+            format!("camera_zoom={:.1}", self.camera_zoom.clamp(1.0, 8.0)),
+        ]
+        .join("\n")
+    }
+
+    pub fn deserialize_prefs(raw: &str) -> Self {
+        let parse_bool = |v: &str| matches!(v.trim(), "1" | "true" | "on" | "yes");
+        let mut cfg = Self::default();
+        for line in raw.lines() {
+            let Some((k, v)) = line.split_once('=') else {
+                continue;
+            };
+            match k.trim() {
+                "mode" => cfg.mode = ScrcpyMode::from_id_str(v),
+                "preset" => cfg.preset = ScrcpyPreset::from_id_str(v),
+                "codec" => cfg.codec = ScrcpyCodec::from_id_str(v),
+                "hwdec" => cfg.hwdec = ScrcpyHwDec::from_id_str(v),
+                "audio_mode" => cfg.audio_mode = ScrcpyAudioMode::from_id_str(v),
+                "turn_screen_off" => cfg.turn_screen_off = parse_bool(v),
+                "keep_active" => cfg.keep_active = parse_bool(v),
+                "always_on_top" => cfg.always_on_top = parse_bool(v),
+                "view_only" => cfg.view_only = parse_bool(v),
+                "uhid_keyboard" => cfg.uhid_keyboard = parse_bool(v),
+                "uhid_gamepad" => cfg.uhid_gamepad = parse_bool(v),
+                "record_session" => cfg.record_session = parse_bool(v),
+                "vd_flex" => cfg.vd_flex = parse_bool(v),
+                "vd_desktop_mode" => cfg.vd_desktop_mode = parse_bool(v),
+                "vd_keep_content_on_close" => cfg.vd_keep_content_on_close = parse_bool(v),
+                "vd_start_app" => cfg.vd_start_app = v.trim().to_string(),
+                "camera_facing" => cfg.camera_facing = ScrcpyCameraFacing::from_id_str(v),
+                "camera_torch" => cfg.camera_torch = parse_bool(v),
+                "camera_zoom" => {
+                    if let Ok(z) = v.trim().parse::<f32>() {
+                        if z.is_finite() {
+                            cfg.camera_zoom = z.clamp(1.0, 8.0);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        cfg
+    }
+}

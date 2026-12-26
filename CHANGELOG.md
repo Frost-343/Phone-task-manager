@@ -11,6 +11,17 @@ Complete history of versions, improvements, redesigns, and fixes throughout the 
 
 ## Desktop App — Windows (`version_nativa_rust`)
 
+### [0.7.1-beta] — Scrcpy v5.2 Upgrade, GPU Efficiency, and New Modes
+- **Bundled runtime upgraded to `scrcpy v5.2` + `adb 37.0.4`** (`version_nativa_csharp/runtime_tools.zip`, `src/runtime_tools.rs`, `version_nativa_csharp/RuntimeTools.cs`):
+  - Verified official `scrcpy-win64-v5.2.zip` SHA-256, bumped cache folder to `runtime_v3` with `runtime_stamp.txt` version validation, and added an embedded zip integrity unit test.
+- **Efficiency & GPU hardware decoding** (`src/models.rs`, `src/adb_actions.rs`, `src/adb.rs`, `version_nativa_csharp/AdbEngine.cs`):
+  - Enabled `--hwdec=auto` (with `D3D11VA` / `CPU` selectors), `--keep-active` (USB & Wi-Fi without mutating Android global settings), adaptive `Auto` preset (USB `1920px`/10M/60 FPS vs Wi-Fi `1280px`/4M/60 FPS + `--no-mouse-hover` + `96K`/`60ms` audio buffer), `Ultra120` (120 FPS / 16M), `Eco` (30 FPS / 2M / `64K` audio), theme-matched `--background-color`, and auto-pausing live `screencap` preview on launch.
+  - Added typed persistent preferences (`scrcpy_config_v1.txt`), background session tracking with `stderr` error summaries/alerts, stop-all button, and `Drop` cleanup for `AudioOnly` processes.
+- **New scrcpy v4.x–v5.2 features in Studio UI** (`src/ui_modern_tools.rs`, `src/ui_actions.rs`, `src/ui_widgets.rs`, `src/guide_data.rs`):
+  - **Flex Virtual Desktop** (`--new-display`, `--flex-display`, `--vd-name=PhoneTaskManager`, opt-in v5.2 `--vd-desktop-mode`, `--no-vd-destroy-content`, `--display-ime-policy=local`, `--start-app`) plus 1-click PC window launch (`🖥`) from the **Apps** tab.
+  - **Camera mode** (rear/front, torch, and zoom), **Audio-Only** bridge & v5.0 all-usage **`--audio-dup`** (PC+Phone), video codec selector (`H.264`/`H.265`/`AV1`/`VP9`), **UHID keyboard & gamepad**, and rotation-safe **MP4/OPUS** recording to local `Videos\MonitorTelefono`.
+  - Updated EN/ES interactive guide and READMEs; **0 warnings** on `cargo check --tests` and **24/24 unit tests** passing.
+
 ### [0.7.0-beta] — Internationalization, documentation, and publishing patches
 - **Full bilingual internationalization (`English / Español`)** (`src/i18n.rs`, `src/app.rs`, `src/ui_modern.rs`, `src/ui_modern_tools.rs`, `src/ui_transfer.rs`, `src/ui_features.rs`, `src/ui_actions.rs`, `src/ui_widgets.rs`):
   - Complete English (default) and Spanish support across all desktop sections, tools, Wi-Fi transfer hub, and modal dialogs.

@@ -34,7 +34,7 @@
   <!-- Left Top Card: Phone Task Manager -->
   <rect x="40" y="82" width="258" height="84" rx="10" fill="#111C33" stroke="#3B82F6" stroke-width="1.5" />
   <text x="169" y="114" text-anchor="middle" fill="#F8FAFC" font-size="15.5" font-weight="700">Phone Task Manager</text>
-  <text x="169" y="137" text-anchor="middle" fill="#94A3B8" font-size="12">Rust + egui/eframe · 0.7.0-beta</text>
+  <text x="169" y="137" text-anchor="middle" fill="#94A3B8" font-size="12">Rust + egui/eframe · 0.7.1-beta</text>
   <text x="169" y="154" text-anchor="middle" fill="#60A5FA" font-size="10.5" font-weight="600">Native UI · Charts · Control</text>
 
   <!-- Internal vertical arrow PC -->

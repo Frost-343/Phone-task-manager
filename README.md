@@ -18,7 +18,7 @@ Connect via **USB**, **Wi-Fi ADB**, or **direct Wi-Fi without Developer Options*
   <a href="https://github.com/Frost-343/Phone-task-manager/releases"><img src="https://img.shields.io/github/v/release/Frost-343/Phone-task-manager?include_prereleases&style=flat-square&label=Release&color=2563EB" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Windows-Rust_Desktop-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/Desktop-Beta_0.7.0-2563EB?style=flat-square&logo=rust&logoColor=white" alt="Desktop Beta 0.7.0" />
+  <img src="https://img.shields.io/badge/Desktop-Beta_0.7.1-2563EB?style=flat-square&logo=rust&logoColor=white" alt="Desktop Beta 0.7.1" />
   <img src="https://img.shields.io/badge/Companion-Beta_0.6.0-10B981?style=flat-square" alt="Companion Beta 0.6.0" />
   <img src="https://img.shields.io/badge/Languages-EN%20%7C%20ES-475569?style=flat-square" alt="Languages EN | ES" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-F59E0B?style=flat-square" alt="Apache 2.0 License" /></a>
@@ -79,7 +79,7 @@ You don't need to install **ADB** or **scrcpy** separately: the app bundles and 
 | **📊 Live performance** | Bento dashboard with Health/100 score, **CPU** charts (total, kernel, and per-core MHz), **GPU/FPS VSYNC**, **RAM / Swap / ZRAM**, **battery** (Watts, °C, %, and mAh), **storage**, and **network** with CSV export. |
 | **⚙️ Processes** | Live list with CPU %, RAM %, and PID, friendly multi-brand names (Xiaomi, Honor, Samsung, Tecno, Infinix, etc.), and single or batch kill while protecting critical services. |
 | **📱 Device sheet** | Real commercial model name, OEM skin, SoC/processor, OpenGL GPU, resolution/DPI/HDR, estimated real battery capacity, cycles, security patch, SELinux status, and report export. |
-| **🖥️ Screen (scrcpy)** | Smooth **60 FPS** mirroring with mouse/keyboard control, interactive preview, and screenshots saved locally to `Pictures\MonitorTelefono`. |
+| **🖥️ Screen (scrcpy 5.2)** | **GPU-accelerated** mirroring (up to **120 FPS**, H.264/H.265/AV1/VP9), **Flex Virtual Desktop** (v5.2 Desktop Mode & per-app PC windows), phone **Camera** (torch/zoom), **Audio-Only** / PC+Phone audio, UHID keyboard/gamepad, rotation-safe MP4/OPUS recording, interactive preview, and screenshots in `Pictures\MonitorTelefono`. |
 | **⇄ Files & Wi-Fi Transfer** | `/sdcard` file explorer and fast **drag & drop** transfer of photos, videos, documents, and links from Windows, even without cables or Developer Options. |
 | **📦 Apps & APK** | Inventory of user and system apps, `.APK` backup to PC, open, freeze/enable, uninstall with double confirmation, and **smart APK installation** (`-r -d -g`). |
 | **🩺 Logcat / Crashes** | Critical crash detection (`FATAL EXCEPTION` / `ANR`), auto-refresh, level/text filtering, quick copy, and `.log` export. |
@@ -118,7 +118,7 @@ Choose the method that best fits what you need to do:
 ```text
 Phone-task-manager/
 ├── .github/                  # CI workflow, issue templates, and PR template
-├── version_nativa_rust/      # Native desktop app (Rust + egui/eframe · Beta 0.7.0)
+├── version_nativa_rust/      # Native desktop app (Rust + egui/eframe · Beta 0.7.1)
 │   ├── src/                  # UI, ADB engine, parsers, LAN transfer, i18n, and guide
 │   └── compilar_rust.bat     # Windows build script
 ├── android-companion/        # Android companion app (Java + Rust JNI · Beta 0.6.0)

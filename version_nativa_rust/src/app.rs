@@ -21,7 +21,8 @@ use crate::i18n::{
 use crate::models::{
     ActionResult, AppTab, AppTheme, DeviceEntry, DeviceSpecs, FolderUsageItem, HistorySample,
     HistorySummary, InstalledAppItem, LogcatEntry, PhoneStats, ProcSortCol, ProcessItem,
-    RefreshInterval, RemoteFileItem, StandbyAppItem, ToolsSubTab,
+    RefreshInterval, RemoteFileItem, ScrcpyAudioMode, ScrcpyCameraFacing, ScrcpyCodec, ScrcpyHwDec,
+    ScrcpyLaunchConfig, ScrcpyMode, ScrcpyPreset, StandbyAppItem, ToolsSubTab,
 };
 
 struct Palette {
@@ -254,6 +255,28 @@ pub(crate) fn save_show_guide_on_startup_pref(show_on_startup: bool) {
     let _ = std::fs::write(p, if show_on_startup { "1" } else { "0" });
 }
 
+fn scrcpy_pref_path() -> PathBuf {
+    std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir)
+        .join("MonitorTelefonoRust")
+        .join("scrcpy_config_v1.txt")
+}
+
+fn load_saved_scrcpy_config() -> ScrcpyLaunchConfig {
+    std::fs::read_to_string(scrcpy_pref_path())
+        .map(|s| ScrcpyLaunchConfig::deserialize_prefs(&s))
+        .unwrap_or_default()
+}
+
+pub(crate) fn save_scrcpy_config(cfg: &ScrcpyLaunchConfig) {
+    let p = scrcpy_pref_path();
+    if let Some(dir) = p.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(p, cfg.serialize_prefs());
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum PerfMetric {
     Overview,
@@ -473,11 +496,7 @@ pub struct MonitorApp {
     perf_bat_mode: BatteryChartMode,
 
     // Pestaña Pantalla
-    scrcpy_preset: String,
-    scrcpy_turn_off: bool,
-    scrcpy_on_top: bool,
-    scrcpy_view_only: bool,
-    scrcpy_mute: bool,
+    scrcpy_cfg: ScrcpyLaunchConfig,
     screen_text_input: String,
     clipboard_sync_text: String,
     url_launch_input: String,
@@ -663,11 +682,7 @@ impl MonitorApp {
             perf_cpu_mode: CpuViewMode::Overall,
             perf_cpu_show_kernel: true,
             perf_bat_mode: BatteryChartMode::LevelPct,
-            scrcpy_preset: "high".to_string(),
-            scrcpy_turn_off: false,
-            scrcpy_on_top: false,
-            scrcpy_view_only: false,
-            scrcpy_mute: true,
+            scrcpy_cfg: load_saved_scrcpy_config(),
             screen_text_input: String::new(),
             clipboard_sync_text: String::new(),
             url_launch_input: String::new(),
@@ -943,6 +958,9 @@ impl MonitorApp {
     }
 
     fn process_events(&mut self, ctx: &egui::Context) {
+        if let Some(alert) = self.engine.take_scrcpy_alert() {
+            self.show_toast(alert, pal().win_amber, 6500);
+        }
         if let Some(until) = self.toast_until {
             if Instant::now() >= until {
                 self.toast_text = tr(

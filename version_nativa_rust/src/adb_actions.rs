@@ -862,14 +862,7 @@ fi; done";
         )
     }
 
-    pub fn launch_scrcpy(
-        &self,
-        preset: &str,
-        turn_screen_off: bool,
-        always_on_top: bool,
-        view_only: bool,
-        mute_audio: bool,
-    ) -> ActionResult {
+    pub fn launch_scrcpy(&self, cfg: &ScrcpyLaunchConfig) -> ActionResult {
         let Some(serial) = self.get_serial() else {
             return ActionResult::err(tr(
                 "Connect your phone before opening the shared screen.",
@@ -882,49 +875,161 @@ fi; done";
                 "No se encontró scrcpy.exe; usa el visor integrado a la derecha.",
             ));
         };
+        if cfg.record_session {
+            if let Some(parent) = cfg.record_path.as_ref().and_then(|p| p.parent()) {
+                if let Err(e) = std::fs::create_dir_all(parent) {
+                    return ActionResult::err(if is_en() {
+                        format!("Failed to create recordings folder: {e}")
+                    } else {
+                        format!("No se pudo crear carpeta de grabaciones: {e}")
+                    });
+                }
+            }
+        }
+
         let model = self.get_latest().model;
+        let is_wireless = is_wireless_serial(&serial);
+        let args = build_scrcpy_args(&serial, &model, is_wireless, cfg);
+        let no_window = cfg.mode == ScrcpyMode::AudioOnly;
+
         let mut cmd = Command::new(scrcpy);
         if let Some(parent) = scrcpy.parent() {
             cmd.current_dir(parent);
         }
         cmd.env("ADB", &self.adb_path);
-        cmd.arg("-s").arg(&serial);
-        cmd.arg(format!("--window-title=Pantalla Rust 60 FPS · {model}"));
-        match preset {
-            "wifi" => {
-                cmd.args(["--max-size=1080", "--video-bit-rate=4M", "--max-fps=60"]);
-            }
-            "eco" => {
-                cmd.args(["--max-size=800", "--video-bit-rate=2M", "--max-fps=30"]);
-            }
-            _ => {
-                cmd.args(["--video-bit-rate=8M", "--max-fps=60"]);
-            }
-        }
-        if view_only {
-            cmd.arg("--no-control");
-        } else if turn_screen_off {
-            cmd.args(["--turn-screen-off", "--stay-awake"]);
-        }
-        if always_on_top {
-            cmd.arg("--always-on-top");
-        }
-        if mute_audio {
-            cmd.arg("--no-audio");
-        }
+        cmd.args(&args);
+        cmd.stdin(Stdio::null());
+        cmd.stdout(Stdio::null());
+        cmd.stderr(Stdio::piped());
         #[cfg(windows)]
         cmd.creation_flags(CREATE_NO_WINDOW);
 
         match cmd.spawn() {
-            Ok(_) => ActionResult::ok(if is_en() {
-                format!(
-                "Shared screen started at 60 FPS ({model}). Use mouse, keyboard, or drag files to that window."
-            )
-            } else {
-                format!(
-                "Pantalla compartida 60 FPS iniciada ({model}). Usa ratón, teclado o arrastra archivos a esa ventana."
-            )
-            }),
+            Ok(mut child) => {
+                let pid = child.id();
+                let stderr_pipe = child.stderr.take();
+                let child_arc = Arc::new(Mutex::new(child));
+                let stopped_by_user = Arc::new(AtomicBool::new(false));
+                self.register_scrcpy_session(
+                    pid,
+                    no_window,
+                    Arc::clone(&stopped_by_user),
+                    Arc::clone(&child_arc),
+                );
+
+                let sessions_ref = Arc::clone(&self.scrcpy_sessions);
+                let alert_ref = Arc::clone(&self.scrcpy_last_alert);
+                let error_log_ref = Arc::clone(&self.error_log);
+                let repaint_ref = Arc::clone(&self.repaint_ctx);
+                thread::spawn(move || {
+                    let mut stderr_buf = String::new();
+                    if let Some(mut pipe) = stderr_pipe {
+                        let _ = pipe.read_to_string(&mut stderr_buf);
+                    }
+                    let exit_status = child_arc.lock().ok().and_then(|mut c| c.wait().ok());
+                    if let Ok(mut list) = sessions_ref.lock() {
+                        list.retain(|s| s.pid != pid);
+                    }
+                    let user_stopped = stopped_by_user.load(Ordering::Relaxed);
+                    if !user_stopped {
+                        let failed = exit_status.map(|s| !s.success()).unwrap_or(false);
+                        if failed {
+                            let summary =
+                                extract_scrcpy_error_summary(&stderr_buf).unwrap_or_else(|| {
+                                    tr(
+                                        "scrcpy exited unexpectedly.",
+                                        "scrcpy se cerró inesperadamente.",
+                                    )
+                                    .to_string()
+                                });
+                            if let Ok(mut log) = error_log_ref.lock() {
+                                if log.len() >= 200 {
+                                    log.pop_front();
+                                }
+                                log.push_back(AppErrorEntry {
+                                    timestamp: Local::now().format("%H:%M:%S").to_string(),
+                                    source: "Scrcpy".to_string(),
+                                    message: summary.clone(),
+                                });
+                            }
+                            if let Ok(mut alert) = alert_ref.lock() {
+                                *alert = Some(if is_en() {
+                                    format!("⚠ Scrcpy 5.2 closed with error: {summary}")
+                                } else {
+                                    format!("⚠ Scrcpy 5.2 se cerró con error: {summary}")
+                                });
+                            }
+                        }
+                    }
+                    if let Ok(guard) = repaint_ref.lock() {
+                        if let Some(ctx) = guard.as_ref() {
+                            ctx.request_repaint();
+                        }
+                    }
+                });
+
+                let rec_note = if cfg.record_session {
+                    if let Some(p) = &cfg.record_path {
+                        if is_en() {
+                            format!(" · Recording to {}", p.to_string_lossy())
+                        } else {
+                            format!(" · Grabando en {}", p.to_string_lossy())
+                        }
+                    } else {
+                        String::new()
+                    }
+                } else {
+                    String::new()
+                };
+
+                let decode_note = if cfg.mode == ScrcpyMode::AudioOnly {
+                    ""
+                } else {
+                    match cfg.hwdec {
+                        ScrcpyHwDec::Disabled => tr(" (CPU decode)", " (decodificación CPU)"),
+                        ScrcpyHwDec::D3d11va => tr(" (D3D11VA GPU)", " (GPU D3D11VA)"),
+                        ScrcpyHwDec::Auto => tr(" (GPU auto)", " (GPU auto)"),
+                    }
+                };
+
+                let msg = match cfg.mode {
+                    ScrcpyMode::AudioOnly => {
+                        if is_en() {
+                            format!("Audio-only bridge started ({model}){rec_note}. Use ⏹ in Screen tab to stop.")
+                        } else {
+                            format!("Puente de solo audio iniciado ({model}){rec_note}. Pulsa ⏹ en Pantalla para detener.")
+                        }
+                    }
+                    ScrcpyMode::Camera => {
+                        if is_en() {
+                            format!("Phone camera stream started ({model}){decode_note}{rec_note}. Alt+↑/↓ zoom · Alt+T torch.")
+                        } else {
+                            format!("Cámara del móvil iniciada ({model}){decode_note}{rec_note}. Alt+↑/↓ zoom · Alt+T linterna.")
+                        }
+                    }
+                    ScrcpyMode::VirtualDisplay => {
+                        if let Some(app) = sanitize_scrcpy_start_app(&cfg.vd_start_app) {
+                            if is_en() {
+                                format!("Virtual PC window started for {app} ({model}){decode_note}{rec_note}.")
+                            } else {
+                                format!("Ventana virtual iniciada para {app} ({model}){decode_note}{rec_note}.")
+                            }
+                        } else if is_en() {
+                            format!("Flex Desktop window started ({model}){decode_note}{rec_note}.")
+                        } else {
+                            format!("Escritorio Flex iniciado ({model}){decode_note}{rec_note}.")
+                        }
+                    }
+                    ScrcpyMode::Mirror => {
+                        if is_en() {
+                            format!("Scrcpy 5.2 mirror started ({model}){decode_note}{rec_note}. Mouse, keyboard, or drag files onto it.")
+                        } else {
+                            format!("Espejo Scrcpy 5.2 iniciado ({model}){decode_note}{rec_note}. Ratón, teclado o arrastra archivos allí.")
+                        }
+                    }
+                };
+                ActionResult::ok(msg)
+            }
             Err(e) => ActionResult::err(if is_en() {
                 format!("Failed to start scrcpy: {e}")
             } else {
@@ -1525,5 +1630,540 @@ echo '=== FEATURES ==='; pm list features 2>/dev/null";
             )
         };
         (true, specs, msg)
+    }
+}
+
+pub fn sanitize_scrcpy_start_app(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let (plus_prefix, rest) = if let Some(r) = trimmed.strip_prefix('+') {
+        ("+", r)
+    } else {
+        ("", trimmed)
+    };
+    let (query_prefix, body) = if let Some(r) = rest.strip_prefix('?') {
+        ("?", r)
+    } else {
+        ("", rest)
+    };
+    if body.is_empty() {
+        return None;
+    }
+    if body
+        .chars()
+        .any(|c| c.is_control() || matches!(c, ';' | '|' | '&' | '"' | '\''))
+    {
+        return None;
+    }
+    if query_prefix.is_empty() {
+        if !body
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+        {
+            return None;
+        }
+    } else if !body
+        .chars()
+        .all(|c| c.is_alphanumeric() || matches!(c, '.' | '_' | '-' | ' '))
+    {
+        return None;
+    }
+    Some(format!("{plus_prefix}{query_prefix}{body}"))
+}
+
+pub fn extract_scrcpy_error_summary(stderr: &str) -> Option<String> {
+    let error_lines: Vec<&str> = stderr
+        .lines()
+        .map(str::trim)
+        .filter(|l| l.contains("ERROR:"))
+        .take(2)
+        .collect();
+    let joined = if !error_lines.is_empty() {
+        error_lines.join(" | ")
+    } else {
+        stderr
+            .lines()
+            .map(str::trim)
+            .rev()
+            .find(|l| !l.is_empty() && !l.starts_with("INFO:") && !l.starts_with("WARN:"))?
+            .to_string()
+    };
+    let mut out = joined;
+    if out.chars().count() > 220 {
+        out = out.chars().take(219).collect::<String>() + "…";
+    }
+    if out.is_empty() {
+        None
+    } else {
+        Some(out)
+    }
+}
+
+pub fn build_scrcpy_args(
+    serial: &str,
+    model: &str,
+    is_wireless: bool,
+    cfg: &ScrcpyLaunchConfig,
+) -> Vec<String> {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum EffectivePreset {
+        AutoUsb,
+        Ultra120,
+        High60,
+        Wifi,
+        Eco,
+    }
+
+    let eff = match cfg.preset {
+        ScrcpyPreset::Auto => {
+            if is_wireless {
+                EffectivePreset::Wifi
+            } else {
+                EffectivePreset::AutoUsb
+            }
+        }
+        ScrcpyPreset::Ultra120 => EffectivePreset::Ultra120,
+        ScrcpyPreset::High60 => EffectivePreset::High60,
+        ScrcpyPreset::Wifi => EffectivePreset::Wifi,
+        ScrcpyPreset::Eco => EffectivePreset::Eco,
+    };
+
+    let mut args = vec!["-s".to_string(), serial.to_string()];
+
+    if cfg.mode == ScrcpyMode::AudioOnly {
+        args.push("--no-video".to_string());
+        args.push("--no-control".to_string());
+        args.push("--no-window".to_string());
+        match cfg.audio_mode {
+            ScrcpyAudioMode::Off | ScrcpyAudioMode::PcOnly => {}
+            ScrcpyAudioMode::Duplicate => args.push("--audio-dup".to_string()),
+            ScrcpyAudioMode::Mic => args.push("--audio-source=mic".to_string()),
+        }
+        args.push("--audio-buffer=80".to_string());
+        if eff == EffectivePreset::Eco {
+            args.push("--audio-bit-rate=64K".to_string());
+        } else if is_wireless || eff == EffectivePreset::Wifi {
+            args.push("--audio-bit-rate=96K".to_string());
+        }
+        if cfg.record_session {
+            if let Some(path) = &cfg.record_path {
+                args.push(format!("--record={}", path.to_string_lossy()));
+            }
+        }
+        return args;
+    }
+
+    let sanitized_app = sanitize_scrcpy_start_app(&cfg.vd_start_app);
+    let title = match cfg.mode {
+        ScrcpyMode::Mirror => format!("--window-title=Scrcpy 5.2 · {model}"),
+        ScrcpyMode::VirtualDisplay => {
+            if let Some(app) = &sanitized_app {
+                format!("--window-title=Desktop · {app} ({model})")
+            } else {
+                format!("--window-title=Desktop Flex · {model}")
+            }
+        }
+        ScrcpyMode::Camera => {
+            let facing_lbl = match cfg.camera_facing {
+                ScrcpyCameraFacing::Back => "Back",
+                ScrcpyCameraFacing::Front => "Front",
+            };
+            format!("--window-title=Camera ({facing_lbl}) · {model}")
+        }
+        ScrcpyMode::AudioOnly => unreachable!(),
+    };
+    args.push(title);
+
+    match cfg.hwdec {
+        ScrcpyHwDec::Auto => args.push("--hwdec=auto".to_string()),
+        ScrcpyHwDec::D3d11va => args.push("--hwdec=d3d11va".to_string()),
+        ScrcpyHwDec::Disabled => args.push("--hwdec=disabled".to_string()),
+    }
+
+    match cfg.codec {
+        ScrcpyCodec::H264 => {}
+        ScrcpyCodec::H265 => args.push("--video-codec=h265".to_string()),
+        ScrcpyCodec::Av1 => args.push("--video-codec=av1".to_string()),
+        ScrcpyCodec::Vp9 => args.push("--video-codec=vp9".to_string()),
+    }
+
+    let (max_size_opt, bit_rate, max_fps) = match eff {
+        EffectivePreset::AutoUsb => (Some("1920"), "10M", "60"),
+        EffectivePreset::Ultra120 => (None, "16M", "120"),
+        EffectivePreset::High60 => (Some("1920"), "8M", "60"),
+        EffectivePreset::Wifi => (Some("1280"), "4M", "60"),
+        EffectivePreset::Eco => (Some("800"), "2M", "30"),
+    };
+
+    match cfg.mode {
+        ScrcpyMode::Camera => {
+            args.push("--video-source=camera".to_string());
+            let facing = match cfg.camera_facing {
+                ScrcpyCameraFacing::Back => "back",
+                ScrcpyCameraFacing::Front => "front",
+            };
+            args.push(format!("--camera-facing={facing}"));
+            args.push("--camera-ar=16:9".to_string());
+            let cam_max_size = match eff {
+                EffectivePreset::AutoUsb | EffectivePreset::Ultra120 | EffectivePreset::High60 => {
+                    "1920"
+                }
+                EffectivePreset::Wifi => "1280",
+                EffectivePreset::Eco => "800",
+            };
+            args.push(format!("--max-size={cam_max_size}"));
+            let cam_fps = if eff == EffectivePreset::Eco {
+                "30"
+            } else {
+                "60"
+            };
+            args.push(format!("--camera-fps={cam_fps}"));
+            args.push(format!("--video-bit-rate={bit_rate}"));
+            if cfg.camera_torch && cfg.camera_facing == ScrcpyCameraFacing::Back {
+                args.push("--camera-torch".to_string());
+            }
+            if cfg.camera_zoom > 1.05 {
+                args.push(format!(
+                    "--camera-zoom={:.1}",
+                    cfg.camera_zoom.clamp(1.0, 8.0)
+                ));
+            }
+        }
+        ScrcpyMode::VirtualDisplay => {
+            let flex_active = cfg.vd_flex && !cfg.view_only;
+            if flex_active {
+                args.push("--new-display".to_string());
+                args.push("--flex-display".to_string());
+            } else {
+                args.push("--new-display=1280x720/160".to_string());
+            }
+            args.push("--vd-name=PhoneTaskManager".to_string());
+            args.push("--display-ime-policy=local".to_string());
+            if cfg.vd_desktop_mode {
+                args.push("--vd-desktop-mode".to_string());
+            }
+            if cfg.vd_keep_content_on_close {
+                args.push("--no-vd-destroy-content".to_string());
+            }
+            args.push(format!("--video-bit-rate={bit_rate}"));
+            args.push(format!("--max-fps={max_fps}"));
+        }
+        ScrcpyMode::Mirror => {
+            if let Some(sz) = max_size_opt {
+                args.push(format!("--max-size={sz}"));
+            }
+            args.push(format!("--video-bit-rate={bit_rate}"));
+            args.push(format!("--max-fps={max_fps}"));
+        }
+        ScrcpyMode::AudioOnly => unreachable!(),
+    }
+
+    if cfg.mode == ScrcpyMode::Camera {
+        if cfg.audio_mode == ScrcpyAudioMode::Off {
+            args.push("--no-audio".to_string());
+        } else {
+            args.push("--audio-source=mic".to_string());
+        }
+    } else {
+        match cfg.audio_mode {
+            ScrcpyAudioMode::Off => args.push("--no-audio".to_string()),
+            ScrcpyAudioMode::PcOnly => {}
+            ScrcpyAudioMode::Duplicate => args.push("--audio-dup".to_string()),
+            ScrcpyAudioMode::Mic => args.push("--audio-source=mic".to_string()),
+        }
+    }
+
+    if cfg.audio_mode != ScrcpyAudioMode::Off {
+        if eff == EffectivePreset::Eco {
+            args.push("--audio-bit-rate=64K".to_string());
+        } else if eff == EffectivePreset::Wifi {
+            args.push("--audio-bit-rate=96K".to_string());
+            args.push("--audio-buffer=60".to_string());
+        }
+    }
+
+    if cfg.mode == ScrcpyMode::Mirror || cfg.mode == ScrcpyMode::VirtualDisplay {
+        let control_enabled =
+            !cfg.view_only || (cfg.mode == ScrcpyMode::VirtualDisplay && cfg.vd_flex);
+        if !control_enabled {
+            args.push("--no-control".to_string());
+        } else {
+            let need_keep_active =
+                cfg.keep_active || cfg.turn_screen_off || cfg.mode == ScrcpyMode::VirtualDisplay;
+            if cfg.turn_screen_off {
+                args.push("--turn-screen-off".to_string());
+            }
+            if need_keep_active {
+                args.push("--keep-active".to_string());
+            }
+            if cfg.mode == ScrcpyMode::VirtualDisplay {
+                if let Some(app) = sanitized_app {
+                    args.push(format!("--start-app={app}"));
+                }
+            }
+            if cfg.uhid_keyboard {
+                args.push("--keyboard=uhid".to_string());
+            }
+            if cfg.uhid_gamepad {
+                args.push("--gamepad=uhid".to_string());
+            }
+            if eff == EffectivePreset::Wifi || eff == EffectivePreset::Eco {
+                args.push("--no-mouse-hover".to_string());
+            }
+        }
+    }
+
+    if cfg.always_on_top {
+        args.push("--always-on-top".to_string());
+    }
+    if let Some(hex) = &cfg.background_hex {
+        let h = hex.trim();
+        if !h.is_empty() {
+            args.push(format!("--background-color={h}"));
+        }
+    }
+    if cfg.record_session {
+        if let Some(path) = &cfg.record_path {
+            args.push(format!("--record={}", path.to_string_lossy()));
+        }
+    }
+
+    args
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn has(args: &[String], flag: &str) -> bool {
+        args.iter().any(|a| a == flag)
+    }
+
+    fn has_prefix(args: &[String], prefix: &str) -> bool {
+        args.iter().any(|a| a.starts_with(prefix))
+    }
+
+    #[test]
+    fn test_build_scrcpy_args_auto_usb_vs_wifi() {
+        let mut cfg = ScrcpyLaunchConfig::default();
+        cfg.audio_mode = ScrcpyAudioMode::PcOnly;
+
+        let usb = build_scrcpy_args("ABC123", "Pixel 9", false, &cfg);
+        assert!(has(&usb, "-s"));
+        assert!(has(&usb, "ABC123"));
+        assert!(has(&usb, "--hwdec=auto"));
+        assert!(has(&usb, "--max-size=1920"));
+        assert!(has(&usb, "--video-bit-rate=10M"));
+        assert!(has(&usb, "--max-fps=60"));
+        assert!(!has(&usb, "--no-mouse-hover"));
+        assert!(!has(&usb, "--audio-buffer=60"));
+        assert!(!has(&usb, "--no-audio"));
+
+        let wifi = build_scrcpy_args("192.168.1.50:5555", "Pixel 9", true, &cfg);
+        assert!(has(&wifi, "--max-size=1280"));
+        assert!(has(&wifi, "--video-bit-rate=4M"));
+        assert!(has(&wifi, "--max-fps=60"));
+        assert!(has(&wifi, "--no-mouse-hover"));
+        assert!(has(&wifi, "--audio-bit-rate=96K"));
+        assert!(has(&wifi, "--audio-buffer=60"));
+    }
+
+    #[test]
+    fn test_build_scrcpy_args_ultra120_h265_uhid() {
+        let cfg = ScrcpyLaunchConfig {
+            preset: ScrcpyPreset::Ultra120,
+            codec: ScrcpyCodec::H265,
+            hwdec: ScrcpyHwDec::D3d11va,
+            uhid_keyboard: true,
+            uhid_gamepad: true,
+            audio_mode: ScrcpyAudioMode::Duplicate,
+            ..Default::default()
+        };
+        let args = build_scrcpy_args("SER1", "S25", false, &cfg);
+        assert!(!has_prefix(&args, "--max-size="));
+        assert!(has(&args, "--video-bit-rate=16M"));
+        assert!(has(&args, "--max-fps=120"));
+        assert!(has(&args, "--video-codec=h265"));
+        assert!(has(&args, "--hwdec=d3d11va"));
+        assert!(has(&args, "--keyboard=uhid"));
+        assert!(has(&args, "--gamepad=uhid"));
+        assert!(has(&args, "--audio-dup"));
+    }
+
+    #[test]
+    fn test_build_scrcpy_args_virtual_display_flex_v52() {
+        let cfg = ScrcpyLaunchConfig {
+            mode: ScrcpyMode::VirtualDisplay,
+            vd_flex: true,
+            vd_desktop_mode: true,
+            vd_keep_content_on_close: true,
+            vd_start_app: "org.mozilla.firefox".to_string(),
+            view_only: false,
+            background_hex: Some("#090C12".to_string()),
+            ..Default::default()
+        };
+        let args = build_scrcpy_args("SER1", "Pixel", false, &cfg);
+        assert!(has(&args, "--new-display"));
+        assert!(has(&args, "--flex-display"));
+        assert!(!has_prefix(&args, "--max-size="));
+        assert!(has(&args, "--vd-name=PhoneTaskManager"));
+        assert!(has(&args, "--display-ime-policy=local"));
+        assert!(has(&args, "--vd-desktop-mode"));
+        assert!(has(&args, "--no-vd-destroy-content"));
+        assert!(has(&args, "--start-app=org.mozilla.firefox"));
+        assert!(has(&args, "--keep-active"));
+        assert!(!has(&args, "--no-control"));
+        assert!(has(&args, "--background-color=#090C12"));
+    }
+
+    #[test]
+    fn test_build_scrcpy_args_view_only_omits_control_flags() {
+        let cfg = ScrcpyLaunchConfig {
+            mode: ScrcpyMode::Mirror,
+            preset: ScrcpyPreset::Wifi,
+            view_only: true,
+            turn_screen_off: true,
+            keep_active: true,
+            uhid_keyboard: true,
+            uhid_gamepad: true,
+            ..Default::default()
+        };
+        let args = build_scrcpy_args("SER1", "Pixel", true, &cfg);
+        assert!(has(&args, "--no-control"));
+        assert!(!has(&args, "--turn-screen-off"));
+        assert!(!has(&args, "--keep-active"));
+        assert!(!has(&args, "--keyboard=uhid"));
+        assert!(!has(&args, "--gamepad=uhid"));
+        assert!(!has(&args, "--no-mouse-hover"));
+    }
+
+    #[test]
+    fn test_build_scrcpy_args_camera_safety() {
+        let cfg = ScrcpyLaunchConfig {
+            mode: ScrcpyMode::Camera,
+            camera_facing: ScrcpyCameraFacing::Back,
+            camera_torch: true,
+            camera_zoom: 2.0,
+            audio_mode: ScrcpyAudioMode::Duplicate,
+            turn_screen_off: true,
+            keep_active: true,
+            preset: ScrcpyPreset::Wifi,
+            ..Default::default()
+        };
+        let args = build_scrcpy_args("SER1", "Pixel", true, &cfg);
+        assert!(has(&args, "--video-source=camera"));
+        assert!(has(&args, "--camera-facing=back"));
+        assert!(has(&args, "--camera-torch"));
+        assert!(has(&args, "--camera-zoom=2.0"));
+        assert!(has(&args, "--audio-source=mic"));
+        assert!(!has(&args, "--audio-dup"));
+        assert!(!has(&args, "--turn-screen-off"));
+        assert!(!has(&args, "--keep-active"));
+        assert!(!has(&args, "--no-mouse-hover"));
+        assert!(!has_prefix(&args, "--vd-"));
+    }
+
+    #[test]
+    fn test_build_scrcpy_args_audio_only_with_recording() {
+        let cfg = ScrcpyLaunchConfig {
+            mode: ScrcpyMode::AudioOnly,
+            audio_mode: ScrcpyAudioMode::Off,
+            codec: ScrcpyCodec::Av1,
+            hwdec: ScrcpyHwDec::D3d11va,
+            record_session: true,
+            record_path: Some(PathBuf::from("audio_20261226.opus")),
+            always_on_top: true,
+            keep_active: true,
+            ..Default::default()
+        };
+        let args = build_scrcpy_args("192.168.1.20:5555", "Pixel", true, &cfg);
+        assert!(has(&args, "--no-video"));
+        assert!(has(&args, "--no-control"));
+        assert!(has(&args, "--no-window"));
+        assert!(has(&args, "--audio-buffer=80"));
+        assert!(has(&args, "--audio-bit-rate=96K"));
+        assert!(has(&args, "--record=audio_20261226.opus"));
+        assert!(!has(&args, "--no-audio"));
+        assert!(!has_prefix(&args, "--hwdec="));
+        assert!(!has_prefix(&args, "--video-codec="));
+        assert!(!has(&args, "--always-on-top"));
+        assert!(!has(&args, "--keep-active"));
+    }
+
+    #[test]
+    fn test_extract_scrcpy_error_summary_and_sanitize_start_app() {
+        let stderr = "INFO: scrcpy 5.2\nERROR: Could not find any ADB device\nERROR: Server connection failed\n";
+        assert_eq!(
+            extract_scrcpy_error_summary(stderr).as_deref(),
+            Some("ERROR: Could not find any ADB device | ERROR: Server connection failed")
+        );
+        assert_eq!(extract_scrcpy_error_summary("INFO: ok\nWARN: minor"), None);
+
+        assert_eq!(
+            sanitize_scrcpy_start_app("  com.android.settings  ").as_deref(),
+            Some("com.android.settings")
+        );
+        assert_eq!(
+            sanitize_scrcpy_start_app("+?Firefox").as_deref(),
+            Some("+?Firefox")
+        );
+        assert_eq!(sanitize_scrcpy_start_app("com.bad;rm -rf /"), None);
+        assert_eq!(sanitize_scrcpy_start_app("   "), None);
+    }
+
+    #[test]
+    fn test_scrcpy_config_prefs_roundtrip() {
+        let cfg = ScrcpyLaunchConfig {
+            mode: ScrcpyMode::VirtualDisplay,
+            preset: ScrcpyPreset::Ultra120,
+            codec: ScrcpyCodec::Av1,
+            hwdec: ScrcpyHwDec::D3d11va,
+            audio_mode: ScrcpyAudioMode::Duplicate,
+            turn_screen_off: true,
+            keep_active: true,
+            always_on_top: true,
+            view_only: false,
+            uhid_keyboard: true,
+            uhid_gamepad: true,
+            record_session: true,
+            vd_flex: false,
+            vd_desktop_mode: true,
+            vd_keep_content_on_close: false,
+            vd_start_app: "org.videolan.vlc".to_string(),
+            camera_facing: ScrcpyCameraFacing::Front,
+            camera_torch: true,
+            camera_zoom: 2.5,
+            background_hex: Some("#112233".to_string()),
+            record_path: Some(PathBuf::from("test.mp4")),
+        };
+        let raw = cfg.serialize_prefs();
+        assert!(!raw.contains("background_hex"));
+        assert!(!raw.contains("record_path"));
+        let loaded = ScrcpyLaunchConfig::deserialize_prefs(&raw);
+        assert_eq!(loaded.mode, cfg.mode);
+        assert_eq!(loaded.preset, cfg.preset);
+        assert_eq!(loaded.codec, cfg.codec);
+        assert_eq!(loaded.hwdec, cfg.hwdec);
+        assert_eq!(loaded.audio_mode, cfg.audio_mode);
+        assert_eq!(loaded.turn_screen_off, cfg.turn_screen_off);
+        assert_eq!(loaded.keep_active, cfg.keep_active);
+        assert_eq!(loaded.always_on_top, cfg.always_on_top);
+        assert_eq!(loaded.uhid_keyboard, cfg.uhid_keyboard);
+        assert_eq!(loaded.uhid_gamepad, cfg.uhid_gamepad);
+        assert_eq!(loaded.record_session, cfg.record_session);
+        assert_eq!(loaded.vd_flex, cfg.vd_flex);
+        assert_eq!(loaded.vd_desktop_mode, cfg.vd_desktop_mode);
+        assert_eq!(
+            loaded.vd_keep_content_on_close,
+            cfg.vd_keep_content_on_close
+        );
+        assert_eq!(loaded.vd_start_app, cfg.vd_start_app);
+        assert_eq!(loaded.camera_facing, cfg.camera_facing);
+        assert_eq!(loaded.camera_torch, cfg.camera_torch);
+        assert!((loaded.camera_zoom - cfg.camera_zoom).abs() < 0.01);
+        assert!(loaded.background_hex.is_none());
+        assert!(loaded.record_path.is_none());
     }
 }

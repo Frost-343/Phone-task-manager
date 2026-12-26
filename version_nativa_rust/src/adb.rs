@@ -15,7 +15,8 @@ use regex::Regex;
 use crate::models::{
     ActionResult, AppErrorEntry, CoreLiveStat, DeviceEntry, DeviceSpecs, FolderUsageItem,
     HistorySample, HistorySummary, PhoneStats, ProcessItem, RefreshInterval, RemoteFileItem,
-    StandbyAppItem,
+    ScrcpyAudioMode, ScrcpyCameraFacing, ScrcpyCodec, ScrcpyHwDec, ScrcpyLaunchConfig, ScrcpyMode,
+    ScrcpyPreset, StandbyAppItem,
 };
 use crate::runtime_tools;
 
@@ -182,6 +183,13 @@ struct EngineInner {
     connected_since: Option<(String, Instant)>,
 }
 
+struct TrackedScrcpySession {
+    pid: u32,
+    no_window: bool,
+    stopped_by_user: Arc<AtomicBool>,
+    child: Arc<Mutex<std::process::Child>>,
+}
+
 pub struct AdbEngine {
     adb_path: PathBuf,
     scrcpy_path: Option<PathBuf>,
@@ -192,6 +200,8 @@ pub struct AdbEngine {
     processes_active: AtomicBool,
     repaint_ctx: Arc<Mutex<Option<egui::Context>>>,
     error_log: Arc<Mutex<VecDeque<AppErrorEntry>>>,
+    scrcpy_sessions: Arc<Mutex<Vec<TrackedScrcpySession>>>,
+    scrcpy_last_alert: Arc<Mutex<Option<String>>>,
 }
 
 impl AdbEngine {
@@ -219,6 +229,8 @@ impl AdbEngine {
             processes_active: AtomicBool::new(true),
             repaint_ctx: Arc::new(Mutex::new(None)),
             error_log: Arc::new(Mutex::new(VecDeque::with_capacity(200))),
+            scrcpy_sessions: Arc::new(Mutex::new(Vec::new())),
+            scrcpy_last_alert: Arc::new(Mutex::new(None)),
         })
     }
 
@@ -307,6 +319,62 @@ impl AdbEngine {
     #[allow(dead_code)]
     pub fn has_scrcpy(&self) -> bool {
         self.scrcpy_path.as_ref().is_some_and(|p| p.is_file())
+    }
+
+    fn register_scrcpy_session(
+        &self,
+        pid: u32,
+        no_window: bool,
+        stopped_by_user: Arc<AtomicBool>,
+        child: Arc<Mutex<std::process::Child>>,
+    ) {
+        if let Ok(mut list) = self.scrcpy_sessions.lock() {
+            list.push(TrackedScrcpySession {
+                pid,
+                no_window,
+                stopped_by_user,
+                child,
+            });
+        }
+    }
+
+    pub fn active_scrcpy_count(&self) -> usize {
+        self.scrcpy_sessions.lock().map(|l| l.len()).unwrap_or(0)
+    }
+
+    pub fn take_scrcpy_alert(&self) -> Option<String> {
+        self.scrcpy_last_alert
+            .lock()
+            .ok()
+            .and_then(|mut a| a.take())
+    }
+
+    pub fn stop_all_scrcpy_sessions(&self) -> ActionResult {
+        let sessions = if let Ok(mut list) = self.scrcpy_sessions.lock() {
+            std::mem::take(&mut *list)
+        } else {
+            Vec::new()
+        };
+        let count = sessions.len();
+        for sess in sessions {
+            sess.stopped_by_user.store(true, Ordering::Relaxed);
+            if let Ok(mut c) = sess.child.lock() {
+                let _ = c.kill();
+            }
+        }
+        self.request_repaint();
+        if count == 0 {
+            ActionResult::ok(tr(
+                "No active Scrcpy sessions to stop.",
+                "No hay sesiones activas de Scrcpy para detener.",
+            ))
+        } else if is_en() {
+            ActionResult::ok(format!("Stopped {count} active Scrcpy session(s)."))
+        } else {
+            ActionResult::ok(format!(
+                "Se detuvieron {count} sesión(es) activa(s) de Scrcpy."
+            ))
+        }
     }
 
     pub fn get_serial(&self) -> Option<String> {
@@ -1581,6 +1649,21 @@ done"
             Some(avail_kb)
         } else {
             None
+        }
+    }
+}
+
+impl Drop for AdbEngine {
+    fn drop(&mut self) {
+        if let Ok(mut list) = self.scrcpy_sessions.lock() {
+            for sess in list.drain(..) {
+                if sess.no_window {
+                    sess.stopped_by_user.store(true, Ordering::Relaxed);
+                    if let Ok(mut c) = sess.child.lock() {
+                        let _ = c.kill();
+                    }
+                }
+            }
         }
     }
 }

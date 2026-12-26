@@ -91,7 +91,7 @@ Si solo quieres **enviar o recibir archivos, fotos, videos, APKs, enlaces** y ve
 4. **Dispositivo**
    - Ficha técnica completa: nombre comercial, capa OEM, SoC, GPU OpenGL, resolución/DPI/HDR, capacidad real retenida de batería en mAh, ciclos, parche de seguridad, SELinux y exportación de reporte.
 5. **Herramientas**
-   - **Pantalla:** Ventana scrcpy a 60 FPS con control de ratón/teclado, vista previa interactiva y capturas locales en `Pictures\MonitorTelefono`.
+   - **Pantalla:** Ventana **scrcpy 5.2** acelerada por GPU (hasta 120 FPS, H.264/H.265/AV1/VP9) con control de ratón/teclado/UHID, Escritorio Flex virtual, modos Cámara y Solo Audio, grabación MP4/OPUS segura ante rotación (`Videos\MonitorTelefono`), vista previa interactiva y capturas locales en `Pictures\MonitorTelefono`.
    - **Archivos + Drag & Drop:** Explorador de `/sdcard` para subir, descargar y crear carpetas, o arrastrar archivos desde Windows directamente sobre la ventana.
    - **Aplicaciones + Instalación inteligente APK:** Inventario de apps usuario y sistema, backup del `.APK`, abrir, congelar/habilitar y desinstalar con doble confirmación.
      - *Activada*: arrastrar un `.APK` lo instala con auto-permisos (`-r -d -g`).

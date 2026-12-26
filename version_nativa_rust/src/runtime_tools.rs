@@ -5,6 +5,11 @@ use std::path::{Path, PathBuf};
 static EMBEDDED_RUNTIME_TOOLS: &[u8] =
     include_bytes!("../../version_nativa_csharp/runtime_tools.zip");
 
+pub const BUNDLED_SCRCPY_VERSION: &str = "5.2";
+const RUNTIME_CACHE_DIR: &str = "runtime_v3";
+const RUNTIME_STAMP_FILE: &str = "runtime_stamp.txt";
+const BUNDLED_RUNTIME_STAMP: &str = "scrcpy-5.2-adb-37.0.4";
+
 pub fn ensure_tools() -> (PathBuf, Option<PathBuf>) {
     // 1. Si existen junto al ejecutable o en el workspace, usarlos directamente
     let local_adb = find_local_tool(&["adb/adb.exe", "adb.exe"]);
@@ -13,15 +18,22 @@ pub fn ensure_tools() -> (PathBuf, Option<PathBuf>) {
         return (adb.clone(), Some(scrcpy.clone()));
     }
 
-    // 2. Extraer runtime_tools.zip embebido en %LOCALAPPDATA%\MonitorTelefonoRust\runtime_v2
+    // 2. Extraer runtime_tools.zip embebido en %LOCALAPPDATA%\MonitorTelefonoRust\runtime_v3
     let cache_root = local_app_data_dir()
         .join("MonitorTelefonoRust")
-        .join("runtime_v2");
+        .join(RUNTIME_CACHE_DIR);
     let cached_adb = cache_root.join("adb").join("adb.exe");
     let cached_scrcpy = cache_root.join("scrcpy").join("scrcpy.exe");
+    let cached_server = cache_root.join("scrcpy").join("scrcpy-server");
+    let stamp_path = cache_root.join(RUNTIME_STAMP_FILE);
+    let stamp_ok = fs::read_to_string(&stamp_path)
+        .map(|s| s.trim() == BUNDLED_RUNTIME_STAMP)
+        .unwrap_or(false);
 
-    if !cached_adb.is_file() || !cached_scrcpy.is_file() {
-        let _ = extract_embedded_zip(&cache_root);
+    if !cached_adb.is_file() || !cached_scrcpy.is_file() || !cached_server.is_file() || !stamp_ok {
+        if extract_embedded_zip(&cache_root).is_ok() {
+            let _ = fs::write(&stamp_path, BUNDLED_RUNTIME_STAMP);
+        }
     }
 
     let adb = if let Some(a) = local_adb {
@@ -113,4 +125,53 @@ fn find_system_adb() -> Option<PathBuf> {
         PathBuf::from(r"C:\adb\adb.exe"),
     ];
     candidates.into_iter().find(|p| p.is_file())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
+
+    #[test]
+    fn test_embedded_runtime_tools_zip_integrity() {
+        let reader = Cursor::new(EMBEDDED_RUNTIME_TOOLS);
+        let mut archive = zip::ZipArchive::new(reader).expect("runtime_tools.zip should open");
+        let mut names = std::collections::HashSet::new();
+        for i in 0..archive.len() {
+            let entry = archive.by_index(i).expect("zip entry readable");
+            assert!(
+                entry.enclosed_name().is_some(),
+                "unsafe zip entry path: {}",
+                entry.name()
+            );
+            names.insert(entry.name().replace('\\', "/"));
+        }
+        for required in [
+            "adb/adb.exe",
+            "adb/AdbWinApi.dll",
+            "adb/AdbWinUsbApi.dll",
+            "scrcpy/scrcpy.exe",
+            "scrcpy/scrcpy-server",
+            "scrcpy/SDL3.dll",
+        ] {
+            assert!(
+                names.contains(required),
+                "missing required runtime entry: {required}"
+            );
+        }
+
+        let mut scrcpy_exe = Vec::new();
+        archive
+            .by_name("scrcpy/scrcpy.exe")
+            .expect("scrcpy/scrcpy.exe readable")
+            .read_to_end(&mut scrcpy_exe)
+            .expect("read scrcpy.exe");
+        let marker = format!("scrcpy {BUNDLED_SCRCPY_VERSION}");
+        assert!(
+            scrcpy_exe
+                .windows(marker.len())
+                .any(|w| w == marker.as_bytes()),
+            "scrcpy.exe should contain marker '{marker}'"
+        );
+    }
 }

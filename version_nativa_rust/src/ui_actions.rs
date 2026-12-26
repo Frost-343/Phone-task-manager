@@ -205,15 +205,34 @@ impl MonitorApp {
         );
     }
 
-    /// Lanza la ventana de espejo Scrcpy con las opciones activas del usuario.
+    /// Lanza la ventana de espejo Scrcpy 5.2 con las opciones activas del usuario.
     pub(super) fn action_launch_scrcpy(&mut self) {
-        let res = self.engine.launch_scrcpy(
-            &self.scrcpy_preset,
-            self.scrcpy_turn_off,
-            self.scrcpy_on_top,
-            self.scrcpy_view_only,
-            self.scrcpy_mute,
-        );
+        let mut cfg = self.scrcpy_cfg.clone();
+        cfg.background_hex = Some(Self::theme_background_hex(self.theme).to_string());
+        if cfg.record_session {
+            let ext = if cfg.mode == ScrcpyMode::AudioOnly {
+                "opus"
+            } else {
+                "mp4"
+            };
+            let prefix = match cfg.mode {
+                ScrcpyMode::AudioOnly => "audio",
+                ScrcpyMode::Camera => "camera",
+                ScrcpyMode::VirtualDisplay => "desktop",
+                ScrcpyMode::Mirror => "screen",
+            };
+            let fname = format!(
+                "{prefix}_{}.{ext}",
+                chrono::Local::now().format("%Y%m%d_%H%M%S")
+            );
+            cfg.record_path = Some(dirs_recordings().join(fname));
+        } else {
+            cfg.record_path = None;
+        }
+        if self.preview_live {
+            self.preview_live = false;
+        }
+        let res = self.engine.launch_scrcpy(&cfg);
         if !res.ok {
             self.engine.record_error("Scrcpy", &res.message);
         }
@@ -222,7 +241,56 @@ impl MonitorApp {
         } else {
             pal().win_red
         };
-        self.show_toast(res.message, col, 4500);
+        self.show_toast(res.message, col, 5000);
+    }
+
+    /// Abre una aplicación Android en una ventana PC redimensionable (Scrcpy 5.2 Flex Display).
+    pub(super) fn action_launch_scrcpy_app_window(&mut self, package: &str, friendly_name: &str) {
+        let mut cfg = self.scrcpy_cfg.clone();
+        cfg.mode = ScrcpyMode::VirtualDisplay;
+        cfg.vd_flex = true;
+        cfg.view_only = false;
+        cfg.vd_start_app = package.to_string();
+        cfg.background_hex = Some(Self::theme_background_hex(self.theme).to_string());
+        if cfg.record_session {
+            let safe_pkg = package.replace(['.', '/', '\\', ' '], "_");
+            let fname = format!(
+                "app_{safe_pkg}_{}.mp4",
+                chrono::Local::now().format("%Y%m%d_%H%M%S")
+            );
+            cfg.record_path = Some(dirs_recordings().join(fname));
+        } else {
+            cfg.record_path = None;
+        }
+        if self.preview_live {
+            self.preview_live = false;
+        }
+        let res = self.engine.launch_scrcpy(&cfg);
+        if !res.ok {
+            self.engine.record_error("Scrcpy", &res.message);
+            self.show_toast(res.message, pal().win_red, 5000);
+        } else {
+            let msg = if is_en() {
+                format!("🖥 Opening {friendly_name} in a resizable PC window...")
+            } else {
+                format!("🖥 Abriendo {friendly_name} en ventana redimensionable en PC...")
+            };
+            self.show_toast(msg, pal().win_teal, 5000);
+        }
+    }
+
+    /// Detiene todas las sesiones activas de Scrcpy lanzadas por la aplicación.
+    pub(super) fn action_stop_scrcpy(&mut self) {
+        let res = self.engine.stop_all_scrcpy_sessions();
+        self.show_toast(res.message, pal().win_amber, 4000);
+    }
+
+    fn theme_background_hex(theme: AppTheme) -> &'static str {
+        match theme {
+            AppTheme::StudioDark => "#090C12",
+            AppTheme::StudioAurora => "#060D12",
+            AppTheme::StudioLight => "#F3F5FA",
+        }
     }
 
     /// Limpia el buffer de Logcat en el dispositivo y limpia el visor local.

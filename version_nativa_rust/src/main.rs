@@ -15,7 +15,7 @@ use eframe::egui;
 
 fn main() -> eframe::Result {
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("Phone Task Manager · Beta 0.7.0")
+        .with_title("Phone Task Manager · Beta 0.7.1")
         .with_decorations(false)
         .with_inner_size([1200.0, 800.0])
         .with_min_inner_size([980.0, 660.0]);

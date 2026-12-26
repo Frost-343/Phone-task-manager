@@ -18,7 +18,7 @@ Conéctate por **USB**, **Wi-Fi ADB** o **Wi-Fi directo sin Opciones de Desarrol
   <a href="https://github.com/Frost-343/Phone-task-manager/releases"><img src="https://img.shields.io/github/v/release/Frost-343/Phone-task-manager?include_prereleases&style=flat-square&label=Release&color=2563EB" alt="Último Release" /></a>
   <img src="https://img.shields.io/badge/Windows-Escritorio_Rust-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/Desktop-Beta_0.7.0-2563EB?style=flat-square&logo=rust&logoColor=white" alt="Desktop Beta 0.7.0" />
+  <img src="https://img.shields.io/badge/Desktop-Beta_0.7.1-2563EB?style=flat-square&logo=rust&logoColor=white" alt="Desktop Beta 0.7.1" />
   <img src="https://img.shields.io/badge/Companion-Beta_0.6.0-10B981?style=flat-square" alt="Companion Beta 0.6.0" />
   <img src="https://img.shields.io/badge/Idiomas-ES%20%7C%20EN-475569?style=flat-square" alt="Idiomas ES | EN" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-Apache_2.0-F59E0B?style=flat-square" alt="Licencia Apache 2.0" /></a>
@@ -79,7 +79,7 @@ No necesitas instalar **ADB** ni **scrcpy** por separado: la aplicación incluye
 | **📊 Rendimiento en vivo** | Panel Bento con Salud/100, gráficas de **CPU** (total, kernel y por núcleo en MHz), **GPU/FPS VSYNC**, **RAM / Swap / ZRAM**, **batería** (Watts, °C, % y mAh), **almacenamiento** y **red** con exportación a CSV. |
 | **⚙️ Procesos** | Lista en vivo con % CPU, % RAM y PID, nombres amigables multi-marca (Xiaomi, Honor, Samsung, Tecno, Infinix, etc.) y cierre individual o por lotes protegiendo servicios críticos. |
 | **📱 Ficha del dispositivo** | Nombre comercial real, capa OEM, SoC/procesador, GPU OpenGL, resolución/DPI/HDR, capacidad real estimada de batería, ciclos, parche de seguridad, SELinux y exportación de reporte. |
-| **🖥️ Pantalla (scrcpy)** | Espejo fluido a **60 FPS** con control de ratón/teclado, vista previa interactiva y capturas guardadas localmente en `Pictures\MonitorTelefono`. |
+| **🖥️ Pantalla (scrcpy 5.2)** | Espejo **acelerado por GPU** (hasta **120 FPS**, H.264/H.265/AV1/VP9), **Escritorio Flex virtual** (Modo Escritorio v5.2 y ventanas de apps en PC), **Cámara** del móvil (linterna/zoom), **Solo Audio** / PC+Móvil, teclado/mando UHID, grabación MP4/OPUS segura ante rotación, vista previa interactiva y capturas en `Pictures\MonitorTelefono`. |
 | **⇄ Archivos y Transferencia Wi-Fi** | Explorador de `/sdcard` y envío rápido de fotos, videos, documentos y enlaces por **drag & drop** desde Windows, incluso sin cables ni Opciones de Desarrollador. |
 | **📦 Aplicaciones y APK** | Inventario de apps de usuario y sistema, respaldo de `.APK` a la PC, abrir, congelar/habilitar, desinstalar con doble confirmación e **instalación inteligente de APK** (`-r -d -g`). |
 | **🩺 Logcat / Crashes** | Detección de fallos críticos (`FATAL EXCEPTION` / `ANR`), auto-refresco, filtro por nivel/texto, copia rápida y exportación a `.log`. |
@@ -118,7 +118,7 @@ Elige el método que mejor se adapte a lo que necesitas hacer:
 ```text
 Phone-task-manager/
 ├── .github/                  # Workflow CI, plantillas de issues y PR
-├── version_nativa_rust/      # App de escritorio nativa (Rust + egui/eframe · Beta 0.7.0)
+├── version_nativa_rust/      # App de escritorio nativa (Rust + egui/eframe · Beta 0.7.1)
 │   ├── src/                  # UI, motor ADB, parsers, transferencia LAN, i18n y guía
 │   └── compilar_rust.bat     # Script de compilación para Windows
 ├── android-companion/        # App compañera Android (Java + Rust JNI · Beta 0.6.0)

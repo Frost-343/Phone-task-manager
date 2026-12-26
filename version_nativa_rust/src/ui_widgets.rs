@@ -1615,6 +1615,32 @@ pub(super) fn dirs_captures() -> PathBuf {
     PathBuf::from(r"C:\MonitorTelefono\Capturas")
 }
 
+pub(super) fn dirs_recordings() -> PathBuf {
+    if let Ok(home) = std::env::var("USERPROFILE") {
+        let hp = PathBuf::from(&home);
+        for sub in ["Videos", tr("Videos", "Vídeos")] {
+            let p = hp.join(sub);
+            if p.is_dir() && !is_onedrive_path(&p) {
+                return p.join("MonitorTelefono");
+            }
+        }
+        let default_vids = hp.join("Videos");
+        if !default_vids.exists() && !is_onedrive_path(&default_vids) {
+            return default_vids.join("MonitorTelefono");
+        }
+        if !is_onedrive_path(&hp) {
+            return hp.join("Grabaciones_MonitorTelefono");
+        }
+    }
+    if let Some(local_app) = std::env::var_os("LOCALAPPDATA") {
+        let lp = PathBuf::from(local_app);
+        if !is_onedrive_path(&lp) {
+            return lp.join("MonitorTelefonoRust").join("Grabaciones");
+        }
+    }
+    PathBuf::from(r"C:\MonitorTelefono\Grabaciones")
+}
+
 pub(super) fn open_in_explorer(target: &str) -> std::io::Result<()> {
     let clean = target.trim().replace('/', "\\");
     let mut cmd = std::process::Command::new("explorer.exe");

@@ -1,6 +1,6 @@
 [package]
 name = "monitor_telefono_rust"
-version = "0.7.0-beta"
+version = "0.7.1-beta"
 edition = "2021"
 description = "Monitor, administrador y transferencia Wi-Fi/ADB para teléfonos Android en Windows (Rust + egui)"
 

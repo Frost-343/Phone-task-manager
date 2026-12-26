@@ -269,7 +269,7 @@ impl MonitorApp {
                 .rounding(Rounding::same(99.0))
                 .inner_margin(Margin::symmetric(9.0, 3.0))
                 .show(ui, |ui| {
-                    ui.label(RichText::new("Beta 0.7").size(10.8).strong().color(Color32::WHITE));
+                    ui.label(RichText::new("Beta 0.7.1").size(10.8).strong().color(Color32::WHITE));
                 });
 
             let top_total_w = ui.available_width();
@@ -543,7 +543,7 @@ impl MonitorApp {
 
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.label(
-                    RichText::new("Phone Task Manager · Beta 0.7.0 · Frost_343")
+                    RichText::new("Phone Task Manager · Beta 0.7.1 · Frost_343")
                         .size(10.8)
                         .strong()
                         .color(pal().muted),

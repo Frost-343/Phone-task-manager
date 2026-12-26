@@ -13,12 +13,13 @@ public static class RuntimeTools
         string cacheRoot = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "MonitorTelefonoTurbo",
-            "runtime_v2");
+            "runtime_v3");
 
         string cachedAdb = Path.Combine(cacheRoot, "adb", "adb.exe");
         string cachedScrcpy = Path.Combine(cacheRoot, "scrcpy", "scrcpy.exe");
+        string cachedServer = Path.Combine(cacheRoot, "scrcpy", "scrcpy-server");
 
-        if (!File.Exists(cachedAdb) || !File.Exists(cachedScrcpy))
+        if (!File.Exists(cachedAdb) || !File.Exists(cachedScrcpy) || !File.Exists(cachedServer))
         {
             try
             {

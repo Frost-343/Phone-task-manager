@@ -11,6 +11,17 @@ Historial completo de versiones, mejoras, rediseños y correcciones aplicadas du
 
 ## App de Escritorio — Windows (`version_nativa_rust`)
 
+### [0.7.1-beta] — Actualización a Scrcpy v5.2, eficiencia GPU y nuevos modos
+- **Runtime embebido actualizado a `scrcpy v5.2` + `adb 37.0.4`** (`version_nativa_csharp/runtime_tools.zip`, `src/runtime_tools.rs`, `version_nativa_csharp/RuntimeTools.cs`):
+  - Descarga oficial `scrcpy-win64-v5.2.zip` verificada por SHA-256, caché elevada a `runtime_v3` con sello `runtime_stamp.txt` y prueba unitaria de integridad del archivo embebido.
+- **Eficiencia y decodificación por GPU** (`src/models.rs`, `src/adb_actions.rs`, `src/adb.rs`, `version_nativa_csharp/AdbEngine.cs`):
+  - Activación de `--hwdec=auto` (con selectores `D3D11VA` / `CPU`), `--keep-active` (USB y Wi-Fi sin modificar ajustes globales de Android), perfil `Auto` adaptativo (USB `1920px`/10M/60 FPS vs Wi-Fi `1280px`/4M/60 FPS + `--no-mouse-hover` + audio `96K`/`60ms`), `Ultra120` (120 FPS / 16M), `Eco` (30 FPS / 2M / audio `64K`), `--background-color` acorde al tema y auto-pausa de la vista previa `screencap` al lanzar scrcpy.
+  - Preferencias tipadas y persistentes (`scrcpy_config_v1.txt`), seguimiento de sesiones con resumen de errores de `stderr`, botón para detener sesiones activas y limpieza en `Drop` para procesos `AudioOnly`.
+- **Nuevas funciones de scrcpy v4.x–v5.2 en la interfaz Studio** (`src/ui_modern_tools.rs`, `src/ui_actions.rs`, `src/ui_widgets.rs`, `src/guide_data.rs`):
+  - **Escritorio Flex virtual** (`--new-display`, `--flex-display`, `--vd-name=PhoneTaskManager`, `--vd-desktop-mode` opcional de v5.2, `--no-vd-destroy-content`, `--display-ime-policy=local`, `--start-app`) y botón rápido (`🖥`) en la pestaña **Apps** para abrir cualquier app en ventana redimensionable en PC.
+  - **Modo Cámara** (trasera/frontal, linterna y zoom), **Solo Audio** y **`--audio-dup`** v5.0 (PC+Móvil), selector de códec (`H.264`/`H.265`/`AV1`/`VP9`), **teclado y mando UHID**, y grabación **MP4/OPUS** segura ante rotación en `Videos\MonitorTelefono`.
+  - Guía interactiva y READMEs actualizados en EN/ES; **0 warnings** en `cargo check --tests` y **24/24 pruebas unitarias** aprobadas.
+
 ### [0.7.0-beta] — Parches de internacionalización, documentación y publicación
 - **Internacionalización completa bilingüe (`English / Español`)** (`src/i18n.rs`, `src/app.rs`, `src/ui_modern.rs`, `src/ui_modern_tools.rs`, `src/ui_transfer.rs`, `src/ui_features.rs`, `src/ui_actions.rs`, `src/ui_widgets.rs`):
   - Soporte completo para inglés (por defecto) y español en todas las secciones de escritorio, herramientas, hub de transferencia Wi-Fi y ventanas modales.

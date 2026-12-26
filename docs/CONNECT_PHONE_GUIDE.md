@@ -91,7 +91,7 @@ If you only want to **send or receive files, photos, videos, APKs, and links**, 
 4. **Device**
    - Complete spec sheet: commercial model name, OEM skin, SoC, OpenGL GPU, resolution/DPI/HDR, estimated retained battery capacity in mAh, cycles, security patch, SELinux status, and report export.
 5. **Tools**
-   - **Screen:** 60 FPS scrcpy window with mouse/keyboard control, interactive preview, and local screenshots in `Pictures\MonitorTelefono`.
+   - **Screen:** **scrcpy 5.2** GPU-accelerated window (up to 120 FPS, H.264/H.265/AV1/VP9) with mouse/keyboard/UHID control, Flex Virtual Desktop, Camera & Audio-Only modes, rotation-safe MP4/OPUS recording (`Videos\MonitorTelefono`), interactive preview, and local screenshots in `Pictures\MonitorTelefono`.
    - **Files + Drag & Drop:** `/sdcard` explorer to upload, download, and create folders, or drag files directly from Windows onto the window.
    - **Apps + Smart APK install:** Inventory of user and system apps, `.APK` backup, open, freeze/enable, and uninstall with double confirmation.
      - *Enabled*: dragging an `.APK` installs it with auto-permissions (`-r -d -g`).
