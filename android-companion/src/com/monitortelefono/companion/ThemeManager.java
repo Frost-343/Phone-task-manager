@@ -13,8 +13,8 @@ import android.view.Window;
 import android.view.WindowInsetsController;
 
 /**
- * Centralized 4-theme visual system for Monitor Companion Beta 0.5.0.
- * Handles system bar colors, light/dark status bar icons, and tactile ripple buttons.
+ * Centralized 4-theme Studio visual system matching the PC Phone Task Manager Studio UI.
+ * Palettes mirror PAL_STUDIO_DARK, PAL_STUDIO_AURORA, PAL_STUDIO_LIGHT + mobile OLED Carbon.
  */
 public final class ThemeManager {
 
@@ -31,9 +31,13 @@ public final class ThemeManager {
         public final int cardBg;
         public final int heroBg;
         public final int border;
+        public final int borderHi;
         public final int heroBorder;
         public final int inputBg;
         public final int divider;
+        public final int chartBg;
+        public final int chartGrid;
+        public final int selectedTileBg;
         public final int textPrimary;
         public final int textMuted;
         public final int accentBlue;
@@ -48,7 +52,8 @@ public final class ThemeManager {
         Palette(
                 int mode, boolean isLight,
                 String bg, String headerBg, String cardBg, String heroBg,
-                String border, String heroBorder, String inputBg, String divider,
+                String border, String borderHi, String heroBorder, String inputBg, String divider,
+                String chartBg, String chartGrid, String selectedTileBg,
                 String textPrimary, String textMuted,
                 String accentBlue, String accentGreen, String accentPurple,
                 String accentAmber, String accentRed, String accentTeal,
@@ -61,9 +66,13 @@ public final class ThemeManager {
             this.cardBg = Color.parseColor(cardBg);
             this.heroBg = Color.parseColor(heroBg);
             this.border = Color.parseColor(border);
+            this.borderHi = Color.parseColor(borderHi);
             this.heroBorder = Color.parseColor(heroBorder);
             this.inputBg = Color.parseColor(inputBg);
             this.divider = Color.parseColor(divider);
+            this.chartBg = Color.parseColor(chartBg);
+            this.chartGrid = Color.parseColor(chartGrid);
+            this.selectedTileBg = Color.parseColor(selectedTileBg);
             this.textPrimary = Color.parseColor(textPrimary);
             this.textMuted = Color.parseColor(textMuted);
             this.accentBlue = Color.parseColor(accentBlue);
@@ -77,44 +86,52 @@ public final class ThemeManager {
         }
     }
 
+    // 1. Studio Dark (exact PC PAL_STUDIO_DARK)
     private static final Palette STUDIO = new Palette(
             THEME_STUDIO, false,
-            "#0B1120", "#0F172A", "#151F33", "#172542",
-            "#24324D", "#38BDF8", "#0D1526", "#1E293B",
-            "#F8FAFC", "#94A3B8",
-            "#38BDF8", "#10B981", "#8B5CF6",
-            "#F59E0B", "#EF4444", "#0D9488",
-            "#1E293B", "#E2E8F0"
+            "#090C12", "#0F131D", "#141A26", "#111927",
+            "#222B3E", "#33425E", "#22C55E", "#0D111A", "#1B2435",
+            "#0A0E16", "#1B2435", "#1D273F",
+            "#F3F6FC", "#8D9BB5",
+            "#5B7CFA", "#22C55E", "#A855F7",
+            "#F59E0B", "#F43F5E", "#0EA5E9",
+            "#1B2333", "#E8EEF9"
     );
 
+    // 2. OLED Carbon (AMOLED pure black + Studio accents)
     private static final Palette OLED = new Palette(
             THEME_OLED, false,
-            "#000000", "#09090B", "#121216", "#16161D",
-            "#27272A", "#38BDF8", "#0A0A0D", "#1F1F24",
-            "#FAFAFA", "#A1A1AA",
-            "#38BDF8", "#10B981", "#A78BFA",
-            "#FBBF24", "#F87171", "#0D9488",
-            "#1F1F26", "#F4F4F5"
+            "#000000", "#08090C", "#0F1117", "#11151E",
+            "#222633", "#343B4F", "#22C55E", "#080A0F", "#1A1E29",
+            "#05070B", "#181C26", "#172033",
+            "#FAFAFA", "#9CA3AF",
+            "#5B7CFA", "#22C55E", "#A855F7",
+            "#F59E0B", "#FB7185", "#0EA5E9",
+            "#181B24", "#F4F4F5"
     );
 
+    // 3. Studio Light (exact PC PAL_STUDIO_LIGHT)
     private static final Palette LIGHT = new Palette(
             THEME_LIGHT, true,
-            "#F1F5F9", "#FFFFFF", "#FFFFFF", "#F8FAFF",
-            "#CBD5E1", "#0284C7", "#F1F5F9", "#E2E8F0",
-            "#0F172A", "#475569",
-            "#0284C7", "#059669", "#7C3AED",
-            "#D97706", "#DC2626", "#0F766E",
-            "#E2E8F0", "#0F172A"
+            "#F3F5FA", "#FAFBFE", "#FFFFFF", "#F8FAFF",
+            "#D8E0EE", "#B4C2D8", "#059669", "#EEF2F9", "#E2E8F0",
+            "#F8FAFD", "#E2E8F0", "#E0E7FF",
+            "#0F172A", "#52627A",
+            "#4F46E5", "#059669", "#7C3AED",
+            "#D97706", "#E11D48", "#0284C7",
+            "#E8EDF7", "#1E293B"
     );
 
+    // 4. Studio Aurora (exact PC PAL_STUDIO_AURORA)
     private static final Palette AURORA = new Palette(
             THEME_AURORA, false,
-            "#070A18", "#0E122B", "#131938", "#192148",
-            "#293466", "#00D4A0", "#0B1026", "#1F2854",
-            "#F1F5FF", "#94A3D4",
-            "#38BDF8", "#00D4A0", "#A855F7",
-            "#FBBF24", "#FB7185", "#0D9488",
-            "#1E2652", "#E6ECFF"
+            "#060D12", "#0B151C", "#101E27", "#0E2028",
+            "#1D3442", "#2A4D60", "#34D399", "#091218", "#162934",
+            "#071015", "#162934", "#132F38",
+            "#ECFEFF", "#84A9B8",
+            "#14B8A6", "#34D399", "#8B5CF6",
+            "#FBBF24", "#FB7185", "#0284C7",
+            "#162733", "#ECFEFF"
     );
 
     private ThemeManager() {}
@@ -185,6 +202,18 @@ public final class ThemeManager {
         }
     }
 
+    public static int withAlpha(int color, int alpha) {
+        return Color.argb(Math.max(0, Math.min(255, alpha)), Color.red(color), Color.green(color), Color.blue(color));
+    }
+
+    public static int blendColor(int base, int tint, float ratio) {
+        float inv = 1.0f - ratio;
+        int r = Math.round(Color.red(base) * inv + Color.red(tint) * ratio);
+        int g = Math.round(Color.green(base) * inv + Color.green(tint) * ratio);
+        int b = Math.round(Color.blue(base) * inv + Color.blue(tint) * ratio);
+        return Color.rgb(r, g, b);
+    }
+
     public static GradientDrawable makeRounded(Context ctx, int fillColor, int strokeColor, int radiusDp) {
         float density = ctx.getResources().getDisplayMetrics().density;
         GradientDrawable gd = new GradientDrawable();
@@ -195,6 +224,29 @@ public final class ThemeManager {
         return gd;
     }
 
+    /**
+     * PC Studio Bento card: card surface with subtle accent-tinted 1dp border.
+     */
+    public static GradientDrawable makeBentoCard(Context ctx, Palette p, int accentColor, int radiusDp) {
+        int stroke = p.isLight
+                ? blendColor(p.border, accentColor, 0.45f)
+                : blendColor(p.border, accentColor, 0.58f);
+        return makeRounded(ctx, p.cardBg, stroke, radiusDp);
+    }
+
+    /**
+     * Studio pill badge: translucent accent background + matching accent stroke.
+     */
+    public static GradientDrawable makeAccentPill(Context ctx, Palette p, int accentColor, int radiusDp) {
+        int fill = p.isLight
+                ? blendColor(Color.WHITE, accentColor, 0.14f)
+                : blendColor(p.cardBg, accentColor, 0.20f);
+        int stroke = p.isLight
+                ? blendColor(Color.WHITE, accentColor, 0.40f)
+                : blendColor(p.cardBg, accentColor, 0.55f);
+        return makeRounded(ctx, fill, stroke, radiusDp);
+    }
+
     public static GradientDrawable makeRoundedFill(Context ctx, int fillColor, int radiusDp) {
         float density = ctx.getResources().getDisplayMetrics().density;
         GradientDrawable gd = new GradientDrawable();
@@ -202,6 +254,16 @@ public final class ThemeManager {
         gd.setCornerRadius(radiusDp * density);
         gd.setColor(fillColor);
         return gd;
+    }
+
+    public static Drawable makeGradientRippleButton(Context ctx, int startColor, int endColor, int radiusDp) {
+        float density = ctx.getResources().getDisplayMetrics().density;
+        GradientDrawable gd = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{startColor, endColor}
+        );
+        gd.setCornerRadius(radiusDp * density);
+        return new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), gd, null);
     }
 
     public static Drawable makeRippleButton(Context ctx, int fillColor, int strokeColor, int radiusDp, boolean lightRipple) {

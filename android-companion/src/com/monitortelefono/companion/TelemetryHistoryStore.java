@@ -130,7 +130,9 @@ public final class TelemetryHistoryStore {
                     0.0f,
                     0.0f,
                     "--",
-                    "--"
+                    "--",
+                    new float[0],
+                    new float[0]
             );
         }
 
@@ -179,7 +181,9 @@ public final class TelemetryHistoryStore {
                 peakChargeWatts,
                 pctPerHour,
                 buildSparkline(recentTemps, sparkCount),
-                buildSparkline(recentWatts, sparkCount)
+                buildSparkline(recentWatts, sparkCount),
+                recentTemps,
+                recentWatts
         );
     }
 
@@ -257,6 +261,8 @@ public final class TelemetryHistoryStore {
         public final float chargePctPerHour;
         public final String tempSparkline;
         public final String wattsSparkline;
+        public final float[] recentTemps;
+        public final float[] recentWatts;
 
         public Snapshot(
                 int totalSamples,
@@ -270,7 +276,9 @@ public final class TelemetryHistoryStore {
                 float peakChargeWatts,
                 float chargePctPerHour,
                 String tempSparkline,
-                String wattsSparkline
+                String wattsSparkline,
+                float[] recentTemps,
+                float[] recentWatts
         ) {
             this.totalSamples = totalSamples;
             this.durationSecs = durationSecs;
@@ -284,6 +292,8 @@ public final class TelemetryHistoryStore {
             this.chargePctPerHour = chargePctPerHour;
             this.tempSparkline = tempSparkline;
             this.wattsSparkline = wattsSparkline;
+            this.recentTemps = recentTemps != null ? recentTemps : new float[0];
+            this.recentWatts = recentWatts != null ? recentWatts : new float[0];
         }
 
         public String formatDuration() {

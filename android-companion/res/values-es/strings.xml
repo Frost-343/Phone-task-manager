@@ -5,15 +5,15 @@
     <string name="share_to_pc" formatted="false">Enviar a PC (Phone Task Manager)</string>
 
     <!-- Header -->
-    <string name="header_title" formatted="false">Phone Task Manager Companion</string>
+    <string name="header_title" formatted="false">Phone Task Manager</string>
     <string name="header_loading_device" formatted="false">Cargando equipo...</string>
-    <string name="header_version_badge" formatted="false">BETA 0.5.0</string>
+    <string name="header_version_badge" formatted="false">Beta 0.6</string>
 
     <!-- Bottom Navigation -->
-    <string name="tab_home" formatted="false">🏠\nInicio</string>
+    <string name="tab_home" formatted="false">📊\nRendimiento</string>
     <string name="tab_transfer" formatted="false">⇄\nTransferir</string>
     <string name="tab_device" formatted="false">📱\nEquipo</string>
-    <string name="tab_tools" formatted="false">⚙\nAjustes</string>
+    <string name="tab_tools" formatted="false">⚙\nSuite</string>
 
     <!-- Home Tab: PC Link Hero -->
     <string name="sec_pc_connection" formatted="false">CONEXIÓN CON PC</string>
@@ -101,7 +101,7 @@
     <string name="btn_dev_settings" formatted="false">⚙ Opciones de desarrollador (Opcional / USB)</string>
     <string name="btn_quick_guide" formatted="false">❓ Cómo conectar (Guía rápida)</string>
     <string name="tip_widget" formatted="false">💡 Consejo: Agrega el widget Phone Task Manager Companion en tu pantalla de inicio para ver batería e IP al instante.</string>
-    <string name="footer_version" formatted="false">Phone Task Manager Companion · Beta 0.5.0 · Rust JNI · por Frost_343</string>
+    <string name="footer_version" formatted="false">Phone Task Manager Companion · Beta 0.6.0 · Studio UI · Rust JNI · por Frost_343</string>
 
     <!-- Widget -->
     <string name="widget_waiting" formatted="false">● En espera</string>

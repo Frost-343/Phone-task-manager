@@ -109,6 +109,14 @@ public class MainActivity extends Activity {
     private LinearLayout cardActions;
     private LinearLayout boxIp;
     private LinearLayout boxLastClip;
+    private LinearLayout boxTransferWeb;
+    private LinearLayout kpiHwSoc;
+    private LinearLayout kpiHwDisplay;
+    private LinearLayout kpiHwMemory;
+    private LinearLayout kpiHwBattery;
+    private LinearLayout hwCpuCoresGrid;
+    private LinearLayout hwSpecsTableContainer;
+    private LinearLayout hwSensorsChipContainer;
 
     private TextView tvAppTitle;
     private TextView tvDeviceInfo;
@@ -131,9 +139,20 @@ public class MainActivity extends Activity {
 
     private TextView tvHwSocName;
     private TextView tvHwCpuMeta;
+    private TextView tvHwCpuAvgPill;
     private TextView tvHwCpuCoresLive;
     private TextView tvHwDisplaySystem;
     private TextView tvHwSensors;
+    private TextView tvHwSensorCountBadge;
+    private TextView tvTransferCountBadge;
+    private TextView tvKpiSocVal;
+    private TextView tvKpiSocSub;
+    private TextView tvKpiDisplayVal;
+    private TextView tvKpiDisplaySub;
+    private TextView tvKpiMemoryVal;
+    private TextView tvKpiMemorySub;
+    private TextView tvKpiBatteryVal;
+    private TextView tvKpiBatterySub;
 
     private TextView tvNetSpeedLive;
     private TextView tvWifiDetails;
@@ -151,6 +170,11 @@ public class MainActivity extends Activity {
     private ProgressBar pbTemp;
     private ProgressBar pbRam;
     private ProgressBar pbStorage;
+    private HealthScoreRingView healthScoreRing;
+    private BentoAreaChartView chartRam;
+    private BentoAreaChartView chartTemp;
+    private BentoAreaChartView chartWatts;
+    private BentoAreaChartView chartNetwork;
 
     private Button btnHeaderGuide;
     private Button btnLangToggle;
@@ -328,7 +352,7 @@ public class MainActivity extends Activity {
                 Build.VERSION.RELEASE,
                 Build.VERSION.SDK_INT
         ));
-        tvRustBadge.setText("BETA 0.5.0");
+        tvRustBadge.setText("BETA 0.6.0");
 
         setupListeners();
         createNotificationChannels();
@@ -401,6 +425,14 @@ public class MainActivity extends Activity {
         cardActions = findViewById(R.id.cardActions);
         boxIp = findViewById(R.id.boxIp);
         boxLastClip = findViewById(R.id.boxLastClip);
+        boxTransferWeb = findViewById(R.id.boxTransferWeb);
+        kpiHwSoc = findViewById(R.id.kpiHwSoc);
+        kpiHwDisplay = findViewById(R.id.kpiHwDisplay);
+        kpiHwMemory = findViewById(R.id.kpiHwMemory);
+        kpiHwBattery = findViewById(R.id.kpiHwBattery);
+        hwCpuCoresGrid = findViewById(R.id.hwCpuCoresGrid);
+        hwSpecsTableContainer = findViewById(R.id.hwSpecsTableContainer);
+        hwSensorsChipContainer = findViewById(R.id.hwSensorsChipContainer);
 
         tvAppTitle = findViewById(R.id.tvAppTitle);
         tvDeviceInfo = findViewById(R.id.tvDeviceInfo);
@@ -423,9 +455,20 @@ public class MainActivity extends Activity {
 
         tvHwSocName = findViewById(R.id.tvHwSocName);
         tvHwCpuMeta = findViewById(R.id.tvHwCpuMeta);
+        tvHwCpuAvgPill = findViewById(R.id.tvHwCpuAvgPill);
         tvHwCpuCoresLive = findViewById(R.id.tvHwCpuCoresLive);
         tvHwDisplaySystem = findViewById(R.id.tvHwDisplaySystem);
         tvHwSensors = findViewById(R.id.tvHwSensors);
+        tvHwSensorCountBadge = findViewById(R.id.tvHwSensorCountBadge);
+        tvTransferCountBadge = findViewById(R.id.tvTransferCountBadge);
+        tvKpiSocVal = findViewById(R.id.tvKpiSocVal);
+        tvKpiSocSub = findViewById(R.id.tvKpiSocSub);
+        tvKpiDisplayVal = findViewById(R.id.tvKpiDisplayVal);
+        tvKpiDisplaySub = findViewById(R.id.tvKpiDisplaySub);
+        tvKpiMemoryVal = findViewById(R.id.tvKpiMemoryVal);
+        tvKpiMemorySub = findViewById(R.id.tvKpiMemorySub);
+        tvKpiBatteryVal = findViewById(R.id.tvKpiBatteryVal);
+        tvKpiBatterySub = findViewById(R.id.tvKpiBatterySub);
 
         tvNetSpeedLive = findViewById(R.id.tvNetSpeedLive);
         tvWifiDetails = findViewById(R.id.tvWifiDetails);
@@ -443,6 +486,15 @@ public class MainActivity extends Activity {
         pbTemp = findViewById(R.id.pbTemp);
         pbRam = findViewById(R.id.pbRam);
         pbStorage = findViewById(R.id.pbStorage);
+        healthScoreRing = findViewById(R.id.healthScoreRing);
+        chartRam = findViewById(R.id.chartRam);
+        chartTemp = findViewById(R.id.chartTemp);
+        chartWatts = findViewById(R.id.chartWatts);
+        chartNetwork = findViewById(R.id.chartNetwork);
+        if (chartRam != null) chartRam.setRange(0f, 100f, false);
+        if (chartTemp != null) chartTemp.setRange(20f, 50f, true);
+        if (chartWatts != null) chartWatts.setRange(0f, 35f, true);
+        if (chartNetwork != null) chartNetwork.setRange(0f, 100f, true);
 
         btnHeaderGuide = findViewById(R.id.btnHeaderGuide);
         btnLangToggle = findViewById(R.id.btnLangToggle);
@@ -689,16 +741,69 @@ public class MainActivity extends Activity {
         if (bottomNavDivider != null) bottomNavDivider.setBackgroundColor(p.divider);
         if (bottomNavContainer != null) bottomNavContainer.setBackgroundColor(p.headerBg);
 
-        cardHero.setBackground(ThemeManager.makeRounded(this, p.heroBg, p.heroBorder, 18));
-        cardTransferRadar.setBackground(ThemeManager.makeRounded(this, p.heroBg, p.accentGreen, 18));
-        for (LinearLayout card : new LinearLayout[]{
-                tileBattery, tileTemp, tileRam, tileStorage, cardCare, cardHistory,
-                cardTransferActions, cardTransferActive, cardTransferHistory,
-                cardHwCpu, cardHwDisplay, cardHwSensors, cardClipboardPc, cardNetwork, cardActions
-        }) {
-            if (card != null) {
-                card.setBackground(ThemeManager.makeRounded(this, p.cardBg, p.border, 16));
-            }
+        cardHero.setBackground(ThemeManager.makeBentoCard(this, p, p.accentGreen, 16));
+        cardTransferRadar.setBackground(ThemeManager.makeBentoCard(this, p, p.accentGreen, 16));
+        if (tileRam != null) tileRam.setBackground(ThemeManager.makeBentoCard(this, p, p.accentPurple, 14));
+        if (tileBattery != null) tileBattery.setBackground(ThemeManager.makeBentoCard(this, p, p.accentGreen, 14));
+        if (tileTemp != null) tileTemp.setBackground(ThemeManager.makeBentoCard(this, p, p.accentAmber, 14));
+        if (tileStorage != null) tileStorage.setBackground(ThemeManager.makeBentoCard(this, p, p.accentTeal, 14));
+        if (cardHistory != null) cardHistory.setBackground(ThemeManager.makeBentoCard(this, p, p.accentRed, 14));
+        if (cardCare != null) cardCare.setBackground(ThemeManager.makeBentoCard(this, p, p.accentBlue, 14));
+        if (cardTransferActions != null) cardTransferActions.setBackground(ThemeManager.makeBentoCard(this, p, p.accentBlue, 14));
+        if (cardTransferActive != null) cardTransferActive.setBackground(ThemeManager.makeBentoCard(this, p, p.accentTeal, 14));
+        if (cardTransferHistory != null) cardTransferHistory.setBackground(ThemeManager.makeBentoCard(this, p, p.accentTeal, 14));
+        if (boxTransferWeb != null) boxTransferWeb.setBackground(ThemeManager.makeRounded(this, p.inputBg, p.border, 10));
+        if (tvTransferPinBadge != null) {
+            tvTransferPinBadge.setBackground(ThemeManager.makeAccentPill(this, p, p.accentTeal, 999));
+            tvTransferPinBadge.setTextColor(p.accentTeal);
+        }
+        if (tvTransferCountBadge != null) {
+            tvTransferCountBadge.setBackground(ThemeManager.makeAccentPill(this, p, p.accentTeal, 999));
+            tvTransferCountBadge.setTextColor(p.accentTeal);
+        }
+        if (tvTransferActiveSpeed != null) {
+            tvTransferActiveSpeed.setBackground(ThemeManager.makeAccentPill(this, p, p.accentTeal, 999));
+            tvTransferActiveSpeed.setTextColor(p.accentTeal);
+        }
+        if (kpiHwSoc != null) kpiHwSoc.setBackground(ThemeManager.makeBentoCard(this, p, p.accentBlue, 13));
+        if (kpiHwDisplay != null) kpiHwDisplay.setBackground(ThemeManager.makeBentoCard(this, p, p.accentTeal, 13));
+        if (kpiHwMemory != null) kpiHwMemory.setBackground(ThemeManager.makeBentoCard(this, p, p.accentPurple, 13));
+        if (kpiHwBattery != null) kpiHwBattery.setBackground(ThemeManager.makeBentoCard(this, p, p.accentGreen, 13));
+        if (tvKpiSocVal != null) tvKpiSocVal.setTextColor(p.textPrimary);
+        if (tvKpiDisplayVal != null) tvKpiDisplayVal.setTextColor(p.textPrimary);
+        if (tvKpiMemoryVal != null) tvKpiMemoryVal.setTextColor(p.textPrimary);
+        if (tvKpiBatteryVal != null) tvKpiBatteryVal.setTextColor(p.textPrimary);
+        if (tvKpiSocSub != null) tvKpiSocSub.setTextColor(p.accentBlue);
+        if (tvKpiDisplaySub != null) tvKpiDisplaySub.setTextColor(p.accentTeal);
+        if (tvKpiMemorySub != null) tvKpiMemorySub.setTextColor(p.accentPurple);
+        if (tvKpiBatterySub != null) tvKpiBatterySub.setTextColor(p.accentGreen);
+        if (tvHwCpuAvgPill != null) {
+            tvHwCpuAvgPill.setBackground(ThemeManager.makeAccentPill(this, p, p.accentBlue, 999));
+            tvHwCpuAvgPill.setTextColor(p.accentBlue);
+        }
+        if (tvHwSensorCountBadge != null) {
+            tvHwSensorCountBadge.setBackground(ThemeManager.makeAccentPill(this, p, p.accentTeal, 999));
+            tvHwSensorCountBadge.setTextColor(p.accentTeal);
+        }
+        if (cardHwCpu != null) cardHwCpu.setBackground(ThemeManager.makeBentoCard(this, p, p.accentBlue, 14));
+        if (cardHwDisplay != null) cardHwDisplay.setBackground(ThemeManager.makeBentoCard(this, p, p.accentPurple, 14));
+        if (cardHwSensors != null) cardHwSensors.setBackground(ThemeManager.makeBentoCard(this, p, p.accentTeal, 14));
+        if (cardNetwork != null) cardNetwork.setBackground(ThemeManager.makeBentoCard(this, p, p.accentAmber, 14));
+        if (cardClipboardPc != null) cardClipboardPc.setBackground(ThemeManager.makeBentoCard(this, p, p.accentBlue, 14));
+        if (cardActions != null) cardActions.setBackground(ThemeManager.makeBentoCard(this, p, p.accentPurple, 14));
+
+        if (chartRam != null) chartRam.setColors(p.accentPurple, p.chartBg, p.chartGrid);
+        if (chartTemp != null) chartTemp.setColors(p.accentRed, p.chartBg, p.chartGrid);
+        if (chartWatts != null) chartWatts.setColors(p.accentTeal, p.chartBg, p.chartGrid);
+        if (chartNetwork != null) chartNetwork.setColors(p.accentAmber, p.chartBg, p.chartGrid);
+
+        if (tvRam != null) {
+            tvRam.setBackground(ThemeManager.makeAccentPill(this, p, p.accentPurple, 999));
+            tvRam.setTextColor(p.accentPurple);
+        }
+        if (tvStorage != null) {
+            tvStorage.setBackground(ThemeManager.makeAccentPill(this, p, p.accentTeal, 999));
+            tvStorage.setTextColor(p.accentTeal);
         }
         boxIp.setBackground(ThemeManager.makeRounded(this, p.inputBg, p.border, 12));
         boxLastClip.setBackground(ThemeManager.makeRounded(this, p.inputBg, p.border, 12));
@@ -715,11 +820,17 @@ public class MainActivity extends Activity {
         btnThemeToggle.setTextColor(p.neutralBtnFg);
 
         for (Button catBtn : new Button[]{
-                btnTransferScan, btnTransferManualIp, btnTransferCopyWeb, btnTransferClearHistory,
-                btnCatPhotos, btnCatVideos, btnCatAudio, btnCatApks, btnCatDocs, btnCatAllFiles
+                btnTransferScan, btnTransferManualIp, btnTransferCopyWeb, btnTransferClearHistory
         }) {
             catBtn.setBackground(ThemeManager.makeRippleButton(this, p.neutralBtnBg, p.border, 10, !p.isLight));
             catBtn.setTextColor(p.neutralBtnFg);
+        }
+        Button[] quickCats = new Button[]{btnCatPhotos, btnCatVideos, btnCatAudio, btnCatApks, btnCatDocs, btnCatAllFiles};
+        int[] quickAccents = new int[]{p.accentTeal, p.accentPurple, p.accentGreen, p.accentAmber, p.accentBlue, p.borderHi};
+        for (int i = 0; i < quickCats.length; i++) {
+            int stroke = ThemeManager.blendColor(p.border, quickAccents[i], p.isLight ? 0.45f : 0.55f);
+            quickCats[i].setBackground(ThemeManager.makeRippleButton(this, p.inputBg, stroke, 10, !p.isLight));
+            quickCats[i].setTextColor(p.textPrimary);
         }
         tvTransferActiveTitle.setTextColor(p.textPrimary);
         tvTransferWebUrl.setTextColor(p.textMuted);
@@ -759,11 +870,13 @@ public class MainActivity extends Activity {
         }
 
         tvHwCpuCoresLive.setTextColor(p.accentGreen);
-        tvNetSpeedLive.setTextColor(p.accentGreen);
+        tvNetSpeedLive.setTextColor(p.accentAmber);
         tvHistorySparklines.setTextColor(p.accentGreen);
         tvBatteryPct.setTextColor(p.accentGreen);
-        tvRamPct.setTextColor(p.accentBlue);
-        tvStoragePct.setTextColor(p.accentBlue);
+        tvRamPct.setTextColor(p.accentPurple);
+        tvStoragePct.setTextColor(p.accentTeal);
+        if (tvRam != null) tvRam.setTextColor(p.accentPurple);
+        if (tvStorage != null) tvStorage.setTextColor(p.accentTeal);
 
         etPingHost.setBackground(ThemeManager.makeRounded(this, p.inputBg, p.border, 10));
         etPingHost.setTextColor(p.textPrimary);
@@ -774,16 +887,16 @@ public class MainActivity extends Activity {
 
         btnNotifPermission.setBackground(ThemeManager.makeRippleButton(this, p.neutralBtnBg, p.accentAmber, 10, !p.isLight));
 
-        btnQuickFreeRam.setBackground(ThemeManager.makeRippleButton(this, p.accentBlue, p.accentBlue, 8, true));
+        btnQuickFreeRam.setBackground(ThemeManager.makeGradientRippleButton(this, p.accentPurple, p.accentBlue, 9));
         btnQuickFreeRam.setTextColor(Color.WHITE);
 
-        btnCopySpecs.setBackground(ThemeManager.makeRippleButton(this, p.accentPurple, p.accentPurple, 10, true));
+        btnCopySpecs.setBackground(ThemeManager.makeGradientRippleButton(this, p.accentBlue, p.accentTeal, 10));
         btnCopySpecs.setTextColor(Color.WHITE);
 
-        btnRunPing.setBackground(ThemeManager.makeRippleButton(this, p.accentTeal, p.accentTeal, 10, true));
+        btnRunPing.setBackground(ThemeManager.makeRippleButton(this, p.accentAmber, p.accentAmber, 10, true));
         btnRunPing.setTextColor(Color.WHITE);
 
-        btnFullFreeRam.setBackground(ThemeManager.makeRippleButton(this, p.accentBlue, p.accentBlue, 11, true));
+        btnFullFreeRam.setBackground(ThemeManager.makeGradientRippleButton(this, p.accentPurple, p.accentBlue, 11));
         btnFullFreeRam.setTextColor(Color.WHITE);
 
         btnOpenDevSettings.setBackground(ThemeManager.makeRippleButton(this, p.accentPurple, p.accentPurple, 11, true));
@@ -799,6 +912,8 @@ public class MainActivity extends Activity {
 
         styleTabButtons();
         styleLimitButtons();
+        populateStaticSensorsInfo();
+        refreshTransferUi();
     }
 
     private void styleTabButtons() {
@@ -806,15 +921,15 @@ public class MainActivity extends Activity {
         Button[] tabs = new Button[]{btnTabPanel, btnTabTransfer, btnTabHardware, btnTabTools};
         for (int i = 0; i < tabs.length; i++) {
             boolean sel = (activeTab == i);
-            int selColor = (i == 1) ? p.accentGreen : p.accentBlue;
+            int accent = (i == 1) ? p.accentGreen : p.accentBlue;
             tabs[i].setBackground(ThemeManager.makeRippleButton(
                     this,
-                    sel ? selColor : p.neutralBtnBg,
-                    sel ? selColor : p.border,
-                    12,
+                    sel ? p.selectedTileBg : Color.TRANSPARENT,
+                    sel ? accent : Color.TRANSPARENT,
+                    11,
                     sel || !p.isLight
             ));
-            tabs[i].setTextColor(sel ? Color.WHITE : p.neutralBtnFg);
+            tabs[i].setTextColor(sel ? accent : p.textMuted);
         }
     }
 
@@ -1176,16 +1291,22 @@ public class MainActivity extends Activity {
         // 2. RAM
         long totalMb = 0L;
         long availMb = 0L;
+        int ramUsedPct = 0;
         ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
         if (am != null) {
             ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
             am.getMemoryInfo(mi);
             totalMb = mi.totalMem / (1024L * 1024L);
             availMb = mi.availMem / (1024L * 1024L);
-            int usedPct = totalMb > 0 ? (int) (((totalMb - availMb) * 100L) / totalMb) : 0;
-            tvRam.setText(String.format(Locale.getDefault(), I18n.tr("%.1f GB free", "%.1f GB libre"), availMb / 1024.0));
-            tvRamPct.setText(String.format(Locale.getDefault(), "%d%%", usedPct));
-            pbRam.setProgress(usedPct);
+            ramUsedPct = totalMb > 0 ? (int) (((totalMb - availMb) * 100L) / totalMb) : 0;
+            double usedGb = Math.max(0L, totalMb - availMb) / 1024.0;
+            double totalRamGb = totalMb / 1024.0;
+            tvRam.setText(String.format(Locale.getDefault(), "%.1f / %.1f GB", usedGb, totalRamGb));
+            tvRamPct.setText(String.format(Locale.getDefault(), "%d%%", ramUsedPct));
+            pbRam.setProgress(ramUsedPct);
+            if (chartRam != null) {
+                chartRam.pushSample(ramUsedPct);
+            }
         }
 
         // 3. Storage
@@ -1195,9 +1316,33 @@ public class MainActivity extends Activity {
         double totalGb = totalBytes / (1024.0 * 1024.0 * 1024.0);
         double availGb = availBytes / (1024.0 * 1024.0 * 1024.0);
         int stoUsedPct = totalBytes > 0 ? (int) (((totalBytes - availBytes) * 100L) / totalBytes) : 0;
-        tvStorage.setText(String.format(Locale.getDefault(), I18n.tr("%.1f GB free", "%.1f GB libre"), availGb));
+        tvStorage.setText(String.format(Locale.getDefault(), I18n.tr("Free: %.1f GB", "Libre: %.1f GB"), availGb));
         tvStoragePct.setText(String.format(Locale.getDefault(), "%d%%", stoUsedPct));
         pbStorage.setProgress(stoUsedPct);
+
+        // 3b. Studio Health Score Ring (mirrors PC sidebar score badge)
+        if (healthScoreRing != null) {
+            int score = 100;
+            if (tempC >= 43.0f) score -= 24;
+            else if (tempC >= 39.0f) score -= 12;
+            else if (tempC >= 36.0f) score -= 4;
+            if (ramUsedPct >= 90) score -= 22;
+            else if (ramUsedPct >= 80) score -= 12;
+            else if (ramUsedPct >= 70) score -= 5;
+            if (stoUsedPct >= 92) score -= 16;
+            else if (stoUsedPct >= 82) score -= 8;
+            if (pct <= 15) score -= 14;
+            else if (pct <= 25) score -= 6;
+            score = Math.max(15, Math.min(100, score));
+
+            ThemeManager.Palette hp = ThemeManager.get(themeMode);
+            int ringCol = score >= 75 ? hp.accentGreen : (score >= 50 ? hp.accentAmber : hp.accentRed);
+            int fillCol = hp.isLight
+                    ? ThemeManager.blendColor(Color.WHITE, ringCol, 0.14f)
+                    : ThemeManager.blendColor(hp.cardBg, ringCol, 0.18f);
+            healthScoreRing.setColors(ringCol, hp.border, fillCol, ringCol);
+            healthScoreRing.setScore(score);
+        }
 
         // 4. Live Network Speed (only when on Tools tab)
         if (activeTab == 3) {
@@ -1249,6 +1394,12 @@ public class MainActivity extends Activity {
                 chargeInfo
         );
         tvHistoryStats.setText(summary);
+        if (chartTemp != null) {
+            chartTemp.setSamples(snap.recentTemps, snap.recentTemps.length);
+        }
+        if (chartWatts != null) {
+            chartWatts.setSamples(snap.recentWatts, snap.recentWatts.length);
+        }
         tvHistorySparklines.setText(String.format(
                 Locale.getDefault(),
                 "🌡 Curva °C : %s\n⚡ Curva W  : %s",
@@ -1295,6 +1446,9 @@ public class MainActivity extends Activity {
                         formatRate(rxKbs),
                         formatRate(txKbs)
                 ));
+                if (chartNetwork != null) {
+                    chartNetwork.pushSample((float) (rxKbs + txKbs));
+                }
             }
             prevRxBytes = rx;
             prevTxBytes = tx;
@@ -1368,18 +1522,22 @@ public class MainActivity extends Activity {
         String perCore = cpuSnap.length > 5 ? cpuSnap[5] : "--";
 
         String abis = String.join(", ", Build.SUPPORTED_ABIS);
+        ThemeManager.Palette hp = ThemeManager.get(themeMode);
         tvHwSocName.setText(socName);
+        if (tvHwCpuAvgPill != null) {
+            tvHwCpuAvgPill.setText(avgGhz);
+        }
         tvHwCpuMeta.setText(String.format(
                 Locale.getDefault(),
-                I18n.tr("Cores: %s · Current average: %s (Max %s)\nClusters: %s\nGovernor: %s · ABIs: %s", "Núcleos: %s · Promedio actual: %s (Máx %s)\nClústeres: %s\nGobernador: %s · ABIs: %s"),
+                I18n.tr("%s cores · Max %s · %s\nClusters: %s · ABIs: %s", "%s núcleos · Máx %s · %s\nClústeres: %s · ABIs: %s"),
                 cores,
-                avgGhz,
                 maxGhz,
-                clusters,
                 gov,
+                clusters,
                 abis
         ));
         tvHwCpuCoresLive.setText(perCore);
+        renderCpuCoreGrid(perCore, hp);
 
         DisplayMetrics dm = new DisplayMetrics();
         float curHz = 60.0f;
@@ -1448,10 +1606,149 @@ public class MainActivity extends Activity {
         );
         tvHwDisplaySystem.setText(dispSysText);
 
-        lastFullSpecsSummary = "=== Phone Task Manager Companion Beta 0.5.0 ===\n"
+        // Update Top 2x2 PC-Style Device KPI Grid
+        if (tvKpiSocVal != null) {
+            tvKpiSocVal.setText(socName.replace("MediaTek ", "").replace("Qualcomm ", ""));
+            tvKpiSocSub.setText(cores + I18n.tr(" cores · ", " núcleos · ") + avgGhz);
+        }
+        if (tvKpiDisplayVal != null) {
+            tvKpiDisplayVal.setText(dm.widthPixels + " × " + dm.heightPixels);
+            tvKpiDisplaySub.setText(inchesStr + " · " + Math.round(curHz) + " Hz");
+        }
+        if (tvKpiMemoryVal != null) {
+            tvKpiMemoryVal.setText(String.format(Locale.getDefault(), "%.1f GB RAM", ramTotalMb / 1024.0));
+            tvKpiMemorySub.setText(String.format(Locale.getDefault(), I18n.tr("%.1f GB free", "%.1f GB libres"), stoAvailGb));
+        }
+        if (tvKpiBatteryVal != null) {
+            tvKpiBatteryVal.setText(realCapStr);
+            tvKpiBatterySub.setText(batHealth + " · " + String.format(Locale.getDefault(), "%.2f V", voltageV));
+        }
+
+        // Render PC-Style 2-Column Spec Table
+        renderDeviceSpecsTable(
+                hp,
+                new String[][]{
+                        {I18n.tr("Model", "Modelo"), Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ")"},
+                        {I18n.tr("Display", "Pantalla"), String.format(Locale.getDefault(), "%d × %d px · %s · %d dpi · %s", dm.widthPixels, dm.heightPixels, inchesStr, dm.densityDpi, hzStr)},
+                        {I18n.tr("Battery", "Batería"), String.format(Locale.getDefault(), "%s · %s · %s (%.2f V)", realCapStr, batTech, batHealth, voltageV)},
+                        {I18n.tr("RAM / Storage", "RAM / Disco"), String.format(Locale.getDefault(), "%d MB RAM · %.1f / %.1f GB %s", ramTotalMb, stoAvailGb, stoTotalGb, I18n.tr("free", "libres"))},
+                        {I18n.tr("OS & Patch", "Sistema"), String.format(Locale.getDefault(), "Android %s (SDK %d) · %s", Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.VERSION.SECURITY_PATCH)},
+                        {I18n.tr("Build", "Compilación"), Build.DISPLAY},
+                        {I18n.tr("Kernel / Uptime", "Kernel / Activo"), kernelVer + " · " + uptimeStr}
+                }
+        );
+
+        lastFullSpecsSummary = "=== Phone Task Manager Companion Beta 0.6.0 ===\n"
                 + "Procesador: " + socName + " (" + clusters + ")\n"
                 + dispSysText + "\n"
                 + tvHwSensors.getText().toString();
+    }
+
+    private void renderCpuCoreGrid(String perCoreText, ThemeManager.Palette p) {
+        if (hwCpuCoresGrid == null) return;
+        hwCpuCoresGrid.removeAllViews();
+        if (perCoreText == null || perCoreText.trim().isEmpty() || "--".equals(perCoreText.trim())) {
+            return;
+        }
+        String[] parts = perCoreText.split("·");
+        List<String[]> items = new ArrayList<>();
+        for (String raw : parts) {
+            String t = raw.trim();
+            if (t.isEmpty()) continue;
+            int colon = t.indexOf(':');
+            if (colon > 0) {
+                items.add(new String[]{t.substring(0, colon).trim(), t.substring(colon + 1).trim()});
+            } else {
+                items.add(new String[]{"CPU", t});
+            }
+        }
+        if (items.isEmpty()) return;
+
+        float d = getResources().getDisplayMetrics().density;
+        int cols = 4;
+        for (int i = 0; i < items.size(); i += cols) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) rlp.topMargin = (int) (6 * d);
+            row.setLayoutParams(rlp);
+
+            for (int c = 0; c < cols; c++) {
+                int idx = i + c;
+                LinearLayout tile = new LinearLayout(this);
+                tile.setOrientation(LinearLayout.VERTICAL);
+                tile.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                if (c > 0) tlp.leftMargin = (int) (5 * d);
+                tile.setLayoutParams(tlp);
+
+                if (idx < items.size()) {
+                    tile.setPadding((int) (4 * d), (int) (6 * d), (int) (4 * d), (int) (6 * d));
+                    int coreStroke = ThemeManager.blendColor(p.border, p.accentBlue, p.isLight ? 0.35f : 0.45f);
+                    tile.setBackground(ThemeManager.makeRounded(this, p.inputBg, coreStroke, 9));
+
+                    TextView tvId = new TextView(this);
+                    tvId.setText(items.get(idx)[0]);
+                    tvId.setTextColor(p.textMuted);
+                    tvId.setTextSize(10f);
+                    tvId.setGravity(Gravity.CENTER);
+                    tvId.setTypeface(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD);
+                    tile.addView(tvId);
+
+                    TextView tvFreq = new TextView(this);
+                    tvFreq.setText(items.get(idx)[1].replace(" GHz", "G").replace(" MHz", "M"));
+                    tvFreq.setTextColor(p.accentGreen);
+                    tvFreq.setTextSize(11.5f);
+                    tvFreq.setGravity(Gravity.CENTER);
+                    tvFreq.setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD);
+                    tile.addView(tvFreq);
+                } else {
+                    tile.setVisibility(View.INVISIBLE);
+                }
+                row.addView(tile);
+            }
+            hwCpuCoresGrid.addView(row);
+        }
+    }
+
+    private void renderDeviceSpecsTable(ThemeManager.Palette p, String[][] rows) {
+        if (hwSpecsTableContainer == null) return;
+        hwSpecsTableContainer.removeAllViews();
+        float d = getResources().getDisplayMetrics().density;
+        for (int i = 0; i < rows.length; i++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, (int) (7 * d), 0, (int) (7 * d));
+
+            TextView tvKey = new TextView(this);
+            LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.36f);
+            tvKey.setLayoutParams(klp);
+            tvKey.setText(rows[i][0]);
+            tvKey.setTextColor(p.textMuted);
+            tvKey.setTextSize(11.5f);
+            tvKey.setTypeface(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD);
+            row.addView(tvKey);
+
+            TextView tvVal = new TextView(this);
+            LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.64f);
+            tvVal.setLayoutParams(vlp);
+            tvVal.setGravity(Gravity.END);
+            tvVal.setText(rows[i][1]);
+            tvVal.setTextColor(p.textPrimary);
+            tvVal.setTextSize(11.5f);
+            tvVal.setTypeface(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.NORMAL);
+            row.addView(tvVal);
+
+            hwSpecsTableContainer.addView(row);
+            if (i < rows.length - 1) {
+                View div = new View(this);
+                div.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, (int) (1 * d))));
+                div.setBackgroundColor(p.divider);
+                hwSpecsTableContainer.addView(div);
+            }
+        }
     }
 
     private String resolveSocName() {
@@ -1526,6 +1823,67 @@ public class MainActivity extends Activity {
                 hasStep ? "✓" : "✕"
         );
         tvHwSensors.setText(info);
+        if (tvHwSensorCountBadge != null) {
+            tvHwSensorCountBadge.setText(totalSensors + I18n.tr(" sensors", " sensores"));
+        }
+        renderSensorChips(
+                ThemeManager.get(themeMode),
+                new Object[][]{
+                        {I18n.tr("Fingerprint", "Huella"), hasFp},
+                        {"NFC", hasNfc},
+                        {"Bluetooth LE", hasBle},
+                        {"USB OTG", hasOtg},
+                        {I18n.tr("Infrared IR", "Infrarrojos IR"), hasIr},
+                        {I18n.tr("Accelerometer", "Acelerómetro"), hasAccel},
+                        {I18n.tr("Gyroscope", "Giroscopio"), hasGyro},
+                        {I18n.tr("Compass", "Brújula"), hasMag},
+                        {I18n.tr("Light", "Luz"), hasLight},
+                        {I18n.tr("Proximity", "Proximidad"), hasProx},
+                        {I18n.tr("Pedometer", "Podómetro"), hasStep}
+                }
+        );
+    }
+
+    private void renderSensorChips(ThemeManager.Palette p, Object[][] sensors) {
+        if (hwSensorsChipContainer == null) return;
+        hwSensorsChipContainer.removeAllViews();
+        float d = getResources().getDisplayMetrics().density;
+        int cols = 2;
+        for (int i = 0; i < sensors.length; i += cols) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) rlp.topMargin = (int) (6 * d);
+            row.setLayoutParams(rlp);
+
+            for (int c = 0; c < cols; c++) {
+                int idx = i + c;
+                TextView chip = new TextView(this);
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                if (c > 0) clp.leftMargin = (int) (6 * d);
+                chip.setLayoutParams(clp);
+                if (idx < sensors.length) {
+                    String label = (String) sensors[idx][0];
+                    boolean present = Boolean.TRUE.equals(sensors[idx][1]);
+                    chip.setText((present ? "✓  " : "✕  ") + label);
+                    chip.setTextSize(11.5f);
+                    chip.setTypeface(android.graphics.Typeface.SANS_SERIF, present ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+                    chip.setPadding((int) (10 * d), (int) (7 * d), (int) (10 * d), (int) (7 * d));
+                    if (present) {
+                        chip.setBackground(ThemeManager.makeAccentPill(this, p, p.accentGreen, 10));
+                        chip.setTextColor(p.accentGreen);
+                    } else {
+                        chip.setBackground(ThemeManager.makeRounded(this, p.inputBg, p.border, 10));
+                        chip.setTextColor(p.textMuted);
+                    }
+                } else {
+                    chip.setVisibility(View.INVISIBLE);
+                }
+                row.addView(chip);
+            }
+            hwSensorsChipContainer.addView(row);
+        }
     }
 
     private void executePingTest() {
@@ -1783,11 +2141,7 @@ public class MainActivity extends Activity {
 
     private void refreshTransferUi() {
         if (tvTransferPinBadge == null) return;
-        boolean light = (themeMode == 2);
-        int textPrimary = light ? Color.parseColor("#0F172A") : Color.parseColor("#F1F5FF");
-        int textMuted = light ? Color.parseColor("#475569") : Color.parseColor("#8D9BC2");
-        int rowBg = light ? Color.parseColor("#F1F5F9") : Color.parseColor("#0C1426");
-        int rowBorder = light ? Color.parseColor("#CBD5E1") : Color.parseColor("#21345C");
+        ThemeManager.Palette p = ThemeManager.get(themeMode);
         float d = getResources().getDisplayMetrics().density;
 
         String pin = TransferStore.getOrCreatePin(this);
@@ -1795,23 +2149,23 @@ public class MainActivity extends Activity {
         tvTransferPinBadge.setText("PIN " + pin);
         tvTransferWebUrl.setText((ip == null || ip.isEmpty())
                 ? I18n.tr("Connect to Wi-Fi or Hotspot to activate Browser & Radar mode", "Conecta a Wi-Fi o Hotspot para activar el modo Navegador y Radar")
-                : (I18n.tr("Browser mode: http://", "Modo navegador: http://") + ip + ":" + TransferStore.PHONE_HTTP_PORT));
+                : ("🌐  http://" + ip + ":" + TransferStore.PHONE_HTTP_PORT));
 
         boolean connected = TransferStore.isPcConnected();
         if (connected) {
             tvTransferStatus.setText(I18n.tr("● Connected to ", "● Conectado a ") + TransferStore.getPairedPcName() + " (" + TransferStore.getPairedPcIp() + ")");
-            tvTransferStatus.setTextColor(Color.parseColor(light ? "#047857" : "#00E5A0"));
-            tvTransferStatus.setBackgroundResource(R.drawable.bg_pill_connected);
+            tvTransferStatus.setTextColor(p.accentGreen);
+            tvTransferStatus.setBackground(ThemeManager.makeAccentPill(this, p, p.accentGreen, 10));
         } else {
             List<TransferStore.DiscoveredPc> pcs = TransferStore.getDiscoveredPcs();
             if (!pcs.isEmpty()) {
-                tvTransferStatus.setText("📡 " + pcs.size() + I18n.tr(" PC detected in Wi-Fi · Tap Connect", " PC detectada en Wi-Fi · Toca Conectar"));
-                tvTransferStatus.setTextColor(Color.parseColor(light ? "#0284C7" : "#38BDF8"));
-                tvTransferStatus.setBackgroundResource(R.drawable.bg_pill_waiting);
+                tvTransferStatus.setText("●  " + pcs.size() + I18n.tr(" PC ready on Wi-Fi · Tap Connect", " PC lista en Wi-Fi · Toca Conectar"));
+                tvTransferStatus.setTextColor(p.accentTeal);
+                tvTransferStatus.setBackground(ThemeManager.makeAccentPill(this, p, p.accentTeal, 10));
             } else {
-                tvTransferStatus.setText(I18n.tr("📡 Waiting for PC in the same Wi-Fi (no developer mode)", "📡 Esperando PC en el mismo Wi-Fi (sin desarrollador)"));
-                tvTransferStatus.setTextColor(Color.parseColor(light ? "#B45309" : "#FFB84D"));
-                tvTransferStatus.setBackgroundResource(R.drawable.bg_pill_waiting);
+                tvTransferStatus.setText(I18n.tr("●  Waiting for PC on same Wi-Fi (no developer mode)", "●  Esperando PC en el mismo Wi-Fi (sin desarrollador)"));
+                tvTransferStatus.setTextColor(p.accentAmber);
+                tvTransferStatus.setBackground(ThemeManager.makeAccentPill(this, p, p.accentAmber, 10));
             }
         }
 
@@ -1821,13 +2175,13 @@ public class MainActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding((int)(12*d), (int)(10*d), (int)(10*d), (int)(10*d));
-            row.setBackground(makeRounded(rowBg, Color.parseColor("#00D084"), 12));
+            row.setPadding((int) (12 * d), (int) (10 * d), (int) (10 * d), (int) (10 * d));
+            row.setBackground(ThemeManager.makeBentoCard(this, p, p.accentGreen, 12));
 
             TextView tv = new TextView(this);
             tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            tv.setText("💻 " + TransferStore.getPairedPcName() + "\n" + TransferStore.getPairedPcIp() + ":" + TransferStore.getPairedPcPort() + I18n.tr(" · Ready PC ↔ Mobile", " · Listo PC ↔ Móvil"));
-            tv.setTextColor(textPrimary);
+            tv.setText("💻  " + TransferStore.getPairedPcName() + "\n" + TransferStore.getPairedPcIp() + ":" + TransferStore.getPairedPcPort() + I18n.tr(" · Ready PC ↔ Mobile", " · Listo PC ↔ Móvil"));
+            tv.setTextColor(p.textPrimary);
             tv.setTextSize(12.5f);
             row.addView(tv);
 
@@ -1837,8 +2191,8 @@ public class MainActivity extends Activity {
             btnDisc.setTextSize(11.5f);
             btnDisc.setTextColor(Color.WHITE);
             btnDisc.setStateListAnimator(null);
-            btnDisc.setBackground(makeRounded(Color.parseColor("#DC2626"), Color.parseColor("#DC2626"), 8));
-            btnDisc.setPadding((int)(10*d), 0, (int)(10*d), 0);
+            btnDisc.setBackground(ThemeManager.makeRippleButton(this, p.accentRed, p.accentRed, 9, true));
+            btnDisc.setPadding((int) (11 * d), 0, (int) (11 * d), 0);
             btnDisc.setOnClickListener(v -> {
                 TransferStore.disconnectPc(this);
                 refreshTransferUi();
@@ -1853,26 +2207,39 @@ public class MainActivity extends Activity {
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lp.bottomMargin = (int)(6*d);
+                lp.bottomMargin = (int) (6 * d);
                 row.setLayoutParams(lp);
-                row.setPadding((int)(12*d), (int)(9*d), (int)(10*d), (int)(9*d));
-                row.setBackground(makeRounded(rowBg, rowBorder, 12));
+                row.setPadding((int) (12 * d), (int) (10 * d), (int) (10 * d), (int) (10 * d));
+                row.setBackground(ThemeManager.makeRounded(this, p.inputBg, ThemeManager.blendColor(p.border, p.accentGreen, 0.45f), 12));
 
-                TextView tv = new TextView(this);
-                tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-                tv.setText("💻 " + pc.name + "\n" + pc.ip + ":" + pc.port);
-                tv.setTextColor(textPrimary);
-                tv.setTextSize(12.5f);
-                row.addView(tv);
+                LinearLayout infoCol = new LinearLayout(this);
+                infoCol.setOrientation(LinearLayout.VERTICAL);
+                infoCol.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+                TextView tvName = new TextView(this);
+                tvName.setText("💻  " + pc.name);
+                tvName.setTextColor(p.textPrimary);
+                tvName.setTextSize(13f);
+                tvName.setTypeface(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD);
+                infoCol.addView(tvName);
+
+                TextView tvAddr = new TextView(this);
+                tvAddr.setText(pc.ip + ":" + pc.port);
+                tvAddr.setTextColor(p.textMuted);
+                tvAddr.setTextSize(11f);
+                tvAddr.setTypeface(android.graphics.Typeface.MONOSPACE);
+                infoCol.addView(tvAddr);
+                row.addView(infoCol);
 
                 Button btnConn = new Button(this);
                 btnConn.setText(I18n.tr("⚡ Connect", "⚡ Conectar"));
                 btnConn.setAllCaps(false);
                 btnConn.setTextSize(12f);
                 btnConn.setTextColor(Color.WHITE);
+                btnConn.setTypeface(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD);
                 btnConn.setStateListAnimator(null);
-                btnConn.setBackground(makeRounded(Color.parseColor("#00B87C"), Color.parseColor("#00B87C"), 8));
-                btnConn.setPadding((int)(12*d), 0, (int)(12*d), 0);
+                btnConn.setBackground(ThemeManager.makeGradientRippleButton(this, p.accentGreen, p.accentTeal, 10));
+                btnConn.setPadding((int) (14 * d), 0, (int) (14 * d), 0);
                 btnConn.setOnClickListener(v -> {
                     Toast.makeText(this, I18n.tr("⚡ Connecting to ", "⚡ Conectando a ") + pc.name + "...", Toast.LENGTH_SHORT).show();
                     CompanionLanServer.getInstance(this).pairWithPcAsync(pc.ip, pc.port, pc.pin, pc.name, (ok, msg) -> {
@@ -1906,11 +2273,16 @@ public class MainActivity extends Activity {
         // Transfer history list
         transferHistoryContainer.removeAllViews();
         List<TransferStore.TransferRecord> hist = TransferStore.getHistory();
+        if (tvTransferCountBadge != null) {
+            tvTransferCountBadge.setText(String.valueOf(hist.size()));
+        }
         if (hist.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText(I18n.tr("No transfers yet. Tap ↑ SEND to send photos, videos, apps, or documents to your PC, or drag files from the PC.", "Aún no hay transferencias. Toca ↑ ENVIAR para mandar fotos, videos, apps o documentos a tu PC, o arrastra archivos desde la PC."));
-            empty.setTextColor(textMuted);
-            empty.setTextSize(12f);
+            empty.setTextColor(p.textMuted);
+            empty.setTextSize(11.5f);
+            empty.setPadding((int) (12 * d), (int) (11 * d), (int) (12 * d), (int) (11 * d));
+            empty.setBackground(ThemeManager.makeRounded(this, p.inputBg, p.border, 10));
             transferHistoryContainer.addView(empty);
         } else {
             SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
@@ -1920,18 +2292,18 @@ public class MainActivity extends Activity {
                 LinearLayout item = new LinearLayout(this);
                 item.setOrientation(LinearLayout.VERTICAL);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lp.bottomMargin = (int)(7*d);
+                lp.bottomMargin = (int) (7 * d);
                 item.setLayoutParams(lp);
-                item.setPadding((int)(11*d), (int)(9*d), (int)(11*d), (int)(9*d));
-                int accent = !rec.ok ? Color.parseColor("#EF4444") : ("TX".equals(rec.direction) ? Color.parseColor("#00D084") : Color.parseColor("#6366F1"));
-                item.setBackground(makeRounded(rowBg, rowBorder, 10));
+                item.setPadding((int) (11 * d), (int) (9 * d), (int) (11 * d), (int) (9 * d));
+                int accent = !rec.ok ? p.accentRed : ("TX".equals(rec.direction) ? p.accentGreen : p.accentBlue);
+                item.setBackground(ThemeManager.makeRounded(this, p.inputBg, ThemeManager.blendColor(p.border, accent, 0.40f), 10));
 
                 TextView t1 = new TextView(this);
                 String dirTag = "TX".equals(rec.direction) ? I18n.tr("↑ Phone ➔ PC", "↑ Móvil ➔ PC") : I18n.tr("↓ PC ➔ Phone", "↓ PC ➔ Móvil");
-                t1.setText((rec.ok ? "✅ " : "❌ ") + rec.fileName);
-                t1.setTextColor(textPrimary);
+                t1.setText((rec.ok ? "✅  " : "❌  ") + rec.fileName);
+                t1.setTextColor(p.textPrimary);
                 t1.setTextSize(12.5f);
-                t1.setTypeface(null, android.graphics.Typeface.BOLD);
+                t1.setTypeface(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD);
                 item.addView(t1);
 
                 TextView t2 = new TextView(this);
