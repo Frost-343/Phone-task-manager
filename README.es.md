@@ -19,7 +19,7 @@ Conéctate por **USB**, **Wi-Fi ADB** o **Wi-Fi directo sin Opciones de Desarrol
   <img src="https://img.shields.io/badge/Windows-Escritorio_Rust-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Desktop-Beta_0.7.0-2563EB?style=flat-square&logo=rust&logoColor=white" alt="Desktop Beta 0.7.0" />
-  <img src="https://img.shields.io/badge/Companion-Beta_0.5.0-10B981?style=flat-square" alt="Companion Beta 0.5.0" />
+  <img src="https://img.shields.io/badge/Companion-Beta_0.6.0-10B981?style=flat-square" alt="Companion Beta 0.6.0" />
   <img src="https://img.shields.io/badge/Idiomas-ES%20%7C%20EN-475569?style=flat-square" alt="Idiomas ES | EN" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-Apache_2.0-F59E0B?style=flat-square" alt="Licencia Apache 2.0" /></a>
 </p>
@@ -64,11 +64,11 @@ No necesitas instalar **ADB** ni **scrcpy** por separado: la aplicación incluye
 | :---: | :---: |
 | <img src="docs/screenshots/desktop-processes.png" alt="Gestor de procesos en escritorio" width="100%" /> | <img src="docs/screenshots/desktop-device.png" alt="Ficha del dispositivo en escritorio" width="100%" /> |
 
-### App Compañera Android
+### App Compañera Android (Studio UI · Beta 0.6.0)
 
-| Inicio | Transferencia Wi-Fi | Dispositivo | Herramientas |
+| Rendimiento | Transferencia Wi-Fi | Equipo | Suite |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/companion-home.jpg" alt="Inicio de Monitor Companion" width="210" /> | <img src="docs/screenshots/companion-transfer.jpg" alt="Transferencia Wi-Fi en Monitor Companion" width="210" /> | <img src="docs/screenshots/companion-device.jpg" alt="Ficha del dispositivo en Monitor Companion" width="210" /> | <img src="docs/screenshots/companion-tools.jpg" alt="Herramientas en Monitor Companion" width="210" /> |
+| <img src="docs/screenshots/companion-home.jpg" alt="Rendimiento en Phone Task Manager Companion" width="210" /> | <img src="docs/screenshots/companion-transfer.jpg" alt="Transferencia Wi-Fi en Phone Task Manager Companion" width="210" /> | <img src="docs/screenshots/companion-device.jpg" alt="Ficha del equipo en Phone Task Manager Companion" width="210" /> | <img src="docs/screenshots/companion-tools.jpg" alt="Suite en Phone Task Manager Companion" width="210" /> |
 
 ---
 
@@ -94,7 +94,7 @@ Elige el método que mejor se adapte a lo que necesitas hacer:
 
 | Método | Opciones de Desarrollador | Requisitos | Ideal para |
 | :--- | :---: | :--- | :--- |
-| **Wi-Fi Directo (App compañera)** | ❌ No requiere | Misma red Wi-Fi + *Monitor Compañero* | Enviar/recibir archivos, fotos, APKs, enlaces y ver batería/temperatura al instante. |
+| **Wi-Fi Directo (App compañera)** | ❌ No requiere | Misma red Wi-Fi + *Phone Task Manager Companion* | Enviar/recibir archivos, fotos, APKs, enlaces y ver batería/temperatura al instante. |
 | **Cable USB** | ✅ Sí | Cable USB de datos | Máxima estabilidad, espejo de pantalla 60 FPS, procesos y optimización completa. |
 | **Código QR inalámbrico** | ✅ Sí | Android 11+ y misma red Wi-Fi | Todas las herramientas avanzadas sin cables y sin escribir IP ni contraseña. |
 | **Código de 6 dígitos** | ✅ Sí | Android 11+ y misma red Wi-Fi | Emparejar inalámbricamente cuando prefieres ingresar IP:puerto manualmente. |
@@ -121,7 +121,7 @@ Phone-task-manager/
 ├── version_nativa_rust/      # App de escritorio nativa (Rust + egui/eframe · Beta 0.7.0)
 │   ├── src/                  # UI, motor ADB, parsers, transferencia LAN, i18n y guía
 │   └── compilar_rust.bat     # Script de compilación para Windows
-├── android-companion/        # App compañera Android (Java + Rust JNI · Beta 0.5.0)
+├── android-companion/        # App compañera Android (Java + Rust JNI · Beta 0.6.0)
 │   ├── src/                  # Actividades, servicio en primer plano, tile y widget
 │   ├── rust/                 # Núcleo nativo en Rust compilado por JNI
 │   ├── res/                  # Layouts, drawables, íconos y recursos

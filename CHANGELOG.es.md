@@ -84,6 +84,17 @@ Historial completo de versiones, mejoras, rediseños y correcciones aplicadas du
 
 ## App Compañera — Android (`android-companion`)
 
+### [0.6.0-beta] — Rediseño Studio UI, Tarjetas Bento y Gráficas Nativas
+- **Renovación visual Studio UI Beta 0.6.0** (`res/layout/activity_main.xml`, `res/drawable/bg_*.xml`, `res/drawable/progress_purple.xml`, `ThemeManager.java`):
+  - Interfaz móvil rediseñada en línea con Studio UI de escritorio, con tarjetas Bento de telemetría, soporte de tema OLED y nuevos degradados y píldoras de acento.
+  - Cabecera actualizada (`Phone Task Manager` + insignia `Beta 0.6`) y pestañas inferiores renombradas a **📊 Rendimiento**, **⇄ Transferir**, **📱 Equipo** y **⚙ Suite**.
+- **Nuevas vistas nativas personalizadas** (`HealthScoreRingView.java`, `BentoAreaChartView.java`):
+  - Nuevo `HealthScoreRingView`, anillo circular compacto de puntuación de salud al estilo del panel lateral de escritorio.
+  - Nuevo `BentoAreaChartView`, gráfica de área ligera con relleno degradado suave, cuadrícula sutil, trazo suavizado y punto final luminoso para RAM, historial de temperatura/carga y velocidad/ping Wi-Fi.
+- **Datos, historial y manifiesto** (`MainActivity.java`, `TelemetryHistoryStore.java`, `AndroidManifest.xml`, `res/values*/strings.xml`):
+  - Integración de las nuevas tarjetas Bento, bloques de CPU por núcleo y gráficas nativas en `MainActivity`, junto con mejoras en `TelemetryHistoryStore`.
+  - Actualización de `AndroidManifest.xml` a `versionCode="8"` y `versionName="0.6.0-beta"` (pie de versión: `Beta 0.6.0 · Studio UI · Rust JNI`).
+
 ### [0.5.0-beta] — Rebuild Completo de UI/UX, Arquitectura Modular y Corrección de Errores
 - **Interfaz móvil reconstruida enfocada en facilidad de uso** (`res/layout/activity_main.xml`, `res/drawable/bg_hero_cta.xml`, `bg_transfer_*.xml`):
   - Layout reconstruido de 1.610 a ~730 líneas con tarjetas limpias, respuesta táctil `<ripple>` en todos los botones y 4 pestañas claras (**🏠 Inicio**, **⇄ Transferir**, **📱 Equipo**, **⚙ Ajustes**).

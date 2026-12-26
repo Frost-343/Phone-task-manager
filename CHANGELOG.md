@@ -84,6 +84,17 @@ Complete history of versions, improvements, redesigns, and fixes throughout the 
 
 ## Companion App — Android (`android-companion`)
 
+### [0.6.0-beta] — Studio UI Redesign, Bento Cards, and Native Charts
+- **Studio UI Beta 0.6.0 visual overhaul** (`res/layout/activity_main.xml`, `res/drawable/bg_*.xml`, `res/drawable/progress_purple.xml`, `ThemeManager.java`):
+  - Redesigned mobile interface aligned with the desktop Studio UI, featuring Bento telemetry cards, OLED-friendly styling, and updated pill/gradient accents.
+  - Updated header branding (`Phone Task Manager` + `Beta 0.6` badge) and renamed bottom navigation tabs to **📊 Performance**, **⇄ Transfer**, **📱 Device**, and **⚙ Suite**.
+- **New native custom views** (`HealthScoreRingView.java`, `BentoAreaChartView.java`):
+  - Added `HealthScoreRingView` compact circular Health Score ring matching the PC Studio device score badge.
+  - Added `BentoAreaChartView` lightweight area chart with smooth gradient fill, subtle gridlines, anti-aliased stroke, and glowing endpoint dot for live RAM, temperature/charge history, and Wi-Fi speed/ping telemetry.
+- **Data, history & manifest updates** (`MainActivity.java`, `TelemetryHistoryStore.java`, `AndroidManifest.xml`, `res/values*/strings.xml`):
+  - Wired new Bento cards, per-core CPU tiles, and native charts into `MainActivity` and expanded `TelemetryHistoryStore`.
+  - Updated `AndroidManifest.xml` to `versionCode="8"` and `versionName="0.6.0-beta"` (footer: `Beta 0.6.0 · Studio UI · Rust JNI`).
+
 ### [0.5.0-beta] — Full UI/UX Rebuild, Modular Architecture, and Stability Fixes
 - **Redesigned mobile UI for clarity and ease of use** (`res/layout/activity_main.xml`, `res/drawable/bg_hero_cta.xml`, `bg_transfer_*.xml`):
   - Rebuilt layout from 1,610 to ~730 lines with spacious modern cards, tactile `<ripple>` feedback across all buttons, and 4 user-friendly tabs (**🏠 Home**, **⇄ Transfer**, **📱 Device**, **⚙ Tools**).
